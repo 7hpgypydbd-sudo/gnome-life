@@ -1918,7 +1918,18 @@ function forestTrees() {   // fixed positions (global tile coords), made once: a
   for (let t = 0; t < 4 * 5; t += 0.22) { n++; const side = Math.floor(t / 5), s = t % 5 - VALLEY, e = VALLEY + 0.5 + 0.12 + 0.3 * rnd(n * 2.3);
     const [gu, gv] = [[s + 0.5, -e + 0.5], [e + 0.5, s + 0.5], [s + 0.5, e + 0.5], [-e + 0.5, s + 0.5]][side]; if (rnd(n * 4.9) < 0.3) continue;
     out.push([gu, gv, rnd(n * 6.1) < 0.45 ? 'bush' : 'fern', 0.8 + 0.4 * rnd(n * 8.3), rnd(n * 9.7) < 0.5, 0]); }
+  n = 0;   // Bryce 2027-01-01 (valley plan): the wood comes back down the hill into the row behind the creek (y = -2) as that row greens
+  for (let v = -1.98; v <= -1.3; v += 0.26) for (let u = -2; u < 3; u += 0.34) { n++;
+    const gu = u + 0.1 + rnd(n * 2.9) * 0.2, gv = v + (rnd(n * 4.1) - 0.5) * 0.12, r = rnd(n * 6.7); if (rnd(n * 8.9) < 0.15) continue;
+    out.push([gu, gv, r < 0.25 ? 'gum' : r < 0.42 ? 'wattle' : 'oak', 0.62 + 0.4 * rnd(n * 10.3), rnd(n * 12.7) < 0.5, gv < -1.7 ? 1 : 0, `${Math.floor(gu)},-2`]);
+  }
   return FOREST_TREES = out;
+}
+let FOREST_CLAIM = { at: 0, set: new Set() };
+function forestTileOk(k, v) {   // the back-row wood only grows on land that has greened, and keeps clear of a neighbour's home or the festival green
+  const now = performance.now(); if (now - FOREST_CLAIM.at > 1000) { FOREST_CLAIM = { at: now, set: new Set(Object.keys(G.s.tiles).filter(t => t.endsWith(',-2') && G.healClaimed(t))) }; }
+  const tl = G.s.tiles[k]; if (!tl) return 0; if (FOREST_CLAIM.set.has(k) && v > -1.8) return 0;
+  return Math.min(1, (tl.state === 'green' ? 12 : tl.green || 0) / 12);
 }
 const FOREST_SHADE = new WeakMap();
 function forestShade(im, n) {   // deeper in the wood, the trees are darker and greener (a copy made once per picture and shade)
@@ -1929,9 +1940,10 @@ function forestShade(im, n) {   // deeper in the wood, the trees are darker and 
 }
 const FOREST_PIC = { oak: ['oak-grown-plain', 620], gum: ['heal-gum-3', 640], wattle: ['camp-wattle', 260], bush: ['heal-wattle-2', 150], fern: [null, 150] };
 function forestItems(items) {
-  for (const [u, v, kind, sc, flip, shade] of forestTrees()) {
+  for (const [u, v, kind, sc, flip, shade, tk] of forestTrees()) {
     let [pk, h0] = FOREST_PIC[kind], im = pk ? art(pk) : IM['kit-wood-01']; if (!im || !im.width) continue; im = forestShade(im, shade);
-    const h = h0 * sc, w = im.width * h / im.height, [x, y] = toWorld(u, v); if (offScreen(x, y - h / 2, w / 2 + 40, h / 2 + 40)) continue;
+    const grow = tk ? forestTileOk(tk, v) : 1; if (grow < 0.2) continue;
+    const h = h0 * sc * (tk ? 0.5 + 0.5 * grow : 1), w = im.width * h / im.height, [x, y] = toWorld(u, v); if (offScreen(x, y - h / 2, w / 2 + 40, h / 2 + 40)) continue;
     items.push({ d: u + v, draw: () => { shadow(x, y, w * 0.3, w * 0.09); ctx.drawImage(flip ? flipped(im) : im, x - w / 2, y - h * 0.95, w, h); } });
   }
 }
