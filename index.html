@@ -1052,7 +1052,7 @@ Gnome.prototype.drawSitting = function (now) {   // on the bench with a painted 
 // and the evening sit on the bench with a word about the day. Each happens once a day, the first time the player is there for it,
 // even if a job is waiting. It never holds the work up: jobs run on the clock, not on the gnome, so nothing finishes later.
 // A new job, a chore or bedtime ends it at once (the gnome finishes the mouthful and goes). No pop-ups: only their own bubbles.
-const MOMENTS_ON = !!window.SANDBOX;   // preview: sandbox only until Bryce says yes
+const MOMENTS_ON = true;   // Bryce said yes (2027-01-01): real garden and sandbox
 const MOMENT_SEATS = { breakfast: { him: [0.265, 0.495], her: [0.325, 0.47] } };   // by the fire, turned to each other
 const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150 };
 let MOMENT = null;   // { kind, t, on (seconds since both arrived, or -1), jobs (job ids running when it began), bring, get }

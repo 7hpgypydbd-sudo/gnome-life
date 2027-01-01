@@ -1,6 +1,6 @@
 # Alive, not employed: three shared moments a day
 
-Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **Built as v118, sandbox only (`MOMENTS_ON` in `index.html`) until Bryce OKs the real garden.**
+Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **Built and LIVE as v118 in the real garden and the sandbox (Bryce said yes 2027-01-01; `MOMENTS_ON` in `index.html` turns it off).**
 
 > **Wendel and Hazel are alive, not employed.** The player always has something meaningful to do in working hours. The gnomes' time together matters as much as their jobs.
 
