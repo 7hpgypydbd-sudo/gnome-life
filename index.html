@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v123</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v124</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 123;
+const BUILD = 124;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=123"></script>
-<script src="playlog.js?v=123"></script>
-<script src="concerns.js?v=123"></script>
-<script src="game.js?v=123"></script>
-<script src="walk.js?v=123"></script>
-<script src="layout.js?v=123"></script>
+<script src="content.js?v=124"></script>
+<script src="playlog.js?v=124"></script>
+<script src="concerns.js?v=124"></script>
+<script src="game.js?v=124"></script>
+<script src="walk.js?v=124"></script>
+<script src="layout.js?v=124"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -2040,15 +2040,21 @@ function forestPlants() {   // from The Hollow: stones and plants lining both cr
   const bankStone = ['c:camp-stone-1', 'c:camp-stone-3', 'kit-stumps-rocks-03', 'kit-wood-18'], bankPlant = ['kit-season-01', 'kit-wood-05', 'kit-wood-10', 'kit-wood-01', 'kit-wood-04'];
   for (const side of [-1, 1]) for (let u = STREAM_U0 + 0.15; u < VALLEY + 1; u += 0.035 + 0.06 * rnd(++n * 1.7)) {
     if (Math.abs(u - 1.5) < 0.16) continue;   // the crossing
+    if (side === 1 && u > -0.72 && u < -0.03) continue;   // the bottlebrush pool on the house side of the stretch behind the house (next-patches thread)
     const v = streamV(u) + side * (streamHW(u) + 4 + 14 * rnd(n * 2.3)) / LEY, k = `${Math.floor(u)},${Math.floor(v)}`;
     if (rnd(n * 3.1) < 0.55) out.push(['bank', k, u, v, bankStone[Math.floor(rnd(n * 4.3) * 4)], 18 + 26 * rnd(n * 5.9), rnd(n * 6.1) < 0.5]);
     if (rnd(n * 7.3) < 0.5) out.push(['bank', k, u, v + side * 16 / LEY, bankPlant[Math.floor(rnd(n * 8.9) * 5)], 40 + 60 * rnd(n * 9.7), rnd(n * 10.3) < 0.5]);
   }
-  const shrub = ['kit-wood-01', 'kit-wood-05', 'kit-wood-10', 'kit-wood-07', 'kit-wood-02', 'c:make-ferns', 'kit-wood-09', 'kit-wood-04', 'kit-season-01'];
+  const shrub = ['kit-wood-01', 'kit-wood-05', 'kit-wood-10', 'kit-wood-07', 'kit-wood-02', 'c:make-ferns', 'kit-wood-09', 'kit-wood-04', 'kit-season-01', 'c:make-wildflowers'];
+  const clear = (u, v) => Math.abs((v - streamV(u)) * LEY) < streamHW(u) + 30 || (Math.floor(u) === 1 && Math.abs((u - pathU(v)) * LEX) < 70);
   for (let y = -VALLEY; y <= VALLEY; y++) for (let x = -VALLEY; x <= VALLEY; x++) { const k = `${x},${y}`; if (k === '0,0' || k === '0,1' || k === '1,0') continue;
-    for (let i = 0; i < 34; i++) { n++; const u = x + 0.06 + 0.88 * rnd(n * 11.1), v = y + 0.06 + 0.88 * rnd(n * 12.7);
-      if (Math.abs((v - streamV(u)) * LEY) < streamHW(u) + 30 || (x === 1 && Math.abs((u - pathU(v)) * LEX) < 70)) continue;
-      out.push(['shrub', k, u, v, shrub[Math.floor(rnd(n * 13.3) * shrub.length)], 30 + 40 * rnd(n * 14.9), rnd(n * 15.1) < 0.5]); } }
+    for (let i = 0; i < 14; i++) { n++; const u = x + 0.06 + 0.88 * rnd(n * 11.1), v = y + 0.06 + 0.88 * rnd(n * 12.7); if (clear(u, v)) continue;   // a light sprinkle
+      out.push(['shrub', k, u, v, shrub[Math.floor(rnd(n * 13.3) * shrub.length)], 30 + 40 * rnd(n * 14.9), rnd(n * 15.1) < 0.5]); }
+    for (let c = 0; c < 5; c++) { n++; const cu = x + 0.15 + 0.7 * rnd(n * 21.3), cv = y + 0.15 + 0.7 * rnd(n * 22.9), big = rnd(n * 23.7) < 0.35;   // 2027-01-02 (denser, like a lived-in valley): plants in clumps, a bush or young tree at the heart of some
+      if (clear(cu, cv)) continue;
+      if (big) out.push(['shrub', k, cu, cv, rnd(n * 24.1) < 0.5 ? 'c:camp-wattle' : 'c:heal-wattle-2', 110 + 70 * rnd(n * 25.3), rnd(n * 26.9) < 0.5]);
+      for (let i = 0; i < 10; i++) { n++; const a = rnd(n * 27.1) * 6.28, r = 0.03 + 0.09 * rnd(n * 28.3), u = cu + Math.cos(a) * r, v = cv + Math.sin(a) * r * 0.9; if (clear(u, v)) continue;
+        out.push(['shrub', k, u, v, shrub[Math.floor(rnd(n * 29.9) * shrub.length)], 34 + 50 * rnd(n * 30.7), rnd(n * 31.3) < 0.5]); } } }
   return FOREST_PLANTS = out;
 }
 function forestPlantItems(items) {
@@ -2085,6 +2091,42 @@ function forestItems(items) {
     if (grow < 0.2) continue;
     const h = h0 * sc * (tk ? 0.5 + 0.5 * grow : 0.3 + 0.7 * grow), w = im.width * h / im.height, [x, y] = toWorld(u, v); if (offScreen(x, y - h / 2, w / 2 + 40, h / 2 + 40)) continue;
     items.push({ d: u + v, draw: () => { shadow(x, y, w * 0.3, w * 0.09); ctx.drawImage(flip ? flipped(im) : im, x - w / 2, y - h * 0.95, w, h); } });
+  }
+}
+// 2027-01-02 (Bryce: "houses just sort of plonked down", picked "both, with painted land"): in the forest look each finished home is
+// settled in. A fenced yard square to the land with gaps for the path, a trodden yard, a veg bed, firewood, pots, a bench, a
+// letterbox, and a big tree and a wattle close behind. Drawn only (walkers are not stopped by the fence). Painted land (banks,
+// mounds, outcrops) comes after the art day.
+function settledHomes() { return Object.entries(G.s.village.folk).filter(([fid]) => taskProg('home:' + fid) >= 1).map(([fid, fs]) => [fid, ...glob(fs.tile, ...LOT.home)]); }
+function drawHomeYards() {
+  const pat = GR.pathPat; if (!pat) return; ctx.save();
+  for (const [, hx, hy] of settledHomes()) { const [x, y] = toWorld(hx + 0.05, hy + 0.07); if (offScreen(x, y, 260, 130)) continue; ctx.fillStyle = pat; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.ellipse(x, y, 240, 115, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.ellipse(x, y + 10, 150, 70, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function yardPic(items, u, v, name, h, opt = {}) { const im = art(name) || IM[name]; if (!im || !im.width) return; const w = im.width * h / im.height, [x, y] = toWorld(u, v);
+  items.push({ d: u + v + (opt.bias || 0), draw: () => { if (offScreen(x, y - h / 2, w / 2, h)) return; if (!opt.noshadow) shadow(x, y, w * 0.32, w * 0.08); ctx.drawImage(opt.flip ? flipped(im) : im, x - w / 2, y - h * (opt.anchor || 0.92), w, h); } }); }
+function homeYardItems(items) {
+  const fence = IM['kit-fence-straight-a'];
+  for (const [fid, hx, hy] of settledHomes()) { const r = (k) => rnd(hx * 31 + hy * 17 + k), [cx, cy] = toWorld(hx, hy); if (offScreen(cx, cy - 100, 700, 600)) continue;
+    if (fence && fence.width) {   // square to the land, so the painted fence lengths line up; gaps where the path comes in
+      const u0 = hx - 0.22, u1 = hx + 0.34, v0 = hy - 0.2, v1 = hy + 0.34, seg = 0.08, F0 = FENCE_FOOT[0], F1 = FENCE_FOOT[1];
+      const piece = (ua, va, alongU) => { const [ax, ay] = toWorld(ua, va), [bx] = toWorld(ua + (alongU ? seg : 0), va + (alongU ? 0 : seg)), sc = Math.abs(bx - ax) / (F1[0] - F0[0]);
+        items.push({ d: ua + va + seg / 2 - 0.02, draw: () => { if (offScreen(ax, ay - 40, 80, 80)) return; if (alongU) ctx.drawImage(fence, ax - F0[0] * sc, ay - F0[1] * sc, fence.width * sc, fence.height * sc); else ctx.drawImage(flipped(fence), ax - (fence.width - F0[0]) * sc, ay - F0[1] * sc, fence.width * sc, fence.height * sc); } }); };
+      for (let u = u0; u < u1 - 0.01; u += seg) piece(u, v0, true);
+      for (let v = v0; v < v1 - 0.01; v += seg) piece(u0, v, false);
+      for (let v = v0; v < v1 - 0.01; v += seg) if (!(v > hy + 0.02 && v < hy + 0.18)) piece(u1, v, false);
+      for (let u = u0; u < u1 - 0.01; u += seg) if (!(u > hx + 0.02 && u < hx + 0.18)) piece(u, v1, true);
+    }
+    yardPic(items, hx + 0.2, hy - 0.05, 'seedbed-rect', 60, { anchor: 0.5, noshadow: true, bias: -0.2 });
+    yardPic(items, hx + 0.2, hy - 0.05, r(1) < 0.5 ? 'crop-lettuce-4' : 'crop-carrot-4', 34);
+    yardPic(items, hx + 0.24, hy - 0.02, r(2) < 0.5 ? 'crop-carrot-4' : 'crop-lettuce-4', 34);
+    yardPic(items, hx - 0.14, hy + 0.02, 'yard-firewood', 52, { flip: r(3) < 0.5 });
+    yardPic(items, hx + 0.08, hy + 0.14, 'make-herbpots', 40);
+    yardPic(items, hx - 0.1, hy + 0.2, 'make-logbench', 46, { flip: true });
+    yardPic(items, hx + 0.2, hy + 0.22, 'make-daisypot', 34);
+    yardPic(items, hx + 0.26, hy + 0.16, 'make-letterbox', 58);
+    yardPic(items, hx - 0.22, hy - 0.24, r(4) < 0.5 ? 'forest-copse' : 'oak-grown-plain', 360, { flip: r(5) < 0.5 });
+    yardPic(items, hx - 0.05, hy - 0.34, 'camp-wattle', 170, { flip: r(6) < 0.5 });
   }
 }
 // v102 (round twelve note 13): the oak sprig that counted the yard's green is gone; the Journal's "Our land" page shows it.
@@ -3779,7 +3821,7 @@ function villageItems(items, now) {
   for (const tk of Object.entries(G.s.tasks)) {   // homes going up (fade in as the job runs) and standing
     const [id, t] = tk; if (!id.startsWith('home:') || !t.tile) continue;
     const f = G.folkDef(id.slice(5)), [gx, gy] = glob(t.tile, ...LOT.home), a = taskProg(id);
-    items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); if (a < 1) { stone(x - 50, y + 4, 9); stone(x - 34, y + 10, 8); stick(x + 40, y + 6, 40, -0.2); } drawFolkHome(f, x, y, Math.max(0.12, a), now); f.screenHome = { x, y, w: 190, h: 190 }; } });
+    items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); if (a < 1) { stone(x - 50, y + 4, 9); stone(x - 34, y + 10, 8); stick(x + 40, y + 6, 40, -0.2); } if (window.FOREST) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); ctx.translate(-x, -y); } drawFolkHome(f, x, y, Math.max(0.12, a), now); if (window.FOREST) ctx.restore(); f.screenHome = { x, y, w: 190, h: 190 }; } });
   }
   if (NEWGROUND) { Object.entries(v.folk).forEach(([fid, fs], i) => { if (taskProg('home:' + fid) >= 1) nookItems(items, fs.tile, i + 3); }); springItems(items); }
   for (const fid of Object.keys(v.folk)) {
@@ -5215,7 +5257,7 @@ function frame(now) {
   for (const [k, tl] of tiles) drawTile(k, tl, now);
   drawGroundChanges(now);
   if (NEWGROUND) drawFootpaths();
-  if (window.FOREST) drawForestEdge();
+  if (window.FOREST) { drawForestEdge(); drawHomeYards(); }
   drawSeasonGround(now);
   drawJars(now);
   drawFestGround();
@@ -5250,7 +5292,7 @@ function frame(now) {
   animalItems(items, now);
   festItems(items, now);
   layExtraItems(items);
-  if (window.FOREST) { forestItems(items); forestPlantItems(items); }
+  if (window.FOREST) { forestItems(items); forestPlantItems(items); homeYardItems(items); }
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.draw();
   if (window.LAYMODE) LAYMODE.overlay();   // the layout tool's dots and the picked thing's frame
