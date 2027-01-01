@@ -72,4 +72,4 @@ Paintings: the painted couple on the bench already does this beautifully. **Noth
 - Code: the "Rule 0" block in `index.html` (`MOMENT`, `momentTick`, `momentCheck`, `momentTalk`, `daysTalk`), hooked into `Gnome.pick` and `Gnome.update`; words in `C.together` (`content.js`). Once a day each, saved in `G.s.moments`.
 - Breakfast seats `MOMENT_SEATS` are just in front of the fire (clear of the grown oak). Lunch: the free gnome (or the one on a little make) brings it; two story jobs at once: no lunch that day. Evening: first one to the bench waits standing, then the painted pair; 150 seconds, then the normal evening carries on.
 - A new job, a chore, a visitor hello, bedtime or the room opening ends it at once. The play log records `moment:` lines.
-- Found while testing: in a grown garden the oak (at `SAPLING_AT`) hides the bench and the couple on it. Separate fix, Bryce's choice.
+- The grown oak (at `SAPLING_AT`) hid the bench and the couple on it, so while anyone sits on the bench (or the evening moment is on) the oak fades to see-through (`oakFadeNow`), and fills back in when they get up. Nothing is moved.

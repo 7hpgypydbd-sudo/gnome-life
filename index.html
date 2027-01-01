@@ -2240,7 +2240,7 @@ function drawProp(p) {
   if (!p.flat && !NO_SHADOW.has(p.name)) { groundPatch(x, y, w * 0.72, w * 0.28); shadow(x, y, w * 0.48, w * 0.17); }   // note 37 (Bryce): no dark patch under the house, it made it look as if it floated
   const sw = SWAP_ART[p.name], sp = sw && art(sw[0]) ? taskProg(sw[1]) : 0;   // painted "after" picture crossfades in as its job runs
   if (p.name === 'shelter') drawHouse(img, x, y, w, h);
-  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
+  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
   else if (p.name === 'fence' && art('fence-fallen')) { const f = taskProg('fence'); drawSlot('fence-fallen', x, y, 1 - f, { w }); ctx.globalAlpha = a * f; ctx.drawImage(img, x - w / 2, y - h, w, h); }
   else {
     // note 34 (Bryce): the old and new barrel were drawn together at half strength, so it looked doubled while he scrubbed; now one picture at a time, swapping halfway
@@ -2790,6 +2790,12 @@ const WORM_LANTERNS = [[0.27, 0.40], [0.47, 0.30], [0.66, 0.46]];   // hooks and
 const WORM_LAMPS = [[0.40, 0.38], [0.58, 0.55], [0.70, 0.27], [0.92, 0.66]];   // lamp posts: by the door, by the hearth, on the spring path, where the yard meets the village path (yard layout plan's suggested spots; Bryce parked the lamps for now)
 const TOAD_LAMPS = [[0.36, 0.74], [0.74, 0.34]];   // toadstool lamps (lamp-toadstool), lit with the street lamps
 const FIREFLY_STRINGS = [[0.72, 0.97]];            // firefly strings between two posts (lamp-fireflies), centred here
+// Rule 0 (2027-01-01): the grown oak stands between you and the bench, so while either of them sits there (or they are on their way
+// for the evening moment) the oak softly fades to see-through, and fills back in when they get up. Nothing is moved.
+let OAK_FADE = 1, OAK_FADE_T = 0;
+function oakFadeNow() { const t = performance.now(), dt = Math.min(0.1, (t - OAK_FADE_T) / 1000); OAK_FADE_T = t;
+  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) ? 0.2 : 1;
+  OAK_FADE += (want - OAK_FADE) * Math.min(1, dt * 1.5); return OAK_FADE; }
 const SAPLING_AT = [0.18, 0.80], POT_HOME = [0.115, 0.245];   // where the oak will grow (yard plan, "The oak" in docs/PLAN.md), and where its pot has stood since they arrived (just in front of the house, left of the door path)
 function potWhere() { const F = G.s.flags; if (taskProg('sapling') >= 1) return 'spot'; if (!F.potLifted) return 'home'; return F.potPlaced ? 'spot' : 'carried'; }
 function potInHands(g) { return g.job === 'sapling' && !g.inside && potWhere() === 'carried'; }
