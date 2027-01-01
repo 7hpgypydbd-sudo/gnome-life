@@ -174,7 +174,7 @@ window.CONTENT = {
       blurb:'The loggers left the stump; the gnomes will make it a home. Room for a bed, a hearth and, Wendel insists, a workbench.' },
     { id:'house2', name:'Fit a plank wall and windows', short:'fitting the windows', spine:true, who:'him', act:'build', spot:'shelter', cost:{ twig:6, moss:2, light:2 }, mins:360, green:0, needs:['house1'],
       blurb:'Planks across the gap, and two round windows with a wisp of light set in the glass so they never quite go dark.' },
-    { id:'house3', name:'Raise the roof and chimney', short:'raising the roof', spine:true, who:'him', act:'build', spot:'shelter', cost:{ twig:8, moss:6, stone:4 }, mins:480, green:0, needs:['house2'],
+    { id:'house3', name:'Raise the roof and chimney', short:'raising the roof', spine:true, who:'him', act:'build', spot:'shelter', cost:{ twig:8, moss:6, stone:4 }, mins:480, green:0, needs:['house2'], alsoDone:'nameboard',
       blurb:'Bark shingles instead of patched canvas, and a stone chimney for a real hearth. After this, it is a house.' },
     { id:'leanto',  name:'Raise Wendel\'s workshop lean-to', short:'raising the workshop', spine:true, who:'him', act:'build', spot:'workcorner', cost:{ twig:8, moss:6, stone:4 }, mins:360, green:0, needs:['house1', 'page:3.4'],
       blurb:'His work corner, made into a proper workshop: a bark roof, a bench, a hook for every tool and a little window for the stars. His mess lives in here now. Hazel is delighted.' },
@@ -297,17 +297,17 @@ window.CONTENT = {
     { id:'pebblepath', retired:true, make:'garden', stage:'wood', at:[0.64, 0.59], name:'A painted pebble path to the creature corner', short:'painting pebbles', who:'either', act:'craft', cost:{ stone:5, berry:4, feather:1 }, mins:15, green:0,
       blurb:'Every pebble painted with a different animal. One is a snail.' },
 
-    // --- the loggers' old camp (tile 1,0; the old track until v109): its own little makes as it greens (two stages) (docs/DECORATIONS.md, v70). Mostly planks, which little else uses.
+    // --- the loggers' old camp (tile 1,0; the old track until v109): its own little makes as it greens (two stages) (docs/DECORATIONS.md, v70). Mostly planks, which little else uses; month-one review 3: until a neighbour makes planks, they are made of sticks (alt).
     // v109: they stand round the travellers' camp, clear of the big fire ring (HEAL_LOOK.camp); the milestone is a welcome stone.
-    { id:'signpost', make:'track', stage:'green', at:[0.08, 0.80], name:'A signpost by the camp', short:'putting up the signpost', who:'either', act:'build', cost:{ plank:2, twig:2 }, mins:15, green:0,
+    { id:'signpost', make:'track', stage:'green', at:[0.08, 0.80], name:'A signpost by the camp', short:'putting up the signpost', who:'either', act:'build', cost:{ plank:2, twig:2 }, alt:{ twig:5, stone:1 }, mins:15, green:0,
       blurb:'Two arms. One points up to the stump house and says Home. One says Everywhere Else.' },
     { id:'milestone', make:'track', stage:'green', at:[0.93, 0.44], name:'A welcome stone', short:'setting the welcome stone', who:'either', act:'dig', cost:{ stone:3, berry:1 }, mins:12, green:0,
       blurb:'"Welcome to the Gnomestead." Painted in berry ink, so it will need doing again.' },
-    { id:'trackbench', make:'track', stage:'meadow', at:[0.54, 0.76], name:'A bench by the old fire ring', short:'building the bench', who:'either', act:'build', cost:{ plank:3, moss:2 }, mins:15, green:0,
+    { id:'trackbench', make:'track', stage:'meadow', at:[0.54, 0.76], name:'A bench by the old fire ring', short:'building the bench', who:'either', act:'build', cost:{ plank:3, moss:2 }, alt:{ twig:6, moss:2, stone:2 }, mins:15, green:0,
       blurb:'For a rest after the long climb up the hill. Nobody has to stop. Everybody does.' },
-    { id:'letterbox', make:'track', stage:'meadow', at:[0.68, 0.92], name:'A letterbox on a post', short:'putting up the letterbox', who:'either', act:'build', cost:{ plank:2, feather:2 }, mins:12, green:0,
+    { id:'letterbox', make:'track', stage:'meadow', at:[0.68, 0.92], name:'A letterbox on a post', short:'putting up the letterbox', who:'either', act:'build', cost:{ plank:2, feather:2 }, alt:{ twig:4, feather:2 }, mins:12, green:0,
       blurb:'For notes between neighbours. Hazel checks it twice a day.' },
-    { id:'noticeboard', make:'track', stage:'meadow', at:[0.30, 0.86], name:'A village notice board', short:'putting up the notice board', who:'either', act:'build', cost:{ plank:3, feather:1, berry:1 }, mins:15, green:0,
+    { id:'noticeboard', make:'track', stage:'meadow', at:[0.30, 0.86], name:'A village notice board', short:'putting up the notice board', who:'either', act:'build', cost:{ plank:3, feather:1, berry:1 }, alt:{ twig:5, feather:1, berry:1 }, mins:15, green:0,
       blurb:'Lost: one pencil (Tobias). Found: one pencil (behind Tobias\'s ear).' },
     { id:'trough', make:'track', stage:'meadow', at:[0.92, 0.84], name:'A drinking trough for travellers', short:'filling the trough', who:'either', act:'dig', cost:{ stone:4, water:4 }, mins:15, green:0,
       blurb:'For visitors with four legs, or six.' },
@@ -605,7 +605,7 @@ window.CONTENT = {
       explain:`You'd have to kneel down to see it: a haze of green over the bare brown earth, so faint that Hazel thought it was her eyes. It isn't. Every living thing the gnomes grow here teaches the soil to grow again. The spring brought the water back, and each crop leaves a little more life behind. Keep things growing, and the green will spread.` },
     { at:12, homeAt:30, key:'meadow', name:'young meadow', sub:'grass, clover and the first daisies',
       explain:`One morning there was grass round the house. Not a haze any more, but real grass, with clover in it, and the first daisies, and a magpie strutting about as if he had planted it all himself. The ground remembers now. Plant things that stay, like trees and bushes and flowers, and the woods will start to come home.` },
-    { at:26, homeAt:140, key:'wood',   name:'young woodland', sub:'young trees coming up all round',
+    { at:26, homeAt:110, key:'wood',   name:'young woodland', sub:'young trees coming up all round',
       explain:`Young trees are coming up all round the yard now, some planted and some that came by themselves, and the little oak has a new crown of leaves. The creatures who left long ago are finding their way back, one by one, following the green. This isn't a clearing any more. It's the beginning of a wood.` },
   ],
 
@@ -761,12 +761,14 @@ window.CONTENT = {
   // sayings, the odd small favour, and one short story quest that shows a moment in Wendel and Hazel's marriage.
   // Tile roadmap step 1 (docs/TILE-ROADMAP.md, Bryce chose 2026-11-17): the finish line. While the valley is being finished patch by
   // patch, the real garden only wakes the patches listed here, and no traveller comes, so a playtest ends at a finished place instead
-  // of a raw one. The story still reaches page 3.5 (moving in); then one "to be continued" card. Add each patch as it is finished;
+  // of a raw one. The story still reaches page 3.5 (moving in); then, once everything inside the line is really done (game.js lineDone), one "to be continued" card. Add each patch as it is finished;
   // set on:false (or remove this) before release. The sandbox shows the whole valley unless its test panel turns the line on.
   finishLine: { on: true, tiles: ['0,0', '0,1', '1,0'], folk: [],
     title: 'To be continued',
     text: [ 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the lantern coming up the old track will arrive in a later version.',
-            'Until then, Wendel and Hazel have plenty to potter at: their wish list, the seed bed, the garden and the old camp. Each time a new patch is finished, more of the valley will wake.' ],
+            'Everything on this side of the line is done, and done well. The seed bed still wants sowing, the creatures still call by, and Wendel and Hazel have a home to enjoy together. Each time a new patch is finished, more of the valley will wake.' ],
+    journal: 'The rest of the valley is still being painted, one patch at a time. Each one wakes in a later version.',   // month-one review 2: the early quiet sign, on the Journal's Our land page once the garden is awake
+    pencil: 'Still in pencil: this part of the valley is still being painted. It wakes in a later version.',   // ...and when you tap a patch beyond the line
     button: 'Back to the garden' },
   village: {
     firstAfter: 'page:3.5',   // the first traveller comes up the old track the night they move into the stump house (page 3.5)
@@ -1280,7 +1282,7 @@ window.CONTENT = {
         `"Your bits and pieces can live in there," said Hazel, and kissed the top of his head. "And the spare room stays spare."`,
         `"What's it for?"`,
         `"You never know," said Hazel.` ] },
-      { id:'3.5', ch:3, when:'done:house3', title:'Over the threshold', button:'The end of chapter three', text:[
+      { id:'3.5', ch:3, after:['3.4', '3.1'], when:'done:house3', title:'Over the threshold', button:'The end of chapter three', text:[
         `The last shingle went on at sunset. The chimney drew on the very first try. The round windows glowed gold.`,
         `Wendel wanted to do it properly. He scooped Hazel up at the doorstep, took one grand step, caught his toe on the sill, and they both went through the door in a heap. They lay on the new floor and laughed until they cried.`,
         `"Welcome home, my love," said Wendel, from somewhere underneath her skirts.`,
@@ -1341,7 +1343,7 @@ window.CONTENT = {
       barren:{ who:'him', t:`Now we've eaten from our own ground, let's make this place ours. A ring of stones for the fire, a spinner for the wind, and a scraper for my boots.` },
       green:{ who:'her', t:`Now the yard's greening, I'd love some flower pots by the door. And a scarecrow, to keep the rabbit company.` },
       meadow:{ who:'him', t:`Grass round the house! A swing for the oak, a sundial, herbs by the wash tub. Oh, the things we could make now.` },
-      wood:{ who:'her', t:`It's a proper wood now. A house in a wood should have a name, don't you think? And a hammock. Definitely a hammock.` } } },
+      wood:{ who:'her', t:`It's a proper wood now. A hammock between the trees, definitely a hammock. And a chime, so we can hear the wind in them.` } } },
     track: { name:'The loggers\' old camp', tile:'1,0', lines:{   // v109: the old track patch is the loggers' old camp; its makes stay, round the travellers' camp
       green:{ who:'her', t:`The old camp's greening. A signpost pointing up to our door, so travellers know where we are. And a welcome stone.` },
       meadow:{ who:'him', t:`Grass round the old fire ring! A bench for tired travellers, a letterbox and a notice board for the neighbours, and a trough for anyone thirsty.` } } },

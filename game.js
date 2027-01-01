@@ -201,6 +201,7 @@ const G = {
     if (s.flags.sown1 && !s.tasks.bedwater && p.stage && p.stage !== 'planted') s.tasks.bedwater = { startedAt: t, endsAt: t, done: true };   // watered some other way (the rain spell): the first watering counts as done
     for (const q of Object.values(s.plots)) if (q.stage === 'growing' && q.readyAt <= t) { q.stage = 'ready'; this.note(`${cap(this.cropName(q.crop))} ${q.crop === 'pumpkin' ? 'is' : 'are'} ready to pick.`); this.emit('plot', q); }
     this.pairTick(t);   // v104: a helper who came free while you were away joins before the job is counted finished
+    if (s.tasks.house3 && s.tasks.house3.done && !s.tasks.nameboard) s.tasks.nameboard = { startedAt: t, endsAt: t, done: true };   // older gardens: the board page 3.5 tells of
     // tasks
     for (const [id, tk] of Object.entries(s.tasks)) {
       if (tk.done || tk.endsAt > t) continue;
@@ -212,6 +213,7 @@ const G = {
       if (d.folk) this.villageDone(id, d, tk);
       if (id === 'bridge') { for (const k of ['1,-1', '0,-1', '2,-1', '-1,-1']) if (s.tiles[k] && s.tiles[k].state === 'green') this.reveal(k); this.note('The bridge is up. The far side of the stream is reachable at last.'); }
       if (d.give) this.give(d.give);
+      if (d.alsoDone && !d.healTile && !s.tasks[d.alsoDone]) s.tasks[d.alsoDone] = { startedAt: t, endsAt: t, done: true };   // month-one review 5: the roof job puts up Hazel's name board too (page 3.5 tells of it)
       if (id === 'spring') s.pages.cards.push({ k: 'spring' });
       if (id === 'bedwater') { const p = s.plots.seedbed; if (p.stage === 'planted') { p.stage = 'growing'; p.wateredAt = t; p.readyAt = t + this.dur(this.growMins(p)); this.emit('plot', p); } }   // round-seven note 15: the first watering is the seeds being watered in, so they start growing   // Bryce: finding the spring is a big moment; it gets its own card before the story page
       if (window.PL) PL.add(`job done [${id}] by ${d.who}`);
@@ -608,7 +610,8 @@ const G = {
     if (this.stageIndex(k) < C.landStages.findIndex(x => x.key === d.stage)) return false;
     return (d.needs || []).every(n => n.startsWith('flag:') ? !!s.flags[n.slice(5)] : this.done(n));
   },
-  makesCount(patch) { const all = C.tasks.filter(d => d.make === patch && !d.season); return { done: all.filter(d => this.done(d.id)).length, total: all.length }; },
+  // month-one review 4: retired makes are no longer offered, so they don't count (the list can fill)
+  makesCount(patch) { const all = C.tasks.filter(d => d.make === patch && !d.season && !d.retired); return { done: all.filter(d => this.done(d.id)).length, total: all.length }; },
   reveal(k) {   // bare neighbours appear around a greened tile (max 2 at a time so the map grows gently); only from chapter four on
     if (!this.pageHappened('3.5')) return;   // before that it's just the yard and the garden (storyTick)
     const F = this.s.flags, gap = this.gameDay() > 30 ? (this.pace().patchGap || 0) * DAY() : 0, max = gap ? 1 : 2;   // v81: from month two, one new patch every few days (the rest wait in F.mist and come later, mistTick)
@@ -633,6 +636,18 @@ const G = {
     if (!window.SANDBOX) return true; try { return localStorage.getItem('gnomelife.sandbox.line') === '1'; } catch (e) { return false; }
   },
   beyondLine(k) { return this.lineOn() && !C.finishLine.tiles.includes(k); },
+  lineDone() {   // month-one review 2: everything inside the finish line is really done (the "to be continued" card waits for this)
+    if (!this.pageHappened('3.5')) return false;
+    for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && this.healAt(k) < this.healSteps(k).length) return false; }
+    for (const [patch, M] of Object.entries(C.makes)) {   // each patch has reached its last wish-list stage, and nothing on the list is left to make
+      if (!C.finishLine.tiles.includes(M.tile)) continue;
+      const top = Math.max(...Object.keys(M.lines).map(st => C.landStages.findIndex(x => x.key === st)));
+      if (this.stageIndex(M.tile) < top) return false;
+      if (C.tasks.some(d => d.make === patch && !d.retired && !d.season && !this.done(d.id) && !this.s.tasks[d.id] && this.makeOpen(d))) return false;
+      if (C.tasks.some(d => d.make === patch && this.s.tasks[d.id] && !this.done(d.id))) return false;   // one still being made
+    }
+    return true;
+  },
   tileKind(k) {   // fixed per tile: the stream row is the dry creek, the patch east of home the loggers' old camp and the column below it the old track up to it; the rest from the old bare-tile art
     const [x, y] = k.split(',').map(Number); if (k === '0,1') return 'garden';   // the couple's garden-to-be (v99: its own chain)
     if (y === -1) return 'creek'; if (k === '1,0') return 'camp'; if (x === 1) return 'verge';   // v109: the patch beside the house is the loggers' old camp, the old track leads up to it (old gardens keep their stored 'verge' on 1,0)
@@ -1254,7 +1269,7 @@ const G = {
     if (!s.tiles['1,0'] && (this.campWakes(t) || (this.gardenOpen() && !s.flags.gardenRush) || this.pageHappened('3.5'))) {   // round fourteen pace plan A: only once the garden is finished (no longer when the yard reaches meadow), so the patches come one after another
         // round fourteen note 9b (Bryce picked 2026-11-18): the camp also wakes once the garden is finished, a couple of minutes after the frog-at-the-pond moment, whichever comes first
       s.tiles['1,0'] = { state: 'revealed', green: 0, kind: this.tileKind('1,0') }; this.note(this.pageHappened('3.5') ? 'The loggers\' old camp has woken up. A lantern is bobbing up the old track towards it.' : 'The loggers\' old camp past the yard has woken up. Wendel says a fire ring means somebody once sat by it.'); this.emit('reveal', '1,0'); }
-    if (this.lineOn() && this.pageHappened('3.5') && !s.flags.lineCard) { s.flags.lineCard = t; P.cards.push({ k: 'line', at: t }); this.emit('card'); }   // the finish line: one "to be continued" card after moving in
+    if (this.lineOn() && !s.flags.lineCard && this.lineDone()) { s.flags.lineCard = t; P.cards.push({ k: 'line', at: t }); this.emit('card'); }   // the finish line: one "to be continued" card, once everything inside the line is really done (month-one review 2)
     if (this.pageHappened('3.5') && !s.flags.revealSwept) { s.flags.revealSwept = true; for (const k of Object.keys(s.tiles)) if (k !== '0,0' && s.tiles[k].state === 'green') this.reveal(k); }   // patches mended before chapter three ended show their neighbours now
     for (const [patch, M] of Object.entries(C.makes)) {   // Hazel's list: a patch reached a new stage, so new little makes are ready
       if (!this.patchOpen(patch)) continue;

@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v122</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v123</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 122;
+const BUILD = 123;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=122"></script>
-<script src="playlog.js?v=122"></script>
-<script src="concerns.js?v=122"></script>
-<script src="game.js?v=122"></script>
-<script src="walk.js?v=122"></script>
-<script src="layout.js?v=122"></script>
+<script src="content.js?v=123"></script>
+<script src="playlog.js?v=123"></script>
+<script src="concerns.js?v=123"></script>
+<script src="game.js?v=123"></script>
+<script src="walk.js?v=123"></script>
+<script src="layout.js?v=123"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -5416,7 +5416,8 @@ function tapAt(cx, cy, wx, wy) {
       if (Math.hypot(f.gx - 0.5, f.gy - 0.5) > 0.42) return;   // round eight note 6: only the middle of a patch opens its card (its paper flag always does); a tap near the edge is let go
       return G.s.tiles[f.tile].kind ? openPatch(f.tile) : (openJobCard(['regrow:' + f.tile]) || toast('Mending nicely. The land does the rest.')); }
   else if (!G.s.tiles[f.tile] && inValley(f.tile) && f.gx >= 0 && f.gx <= 1 && f.gy >= 0 && f.gy <= 1) {   // v90: the pencil land answers too
-    const nx = nextPatch(); return toast(f.tile === nx ? (f.tile === '0,1' ? 'The garden patch, still in pencil. It wakes once the first seeds are watered in.' : f.tile === '1,0' ? 'The old track, still in pencil. It wakes when the yard is a meadow.' : 'Still in pencil, but it is next to wake.') : 'Asleep, drawn in pencil. Land wakes once the land beside it is green.'); }
+    if (G.beyondLine(f.tile)) return toast(C.finishLine.pencil);   // month-one review 2: beyond the finish line, say so gently
+    const nx = nextPatch(); return toast(f.tile === nx ? (f.tile === '0,1' ? 'The garden patch, still in pencil. It wakes once the first seeds are watered in.' : f.tile === '1,0' ? 'The loggers\' old camp, still in pencil. It wakes once the garden is finished.' : 'Still in pencil, but it is next to wake.') : 'Asleep, drawn in pencil. Land wakes once the land beside it is green.'); }
 }
 
 // ---------- the land is the menu (v90, fresh-eyes review 5) ----------
@@ -6092,6 +6093,7 @@ function patchTitle(k) {
 function ourLandHtml() {
   const ks = Object.keys(G.s.tiles).sort((a, b) => (a === '0,0' ? -2 : a === '0,1' ? -1 : 0) - (b === '0,0' ? -2 : b === '0,1' ? -1 : 0));
   let h = `<h2>Our land<small>${ks.length} of ${(2 * VALLEY + 1) ** 2} patches awake</small></h2>
+${G.lineOn() && G.s.tiles['0,1'] ? `<p class="meta" style="margin:0 0 6px">${C.finishLine.journal}</p>` : ''}
     <p class="bkmap"><img src="${valleyMap()}" alt="A little map of the valley"></p>
     <p class="lkey">${C.landStages.map((st, i) => `<span><s>${leafSvg(1, LAND_COL[i])}</s>${st.key === 'barren' ? 'bare' : st.key === 'green' ? 'first green' : st.key === 'meadow' ? 'meadow' : 'woodland'}</span>`).join('')}</p>`;
   for (const k of ks) { const L = landLeaves(k), fid = G.farmOn && G.farmOn(k), tap = k === '0,0' ? '' : fid ? ` data-a="farm" data-id="${fid}"` : G.s.tiles[k].kind ? ` data-a="patch" data-id="${k}"` : '';
