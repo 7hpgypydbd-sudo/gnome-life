@@ -1,6 +1,6 @@
 # Alive, not employed: three shared moments a day
 
-Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **This is the plan, not yet built.**
+Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **Built as v118, sandbox only (`MOMENTS_ON` in `index.html`) until Bryce OKs the real garden.**
 
 > **Wendel and Hazel are alive, not employed.** The player always has something meaningful to do in working hours. The gnomes' time together matters as much as their jobs.
 
@@ -30,10 +30,10 @@ On the first visit of the morning (wake to 10 am), both gnomes sit down by the f
 
 Paintings: the existing eating loops, moved next to each other. **Nothing new needed.**
 
-### 2. Midday: a cup brought over
-Once around midday (11 am to 2 pm), whichever gnome finishes a job first (or is free) carries a cup over to the other one where they are working. They stand together for about half a minute, one exchange, and back to it. If both are busy all midday, it simply doesn't happen that day.
-- Hazel: "Tea. You've been at that since breakfast." / Wendel: "Have I? It's going well, though."
-- Wendel: "I brought you the good cup." / Hazel: "We only have one good cup." / (that is the joke)
+### 2. Midday: lunch brought over
+Once around midday (11 am to 2 pm), whichever gnome finishes a job first (or is free) carries lunch over to the other one where they are working (Hazel walks with her basket; Wendel's carry painting is an armful of sticks, so he walks plainly for now), and they eat from their bowls together. They stand together for about half a minute, one exchange, and back to it. If both are busy all midday, it simply doesn't happen that day.
+- "Lunch! You've been at that since breakfast." / "Have I? It's going well, though."
+- "I brought the good bowl." / "We only have one good bowl."
 
 Paintings: the existing carry and eating loops as stand-ins. **New art wanted later:** one gnome handing the other a cup (see below).
 
@@ -51,8 +51,8 @@ Paintings: the painted couple on the bench already does this beautifully. **Noth
 
 | Moment | Covered by existing paintings | New art (later) |
 |---|---|---|
-| Breakfast | Yes: `him-eat`, `her-eat` | A painted pair at breakfast by the fire, like the bench picture |
-| Midday cup | Stand-in: carry + eat loops | A "handing over a cup" pair |
+| Breakfast | Yes: `him-eat`, `her-eat` | A painted pair at breakfast by the fire, like the bench picture (optional: the eating loops already read well) |
+| Midday lunch | Hazel's basket walk + eat loops | A pair handing over a bowl; a lunch-basket walk for Wendel |
 | Evening sit | Yes: `sit-couple` (bench), the Gnomestead room | None |
 
 **Hold all new character art until Bryce has approved Hazel's new look** (her face is being revised with ChatGPT). The first build uses only paintings we already have, so it can go ahead now. If her look changes, her existing eat, sit and couple loops get repainted with the rest of her anyway.
@@ -67,3 +67,9 @@ Paintings: the painted couple on the bench already does this beautifully. **Noth
 - Evening: first gnome on the bench waits (no solo `sit-him`/`sit-her`) until the other arrives, then `sit-couple` plays.
 - Words: a new `together` list in `content.js` (`morning`, `midday`, `evening`), each entry two lines `[who, text]`, with the same `if` gates as the gnomes' own lines; evening picks from today's finished jobs and met animals first.
 - Pretend player (`node tools/progression_sim.js 2 90`, and keen `HOURS=every:20:8:21`): confirm no job finishes later than before.
+
+## As built (v118)
+- Code: the "Rule 0" block in `index.html` (`MOMENT`, `momentTick`, `momentCheck`, `momentTalk`, `daysTalk`), hooked into `Gnome.pick` and `Gnome.update`; words in `C.together` (`content.js`). Once a day each, saved in `G.s.moments`.
+- Breakfast seats `MOMENT_SEATS` are just in front of the fire (clear of the grown oak). Lunch: the free gnome (or the one on a little make) brings it; two story jobs at once: no lunch that day. Evening: first one to the bench waits standing, then the painted pair; 150 seconds, then the normal evening carries on.
+- A new job, a chore, a visitor hello, bedtime or the room opening ends it at once. The play log records `moment:` lines.
+- Found while testing: in a grown garden the oak (at `SAPLING_AT`) hides the bench and the couple on it. Separate fix, Bryce's choice.

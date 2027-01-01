@@ -1392,6 +1392,43 @@ window.CONTENT = {
                her:["Patience. It's coming along.", "Almost done, dear.", "Hum-de-dum.", "In goes the seed. Up comes the world.", "Gently, now. Plants can tell.", "A little water, a little time.", "I could do this all afternoon."] },
   },
 
+  // Rule 0 (Bryce, 2027-01-01): Wendel and Hazel are alive, not employed. Three small shared moments a day (docs/ALIVE-MOMENTS.md).
+  // Each entry is one little exchange, [who, line] pairs said one after the other; { pair, if } only once that has happened (same gates as the lines above).
+  // 'first' in lunch is the gnome who brought the basket, 'second' the one it was brought to. Evening 'did' builds the day's talk from a job finished today.
+  together: {
+    breakfast: [
+      [['her', 'More tea?'], ['him', 'Always. Is there honey?']],
+      [['him', 'I dreamt the oak was taller than the house.'], ['her', 'Give it time, love.']],
+      [['her', 'You\'ve got porridge in your beard.'], ['him', 'I\'m saving it for later.']],
+      [['him', 'What shall we do today?'], ['her', 'Whatever the day lets us. Together.']],
+      [['her', 'Listen. The birds are up before us again.'], ['him', 'Show-offs.']],
+      { pair: [['him', 'Best breakfast in the valley.'], ['her', 'It\'s the only breakfast in the valley.']], if: '!stage:green' },
+      { pair: [['her', 'The grass came right up to the step overnight.'], ['him', 'It wanted breakfast too.']], if: 'stage:green' },
+      { pair: [['him', 'Honey again!'], ['her', 'Clem says the bees made it just for you.']], if: 'trade:clem' },
+    ],
+    lunch: [
+      [['first', 'Lunch! You\'ve been at that since breakfast.'], ['second', 'Have I? It\'s going well, though.']],
+      [['first', 'I brought the good bowl.'], ['second', 'We only have one good bowl.']],
+      [['first', 'Sit a minute. The work will wait.'], ['second', 'For you, it will.']],
+      [['first', 'Soup. Still warm.'], ['second', 'You always know when I\'m hungry.']],
+      [['first', 'How\'s it going?'], ['second', 'Better now.']],
+    ],
+    evening: [
+      [['her', 'Nothing much happened today.'], ['him', 'My favourite kind.']],
+      [['him', 'Look. The first star.'], ['her', 'Make a wish, then.'], ['him', 'Already did. It came true.']],
+      [['her', 'Tired?'], ['him', 'The good kind of tired.']],
+      [['him', 'Do you miss the old place?'], ['her', 'This is the old place now. Or it will be.']],
+      { pair: [['her', 'Listen. The frogs have started.'], ['him', 'They\'re singing about us.']], if: 'stage:green' },
+      { pair: [['him', 'Our own bench, by our own fire.'], ['her', 'With our own initials on it. I saw.']], if: 'bench' },
+    ],
+    // the day's talk: the other gnome says an opener about what the doer finished today ({job} is its "-ing" name), the doer answers
+    did: {
+      open: ['I saw you {job} today.', '{Job} today. You never stopped.', 'All that {job}. Come and sit down.'],
+      reply: { him: ['It went quicker with you nearby.', 'I measured twice. Well, once and a half.', 'It\'s for us. That makes it easy.'],
+               her: ['It went quicker with you nearby.', 'Every bit of it is ours. That helps.', 'I hummed the whole time. Did you hear?'] },
+    },
+  },
+
   // Gentle random happenings. every: minutes of play between rolls; chance: per roll. Never a loss, only small gifts and moments.
   // give: items added to the pack. offer: kinds that appear on the ground. light: wisps. Optional gates: hours, stage, seasons (southern hemisphere), task.
   events: {
