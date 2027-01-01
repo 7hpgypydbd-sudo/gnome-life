@@ -35,10 +35,19 @@ Recommended first because it is the backbone the rest hangs off, it sits right b
 
 **To put it in the real garden (needs Bryce's yes):** drop the `window.SANDBOX` tests in content.js and index.html, add `'1,-1'` and `'0,-1'` to `C.finishLine.tiles`, and let 0,-1 wake with 1,-1 (today it waits until 1,-1 is green). Then replay from a fresh sandbox garden.
 
+## Built as sandbox previews, part two (2027-01-02, v126)
+Bryce asked to keep going; these are still our proposal until he reacts to the pictures (`4-daisy-bank.jpg`, `5-wattle-grove.jpg`).
+- **Old track below the camp (1,1): the paper-daisy bank.** No paving (Bryce: "the track is just a line"). Fill the ruts; the stepping-stones job becomes **rake the packed track loose**; seed balls of paper daisies from Hazel's tin go all down the old line, so the track turns into a river of flowers; new last job **set a sitting stone among the daisies** (big enough for two), then native bees and butterflies. The big sweep is only on 1,1; the other track patches get a smaller scatter. Stand-ins: kit daisies, the garden's wildflower patch, primrose, the wildflower make.
+- **Bare plain right of the camp (2,0): the golden wattle grove.** The same nursery jobs; on 2,0 every tree is a wattle (five instead of three), with young wattle bushes at knee-high and gold ones when they're tall. The other bare plains keep their gums (they sit in the wood). If a neighbour settles on 2,0, their home takes over as on every patch.
+- **Cracked earth below the garden (0,2): banksia with black cockatoos.** Not built: it needs its banksia painting first (the yellow-tailed black cockatoo is already painted).
+- Code: second sandbox block at the end of content.js; `DAISY_BANK` / `NURSERY_GROVE` block in index.html.
+
 ## Paintings still needed (for the Monday 4 January art day)
 Stand-ins work now; these make it right. Bryce hasn't chosen these yet.
 1. **Bottlebrush, three sizes** (seedling in a stick guard, knee-high, a big flowering shrub taller than two gnomes leaning out over water). Today's farm painting is small and blurs if drawn bigger.
 2. **Creek pool at the bend**: a stone-edged pool that opens off the creek (the old dew-pond painting stands in, and it doesn't join the water).
 3. **Wet-meadow clumps** (sheet of four): billy buttons, blue flax lily, creek buttercups, a tussock of rushes. Today: the farm primrose and indigo and the garden's wildflower patch.
-4. Later patches, only if Bryce likes them: paper-daisy bank (1,1), big banksia with black cockatoos (0,2).
+4. **Paper daisies** (everlastings): a sheet of four clumps, white, gold, pink, and one wide drift.
+5. **Golden wattle in full flower**, a young tree taller than two gnomes, gold all over (today's wattle tree is mostly green).
+6. **Old banksia tree** with cones and yellow flower spikes, gnarled, the landmark for 0,2 (needed before it can be built).
 Plus the rocky creek bank already on the valley thread's list (item 6).

@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v125</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v126</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 125;
+const BUILD = 126;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=125"></script>
-<script src="playlog.js?v=125"></script>
-<script src="concerns.js?v=125"></script>
-<script src="game.js?v=125"></script>
-<script src="walk.js?v=125"></script>
-<script src="layout.js?v=125"></script>
+<script src="content.js?v=126"></script>
+<script src="playlog.js?v=126"></script>
+<script src="concerns.js?v=126"></script>
+<script src="game.js?v=126"></script>
+<script src="walk.js?v=126"></script>
+<script src="layout.js?v=126"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -4557,6 +4557,35 @@ if (window.SANDBOX) HEAL_LOOK.creek = [
   ...[[0.04, -2.3], [0.26, 2.2], [0.56, -2.4], [0.80, 2.0]].map(([u, sd], i) => ({ ev:'wet3', pic:'wildflower-patch-3', c:[u, sd], h:64, flip:i % 2 })),
   ...[[0.14, 2.3], [0.36, -2.5], [0.62, 2.2], [0.90, -2.4], [0.48, -2.9], [0.02, 2.6]].map(([u, sd], i) => ({ ev:'wet3', pic:['kit-patch-calm-buttercup', 'kit-patch-calm-violet', 'kit-patch-calm-clover'][i % 3], c:[u, sd], h:70, flat:1, soft:0.75 })),
 ];
+// Design the next patches, part two (2027-01-02, sandbox preview only): the old track becomes a paper-daisy bank (the big sweep on 1,1,
+// below the camp, where the player meets it first; a smaller one on the other track patches), and the bare plain right of the camp
+// (NURSERY_GROVE) grows a golden wattle grove (wattle trees with gold wattle bushes under them once they are tall). The other bare plains keep gums.
+const DAISY_BANK = '1,1', NURSERY_GROVE = '2,0';
+if (window.SANDBOX) {
+  const daisy = (i, big) => [['kit-wood-09', 52], ['wildflower-patch-2', 72], ['farm-primrose', 38], ['kit-wood-09', 58], ['make-wildflowers', 60]][i % (big ? 5 : 3)];
+  const BIG = [[0.0, 0.08], [0.5, 0.15], [-0.5, 0.22], [0.2, 0.30], [-0.3, 0.38], [0.6, 0.45], [-0.1, 0.52], [0.4, 0.60], [-0.6, 0.66], [0.1, 0.73], [0.5, 0.81], [-0.4, 0.88], [0.2, 0.95], [-0.9, 0.44]];
+  const SMALL = [[0.1, 0.16], [-0.4, 0.34], [0.4, 0.52], [-0.2, 0.70], [0.3, 0.86], [-0.5, 0.94]];
+  HEAL_LOOK.verge = [
+    ...[0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.90].map(y => ({ s:'ruts', go:1, pic:'kit-marks-01', v:[0, y], h:118, flat:1 })),
+    ...[0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.90].map(y => ({ s:'ruts', pic:'kit-marks-03', v:[0, y], h:108, flat:1, fade:1 })),
+    ...[0.10, 0.27, 0.44, 0.61, 0.78, 0.94].map((y, i) => ({ s:'stones', pic:'kit-marks-05', v:[(i % 2 ? 0.3 : -0.3), y], h:56, flat:1, fade:1 })),
+    ...BIG.flatMap(([sd, y], i) => [{ s:'balls', draw:'dots', v:[sd, y], flat:1, n:i, gone:'verge' + (1 + (i % 4)), only:[DAISY_BANK] },
+      (([pic, h]) => ({ ev:'verge' + (1 + (i % 4)), pic, v:[sd, y], h, flip:i % 2, only:[DAISY_BANK] }))(daisy(i, 1))]),
+    ...SMALL.flatMap(([sd, y], i) => [{ s:'balls', draw:'dots', v:[sd, y], flat:1, n:i, gone:'verge' + (1 + (i % 4)), not:[DAISY_BANK] },
+      (([pic, h]) => ({ ev:'verge' + (1 + (i % 4)), pic, v:[sd, y], h, flip:i % 2, not:[DAISY_BANK] }))(daisy(i, 0))]),
+    ...[[-0.2, 0.40], [0.3, 0.78], [-0.5, 0.12]].map(([sd, y], i) => ({ ev:'verge4', pic:'kit-patch-calm-buttercup', v:[sd, y], h:84, flat:1, soft:0.7, only:[DAISY_BANK] })),
+    { s:'sapling', draw:'tree', tree:'gum', v:[-2.6, 0.28], grow:['knee', 'tall'] },
+    { s:'birdbox', draw:'birdbox', v:[-2.2, 0.62] }, { ev:'robins', pic:'vis-robin', v:[-2.2, 0.62], h:12, day:[6, 18], onbox:1 },
+    ...[0.76, 0.86, 0.96].map((y, i) => ({ s:'hedge', draw:'wattlebush', v:[-2.4 + i * 0.3, y], n:i })),
+    { s:'seat', pic:'make-sitstone', v:[1.5, 0.50], h:30 },
+    { ev:'bees', draw:'bees', v:[0.6, 0.45], day:[8, 18] }, { ev:'butterflies', draw:'butterflies', v:[-0.3, 0.70], day:[9, 17] },
+  ];
+  // the golden wattle grove: swap the plain's trees for wattles on NURSERY_GROVE, add two more and gold bushes under them when tall
+  const L = HEAL_LOOK.nursery;
+  for (const q of L) if (q.draw === 'tree' && q.tree === 'gum') { L.push(Object.assign({}, q, { tree:'wattle', only:[NURSERY_GROVE] })); q.not = [NURSERY_GROVE]; }
+  L.push({ s:'plant2', draw:'tree', tree:'wattle', at:[0.70, 0.56], grow:['knee2', 'tall2'], only:[NURSERY_GROVE] }, { s:'plant2', draw:'tree', tree:'wattle', at:[0.92, 0.50], grow:['knee2', 'tall2'], only:[NURSERY_GROVE] },
+    ...[[0.72, 0.42], [0.78, 0.72], [0.58, 0.64], [0.88, 0.82], [0.66, 0.90], [0.86, 0.30], [0.62, 0.38], [0.94, 0.62], [0.52, 0.80]].map((at, i) => ({ ev: i < 4 ? 'knee' + (i % 2 ? 2 : 1) : 'tall' + (i % 2 ? 2 : 1), pic: i < 4 ? 'camp-wattle-young' : 'camp-wattle', at, h:(i < 4 ? 58 : 84) + (i * 7) % 18, flip:i % 2, only:[NURSERY_GROVE] })));
+}
 // which job a piece belongs to, as a step index, and which "later" an ev name is (filled in once)
 // The layout (tile roadmap step 2): where Bryce has moved, resized, flipped or hidden things with the layout tool (layout-tool.js,
 // sandbox only, ?sandbox#layout), and the paintings he has added. The game's layout is layout.js; the sandbox keeps his newest one
