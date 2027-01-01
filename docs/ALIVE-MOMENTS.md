@@ -1,6 +1,6 @@
 # Alive, not employed: three shared moments a day
 
-Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **Built and LIVE as v118 in the real garden and the sandbox (Bryce said yes 2027-01-01; `MOMENTS_ON` in `index.html` turns it off).**
+Agreed with Bryce on 2027-01-01 (thread "Make Wendel and Hazel feel alive"): rule 0 in `docs/BRYCES-RULES.md`, and a plan for one small shared moment each morning, midday and evening. **Built and LIVE as v120 in the real garden and the sandbox (Bryce said yes 2027-01-01; `MOMENTS_ON` in `index.html` turns it off).**
 
 > **Wendel and Hazel are alive, not employed.** The player always has something meaningful to do in working hours. The gnomes' time together matters as much as their jobs.
 
@@ -68,7 +68,7 @@ Paintings: the painted couple on the bench already does this beautifully. **Noth
 - Words: a new `together` list in `content.js` (`morning`, `midday`, `evening`), each entry two lines `[who, text]`, with the same `if` gates as the gnomes' own lines; evening picks from today's finished jobs and met animals first.
 - Pretend player (`node tools/progression_sim.js 2 90`, and keen `HOURS=every:20:8:21`): confirm no job finishes later than before.
 
-## As built (v118)
+## As built (v120)
 - Code: the "Rule 0" block in `index.html` (`MOMENT`, `momentTick`, `momentCheck`, `momentTalk`, `daysTalk`), hooked into `Gnome.pick` and `Gnome.update`; words in `C.together` (`content.js`). Once a day each, saved in `G.s.moments`.
 - Breakfast seats `MOMENT_SEATS` are just in front of the fire (clear of the grown oak). Lunch: both walk to the open spot nearest the one working (four clear spots in the yard), a little apart; the free gnome (or the one on a little make) brings it; two story jobs at once: no lunch that day. Evening: first one to the bench waits standing, then the painted pair; 150 seconds, then the normal evening carries on.
 - A new job, a chore, a visitor hello, bedtime or the room opening ends it at once. The play log records `moment:` lines.
