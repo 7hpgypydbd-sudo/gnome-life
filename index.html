@@ -442,6 +442,7 @@ const pad2 = n => String(n).padStart(2, '0');
 for (const n of ['fence-straight-a', 'fence-corner-front', 'fence-corner-back', 'gate-closed', 'gate-open']) ASSETS['kit-' + n] = `sprites/kit/${n}.webp`;
 if (NEWGROUND) {
   for (let i = 1; i <= 18; i++) ASSETS['kit-wood-' + pad2(i)] = `sprites/kit/wood-${pad2(i)}.webp`;
+  if (window.FOREST) { ASSETS['forest-gum'] = 'sprites/forest-gum.webp'; ASSETS['forest-copse'] = 'sprites/forest-copse.webp'; }   // the forest-look trial's two Australian trees (painted for Bryce's 2.5D prototype)
   for (let i = 1; i <= 8; i++) { ASSETS['kit-season-' + pad2(i)] = `sprites/kit/season-${pad2(i)}.webp`; ASSETS['g-st-patch-' + pad2(i)] = `sprites/kit/patch-${pad2(i)}.webp`; }
   for (const n of ['bank', 'lip', 'path']) ASSETS['g-st-ribbon-' + n] = `sprites/kit/ribbon-${n}.webp`;   // art day 14 banks and path edges, straightened by tools/make_ribbons.py
   ASSETS['kit-rut-mud'] = 'sprites/kit/rut-mud.webp'; ASSETS['kit-rut-filled'] = 'sprites/kit/rut-filled.webp';
@@ -1569,7 +1570,7 @@ function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generat
     if (green && season() === 'spring') pset.push('patch-calm-buttercup', 'patch-calm-violet');
     const inPond = (gx, gy) => k === '0,1' && Math.hypot((gx - GPOND[0]) / 0.27, (gy - GPOND[1]) / 0.27) < 1;   // v99: nothing scattered where the heap, the hollow and the pond are
     self.inPond = inPond;
-    for (let n = 0; n < (green && k !== '0,1' ? 4 : 0); n++) {   // (no bare-soil patch on bare land: it read as a dug bed, or as the rubbish heap the patch card talks about, v87 note 70)
+    for (let n = 0; n < (green && k !== '0,1' ? (window.FOREST ? 16 : 4) : 0); n++) {   // (no bare-soil patch on bare land: it read as a dug bed, or as the rubbish heap the patch card talks about, v87 note 70)
       const gx = 0.14 + 0.72 * rn(n + 400), gy = 0.14 + 0.72 * rn(n + 410); const [wx, wy] = toWorld(gx, gy, k);
       const i = Math.round((wx - ox) * GS), j = Math.round((wy - oy) * GS); if (i < 0 || j < 0 || i >= W || j >= H || zone[j * W + i]) continue;
       const cv = cov[j * W + i] / 255; if (green ? cv < 0.85 : cv > 0.15) continue;
@@ -1578,7 +1579,7 @@ function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generat
     }
   }
   bakeRibbons(x2, k, tx, ty, ox, oy, M, edgeOpen);
-  for (let n = 0; n < 20; n++) {
+  for (let n = 0; n < (window.FOREST ? 48 : 20); n++) {
     const gx = 0.1 + 0.8 * rn(n), gy = 0.1 + 0.8 * rn(n + 50); const [wx, wy] = toWorld(gx, gy, k);
     const i = Math.round((wx - ox) * GS), j = Math.round((wy - oy) * GS); if (i < 0 || j < 0 || i >= W || j >= H) continue;
     const z = zone[j * W + i], cv = cov[j * W + i] / 255;
@@ -1594,7 +1595,7 @@ function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generat
     const i = Math.round((wx - ox) * GS), j = Math.round((wy - oy) * GS); if (cov[j * W + i] < 200 || rn(n + 320) < 0.35) continue;
     put(GSTICK.big[n % 2], gx, gy, 0.8 + 0.2 * rn(n + 330));
   }
-  if (self.wet > 0.5) for (let n = 0; n < 9; n++) {   // reeds and mossy rocks along the healed stream banks
+  if (self.wet > 0.5) for (let n = 0; n < (window.FOREST ? 26 : 9); n++) {   // reeds and mossy rocks along the healed stream banks
     const u = tx + 0.12 + 0.76 * rn(n + 200); if (u < STREAM_U0 + 0.1) continue;
     const side = rn(n + 210) < 0.5 ? -1 : 1, v = streamV(u) + side * (streamHW(u) + 10) / LEY;
     if (v - ty < 0.1 || v - ty > 0.9) continue;
@@ -1918,7 +1919,7 @@ function forestTrees() {   // fixed positions (global tile coords), made once: a
   for (let v = -5; v <= 6; v += 0.44) for (let u = -5; u <= 6; u += 0.44) { n++;
     const gu = u + (rnd(n * 3.1) - 0.5) * 0.38, gv = v + (rnd(n * 5.7) - 0.5) * 0.38, o = forestOut(gu, gv), near = gu > VALLEY + 1 || gv > VALLEY + 1, r = rnd(n * 7.3);
     if (o < (near ? 0.85 : 0.2) || o > 2.6 || rnd(n * 11.9) < 0.18) continue;   // a few gaps, like clearings
-    const kind = r < 0.22 ? 'gum' : r < (near ? 0.45 : 0.32) ? 'wattle' : 'oak';
+    const kind = r < 0.3 ? 'gum' : r < 0.58 ? 'copse' : r < (near ? 0.72 : 0.66) ? 'wattle' : 'oak';
     out.push([gu, gv, kind, (0.7 + 0.5 * rnd(n * 13.7)) * (near ? 0.8 : 1), rnd(n * 17.3) < 0.5, Math.min(2, Math.floor(o * 1.3 + rnd(n * 19.1) * 0.9))]);
   }
   n = 0;   // the understorey right along the valley's edge: wattle bushes and ferns, gnome-sized to a little bigger
@@ -1928,13 +1929,42 @@ function forestTrees() {   // fixed positions (global tile coords), made once: a
   n = 0;   // Bryce 2027-01-01 (valley plan): the wood comes back down the hill into the row behind the creek (y = -2) as that row greens
   for (let v = -1.98; v <= -1.3; v += 0.26) for (let u = -2; u < 3; u += 0.34) { n++;
     const gu = u + 0.1 + rnd(n * 2.9) * 0.2, gv = v + (rnd(n * 4.1) - 0.5) * 0.12, r = rnd(n * 6.7); if (rnd(n * 8.9) < 0.15) continue;
-    out.push([gu, gv, r < 0.25 ? 'gum' : r < 0.42 ? 'wattle' : 'oak', 0.62 + 0.4 * rnd(n * 10.3), rnd(n * 12.7) < 0.5, gv < -1.7 ? 1 : 0, `${Math.floor(gu)},-2`]);
+    out.push([gu, gv, r < 0.32 ? 'gum' : r < 0.6 ? 'copse' : r < 0.72 ? 'wattle' : 'oak', 0.62 + 0.4 * rnd(n * 10.3), rnd(n * 12.7) < 0.5, gv < -1.7 ? 1 : 0, `${Math.floor(gu)},-2`]);
   }
   return FOREST_TREES = out;
 }
+let FOREST_PLANTS = null;
+function forestPlants() {   // from The Hollow: stones and plants lining both creek banks, and small shrubs scattered over grown land (creek, paths and homes kept clear)
+  if (FOREST_PLANTS) return FOREST_PLANTS; const out = []; let n = 0;
+  const bankStone = ['c:camp-stone-1', 'c:camp-stone-3', 'kit-stumps-rocks-03', 'kit-wood-18'], bankPlant = ['kit-season-01', 'kit-wood-05', 'kit-wood-10', 'kit-wood-01', 'kit-wood-04'];
+  for (const side of [-1, 1]) for (let u = STREAM_U0 + 0.15; u < VALLEY + 1; u += 0.035 + 0.06 * rnd(++n * 1.7)) {
+    if (Math.abs(u - 1.5) < 0.16) continue;   // the crossing
+    const v = streamV(u) + side * (streamHW(u) + 4 + 14 * rnd(n * 2.3)) / LEY, k = `${Math.floor(u)},${Math.floor(v)}`;
+    if (rnd(n * 3.1) < 0.55) out.push(['bank', k, u, v, bankStone[Math.floor(rnd(n * 4.3) * 4)], 18 + 26 * rnd(n * 5.9), rnd(n * 6.1) < 0.5]);
+    if (rnd(n * 7.3) < 0.5) out.push(['bank', k, u, v + side * 16 / LEY, bankPlant[Math.floor(rnd(n * 8.9) * 5)], 40 + 60 * rnd(n * 9.7), rnd(n * 10.3) < 0.5]);
+  }
+  const shrub = ['kit-wood-01', 'kit-wood-05', 'kit-wood-10', 'kit-wood-07', 'kit-wood-02', 'c:make-ferns', 'kit-wood-09', 'kit-wood-04', 'kit-season-01'];
+  for (let y = -VALLEY; y <= VALLEY; y++) for (let x = -VALLEY; x <= VALLEY; x++) { const k = `${x},${y}`; if (k === '0,0' || k === '0,1' || k === '1,0') continue;
+    for (let i = 0; i < 34; i++) { n++; const u = x + 0.06 + 0.88 * rnd(n * 11.1), v = y + 0.06 + 0.88 * rnd(n * 12.7);
+      if (Math.abs((v - streamV(u)) * LEY) < streamHW(u) + 30 || (x === 1 && Math.abs((u - pathU(v)) * LEX) < 70)) continue;
+      out.push(['shrub', k, u, v, shrub[Math.floor(rnd(n * 13.3) * shrub.length)], 30 + 40 * rnd(n * 14.9), rnd(n * 15.1) < 0.5]); } }
+  return FOREST_PLANTS = out;
+}
+function forestPlantItems(items) {
+  forestTileOk('0,0', 0); const links = FOREST_CLAIM.links || [];
+  for (const [what, k, u, v, pic, h0, flip] of forestPlants()) {
+    const tl = G.s.tiles[k]; if (!tl) continue;
+    if (what === 'bank') { const m = groundMat(k); if (!m || m.wet < 0.5) continue; }
+    else { const g = tl.state === 'green' ? 1 : Math.min(1, (tl.green || 0) / 12); if (g < 0.6 || FOREST_CLAIM.set.has(k)) continue;
+      if (links.some(([[hx, hy], [px, py]]) => { const dx = px - hx, dy = py - hy, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((u - hx) * dx + (v - hy) * dy) / L)); return Math.hypot(u - hx - t * dx, v - hy - t * dy) < 0.09; })) continue; }   // keep the worn paths clear
+    const im = pic.startsWith('c:') ? art(pic.slice(2)) : IM[pic]; if (!im || !im.width) continue;
+    const h = h0, w = im.width * h / im.height, [x, y] = toWorld(u, v); if (offScreen(x, y - h / 2, w / 2, h / 2)) continue;
+    items.push({ d: u + v - 0.01, draw: () => { ctx.drawImage(flip ? flipped(im) : im, x - w / 2, y - h * (what === 'bank' && pic.indexOf('stone') + pic.indexOf('rocks') > -2 ? 0.76 : 0.92), w, h); } });
+  }
+}
 let FOREST_CLAIM = { at: 0, set: new Set() };
 function forestTileOk(k, v) {   // the back-row wood only grows on land that has greened, and keeps clear of a neighbour's home or the festival green
-  const now = performance.now(); if (now - FOREST_CLAIM.at > 1000) { FOREST_CLAIM = { at: now, set: new Set(Object.keys(G.s.tiles).filter(t => t.endsWith(',-2') && G.healClaimed(t))) }; }
+  const now = performance.now(); if (now - FOREST_CLAIM.at > 1000) { FOREST_CLAIM = { at: now, set: new Set(Object.keys(G.s.tiles).filter(t => t !== '0,0' && G.s.tiles[t].kind && G.healClaimed(t))), links: NEWGROUND ? footpathLinks() : [] }; }
   const tl = G.s.tiles[k]; if (!tl) return 0; if (FOREST_CLAIM.set.has(k) && v > -1.8) return 0;
   return Math.min(1, (tl.state === 'green' ? 12 : tl.green || 0) / 12);
 }
@@ -1945,10 +1975,10 @@ function forestShade(im, n) {   // deeper in the wood, the trees are darker and 
   x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = n === 1 ? 'rgba(40,52,24,0.28)' : 'rgba(26,36,18,0.48)'; x.fillRect(0, 0, c.width, c.height);
   m[n] = c; return c;
 }
-const FOREST_PIC = { oak: ['oak-grown-plain', 620], gum: ['heal-gum-3', 640], wattle: ['camp-wattle', 260], bush: ['heal-wattle-2', 150], fern: [null, 150] };
+const FOREST_PIC = { oak: ['oak-grown-plain', 620], gum: ['forest-gum', 700], copse: ['forest-copse', 600], wattle: ['camp-wattle', 260], bush: ['heal-wattle-2', 150], fern: [null, 150] };
 function forestItems(items) {
   for (const [u, v, kind, sc, flip, shade, tk] of forestTrees()) {
-    let [pk, h0] = FOREST_PIC[kind], im = pk ? art(pk) : IM['kit-wood-01']; if (!im || !im.width) continue; im = forestShade(im, shade);
+    let [pk, h0] = FOREST_PIC[kind], im = pk ? art(pk) || IM[pk] : IM['kit-wood-01']; if (!im || !im.width) continue; im = forestShade(im, shade);
     let grow; if (tk) grow = forestTileOk(tk, v);
     else { const th = 0.1 + 0.75 * Math.min(1, Math.max(0, forestOut(u, v) / 2.4 * 0.7 + 0.3 * rnd(u * 31 + v * 57))); grow = sstep(th, th + 0.3, forestProgress()); }   // nearest the valley first, the deep wood last
     if (grow < 0.2) continue;
@@ -4968,7 +4998,7 @@ function frame(now) {
   animalItems(items, now);
   festItems(items, now);
   layExtraItems(items);
-  if (window.FOREST) forestItems(items);
+  if (window.FOREST) { forestItems(items); forestPlantItems(items); }
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.draw();
   if (window.LAYMODE) LAYMODE.overlay();   // the layout tool's dots and the picked thing's frame
