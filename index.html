@@ -13,6 +13,9 @@
 // Two gardens from one page: the real garden (plain address) and the sandbox (?sandbox), each with its own save,
 // its own Home Screen name and icon. Only the sandbox has the test panel, so the real garden can't be reset by a stray tap.
 window.SANDBOX = /[?&]sandbox\b/.test(location.search);
+// 2027-01-01 trial, sandbox only: the forest look (Bryce's 2.5D prototype screenshot): the same map, muted colours, a wide creek,
+// softer paths and a wood of big trees closing in round the valley. Nothing moves; see forestItems() and drawForestFloor().
+try { window.FOREST = window.SANDBOX && localStorage.getItem('gnomelife.sandbox.forest') === '1'; } catch (e) { window.FOREST = false; }
 if (window.SANDBOX) {
   document.title = 'Gnome Sandbox';
   document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Gnome Sandbox';
@@ -351,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v115</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v116</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -372,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 115;
+const BUILD = 116;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -380,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=115"></script>
-<script src="playlog.js?v=115"></script>
-<script src="concerns.js?v=115"></script>
-<script src="game.js?v=115"></script>
-<script src="walk.js?v=115"></script>
-<script src="layout.js?v=115"></script>
+<script src="content.js?v=116"></script>
+<script src="playlog.js?v=116"></script>
+<script src="concerns.js?v=116"></script>
+<script src="game.js?v=116"></script>
+<script src="walk.js?v=116"></script>
+<script src="layout.js?v=116"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -1467,7 +1470,7 @@ function groundMat(k) {
 // they meet at the stepping stones (1.5, -0.5). The wobble is zero there so the bridge still lands in the right place.
 const STREAM_U0 = -1.55;
 function streamV(u) { const x = u - 1.5; return -0.5 + 0.06 * Math.sin(x * 2.3) + 0.03 * Math.sin(x * 5.1); }
-function streamHW(u) { return 38 + 6 * Math.sin(u * 3.7) + 16 * Math.exp(-Math.pow((u - STREAM_U0) * 3.5, 2)); }   // half width (world px); a pool at the spring
+function streamHW(u) { return (window.FOREST ? 1.55 : 1) * (38 + 6 * Math.sin(u * 3.7) + 16 * Math.exp(-Math.pow((u - STREAM_U0) * 3.5, 2))); }   // half width (world px); a pool at the spring
 function pathU(v) { const y = v + 0.5; return 1.5 + 0.05 * Math.sin(y * 2.1) + 0.025 * Math.sin(y * 4.7); }
 function srcBias(m, u, v) { if (!m.src || m.g <= 0 || m.g >= 1) return 0; return Math.min(1, m.g * 5) * (1 - m.g) * (0.5 - 1.2 * Math.hypot(u - m.src[0], v - m.src[1])); }   // more green near where things grow, less far off, evening out as the patch fills
 function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generator: yields every few rows so the work spreads over frames (the pencil valley bakes bare land into its own store)
@@ -1519,7 +1522,7 @@ function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generat
     cov[j * W + i] = cv * 255;
     // the path: a worn band, ragged at the edges
     if (pth > 0.02) {
-      const du = (u - pathU(v)) * LEX, hw = 30 + 4 * Math.sin(v * 5) + 10 * (nD - 0.5), e = sstep(hw + 3, hw - 5, Math.abs(du)) * sstep(0, 0.6, pth);
+      const du = (u - pathU(v)) * LEX, hw = (window.FOREST ? 1.45 : 1) * (30 + 4 * Math.sin(v * 5) + 10 * (nD - 0.5)), e = sstep(hw + 3, hw - 5, Math.abs(du)) * sstep(0, 0.6, pth);
       if (e > 0) { swatch('path', X, Y, nB, tmp); for (let q = 0; q < 3; q++) col[q] += (tmp[q] - col[q]) * e; zone[j * W + i] = 2; }
     }
     // the stream: dry creek bed until the tile heals, then water. Wet earth darkens the banks.
@@ -1531,7 +1534,7 @@ function* bakeGroundTile(k, matFn = groundMat, into = GR.tiles) {   // a generat
         if (wet > 0 && dd > hw - 4) { const k2 = 0.25 * wet * sstep(hw + 18, hw, dd); for (let q = 0; q < 3; q++) col[q] *= 1 - k2; }
         if (e > 0) {
           swatch('pebbles', X, Y, nC, tmp);
-          if (wet > 0) { const wt = [0, 0, 0]; swatch('water', X, Y, nA, wt); const deep = (1 - 0.14 * (1 - t * t)) * (1 - 0.3 * sstep(hw - 7, hw - 2, dd)); for (let q = 0; q < 3; q++) tmp[q] += (wt[q] * deep - tmp[q]) * sstep(0, 0.7, wet); }   // a little deeper in the middle, an inky rim at the edge
+          if (wet > 0) { const wt = [0, 0, 0]; swatch('water', X, Y, nA, wt); if (window.FOREST) { wt[0] *= 0.6; wt[1] *= 0.84; wt[2] *= 0.86; } const deep = (1 - 0.14 * (1 - t * t)) * (1 - 0.3 * sstep(hw - 7, hw - 2, dd)); for (let q = 0; q < 3; q++) tmp[q] += (wt[q] * deep - tmp[q]) * sstep(0, 0.7, wet); }   // a little deeper in the middle, an inky rim at the edge
           for (let q = 0; q < 3; q++) col[q] += (tmp[q] - col[q]) * e; if (e > 0.5) zone[j * W + i] = 1;
         }
       }
@@ -1668,7 +1671,7 @@ function bakeRibbons(x2, k, tx, ty, ox, oy, M, edgeOpen) {
 function groundSig(k) {   // everything a tile's picture depends on (itself and its eight neighbours)
   const [tx, ty] = k.split(',').map(Number), out = [];
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const m = groundMat(`${tx + dx},${ty + dy}`); out.push(m ? [m.g, m.kind, m.wet, m.path, m.wash].join() : '-'); }
-  return out.join('|') + '|' + season() + '|a13';   // the seasonal stickers change with the season
+  return out.join('|') + '|' + season() + '|a13' + (window.FOREST ? 'f' : '');   // the seasonal stickers change with the season
 }
 // Baked tiles are kept in the browser (IndexedDB) with the signature they were baked for, so the next visit opens with the
 // finished ground at once instead of baking it all again. A tile whose signature has changed is simply baked afresh.
@@ -1872,6 +1875,86 @@ function drawPencilValley() {
 function drawPaperEdge() {   // screen space: the paper darkens a little toward the edges of the phone, like an old page
   const g = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.45, Math.hypot(W, H) * 0.62);
   g.addColorStop(0, 'rgba(120,96,64,0)'); g.addColorStop(1, 'rgba(120,96,64,0.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// ---------- trial (sandbox only, 2027-01-01): the forest look ----------
+// Bryce liked a 2.5D prototype: one soft landscape closed in by big old trees, muted colours, a wide creek. This keeps every place,
+// path and job where it is and only changes the look: a dark forest floor and a wood of big oaks, gums and wattles all round
+// OUTSIDE the 5 x 5 valley (so nothing in the valley is hidden or moved), the creek and paths wider, and a muted colour grade.
+const FOREST_FLOOR = { c: null, e: null, x0: 0, y0: 0, S: 0.06 };
+function forestOut(u, v) { return Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) - (VALLEY + 0.5); }   // tiles outside the valley's edge (<0 inside)
+function drawForestFloor() {
+  if (!FOREST_FLOOR.c && GR.ready) {
+    const R = 7.5, S = FOREST_FLOOR.S, cs = [[-R + 0.5, -R + 0.5], [R + 0.5, -R + 0.5], [-R + 0.5, R + 0.5], [R + 0.5, R + 0.5]].map(([u, v]) => toWorld(u, v));
+    const x0 = Math.min(...cs.map(c => c[0])), x1 = Math.max(...cs.map(c => c[0])), y0 = Math.min(...cs.map(c => c[1])), y1 = Math.max(...cs.map(c => c[1]));
+    const w = Math.ceil((x1 - x0) * S), h = Math.ceil((y1 - y0) * S), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data;
+    const e = Object.assign(document.createElement('canvas'), { width: w, height: h }), xe = e.getContext('2d'), ie = xe.createImageData(w, h), de = ie.data;   // the ragged edge, laid over the valley's straight rim
+    const [px0, py0] = PLOT.top, a = PLOT.right[0] - px0, b = PLOT.left[0] - px0, cc = PLOT.right[1] - py0, dd = PLOT.left[1] - py0, det = a * dd - b * cc;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const qx = x0 + i / S - px0, qy = y0 + j / S - py0, u = (qx * dd - b * qy) / det, v = (a * qy - cc * qx) / det;
+      const nA = gNoise(i / 2.2, j / 2.2), nB = gNoise(i / 6 + 40, j / 6 + 11), nC = gNoise(i / 1.1 + 90, j / 1.1 + 3);
+      const o = forestOut(u, v) + 0.35 * (nB - 0.5) + 0.1 * (nA - 0.5), al = sstep(-0.4, 0.05, o) * (1 - sstep(2.3, 3.4, o)), o4 = 4 * (j * w + i);
+      if (al <= 0) continue;
+      const ea = sstep(-0.3, 0.05, forestOut(u, v) + 0.5 * (gNoise(i / 14 + 7, j / 14 + 61) - 0.5) + 0.3 * (nB - 0.5) + 0.15 * (nA - 0.5));
+      const lit = sstep(0.55, 0.75, nC) * 0.5, brown = sstep(0.45, 0.7, nA), deep = sstep(0.2, 1.6, o);   // leaf litter in drifts, darker under the trees
+      d[o4] = (72 + 34 * brown + 24 * lit) * (1 - 0.22 * deep); d[o4 + 1] = (90 + 8 * brown + 28 * lit) * (1 - 0.2 * deep); d[o4 + 2] = (46 + 4 * brown + 10 * lit) * (1 - 0.15 * deep); d[o4 + 3] = 255 * al;
+      de[o4] = d[o4]; de[o4 + 1] = d[o4 + 1]; de[o4 + 2] = d[o4 + 2]; de[o4 + 3] = 255 * ea * (forestOut(u, v) < 0.6 ? 1 : 0);
+    }
+    x.putImageData(img, 0, 0); xe.putImageData(ie, 0, 0); Object.assign(FOREST_FLOOR, { c, e, x0, y0 });
+  }
+  const f = FOREST_FLOOR, a = sstep(0.18, 0.75, forestProgress()); if (f.c && a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(f.c, f.x0, f.y0, f.c.width / f.S, f.c.height / f.S); ctx.restore(); }
+}
+function drawForestEdge() { const f = FOREST_FLOOR, a = sstep(0.18, 0.75, forestProgress()); if (f.e && a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(f.e, f.x0, f.y0, f.e.width / f.S, f.e.height / f.S); ctx.restore(); } }
+// Bryce 2027-01-01: the big trees must fit the story (a logged clearing regrowing), so the wood round the valley comes back as the
+// valley heals: nothing but paper at the start, saplings along the edge as patches green, the full old wood once the village is done.
+let FOREST_P = { at: 0, p: 0 };
+function forestProgress() {   // 0..1: how green the whole valley is
+  const now = performance.now(); if (now - FOREST_P.at < 1000) return FOREST_P.p; let sum = 0, n = 0;
+  for (let y = -VALLEY; y <= VALLEY; y++) for (let x = -VALLEY; x <= VALLEY; x++) { const tl = G.s.tiles[`${x},${y}`]; n++; if (tl) sum += tl.state === 'green' ? 1 : Math.min(1, (tl.green || 0) / 12); }
+  return (FOREST_P = { at: now, p: sum / n }).p;
+}
+let FOREST_TREES = null;
+function forestTrees() {   // fixed positions (global tile coords), made once: a wood of big trees, thicker further out, with wattles and ferns along the edge
+  if (FOREST_TREES) return FOREST_TREES; const out = []; let n = 0;
+  for (let v = -5; v <= 6; v += 0.44) for (let u = -5; u <= 6; u += 0.44) { n++;
+    const gu = u + (rnd(n * 3.1) - 0.5) * 0.38, gv = v + (rnd(n * 5.7) - 0.5) * 0.38, o = forestOut(gu, gv), near = gu > VALLEY + 1 || gv > VALLEY + 1, r = rnd(n * 7.3);
+    if (o < (near ? 0.85 : 0.2) || o > 2.6 || rnd(n * 11.9) < 0.18) continue;   // a few gaps, like clearings
+    const kind = r < 0.22 ? 'gum' : r < (near ? 0.45 : 0.32) ? 'wattle' : 'oak';
+    out.push([gu, gv, kind, (0.7 + 0.5 * rnd(n * 13.7)) * (near ? 0.8 : 1), rnd(n * 17.3) < 0.5, Math.min(2, Math.floor(o * 1.3 + rnd(n * 19.1) * 0.9))]);
+  }
+  n = 0;   // the understorey right along the valley's edge: wattle bushes and ferns, gnome-sized to a little bigger
+  for (let t = 0; t < 4 * 5; t += 0.22) { n++; const side = Math.floor(t / 5), s = t % 5 - VALLEY, e = VALLEY + 0.5 + 0.12 + 0.3 * rnd(n * 2.3);
+    const [gu, gv] = [[s + 0.5, -e + 0.5], [e + 0.5, s + 0.5], [s + 0.5, e + 0.5], [-e + 0.5, s + 0.5]][side]; if (rnd(n * 4.9) < 0.3) continue;
+    out.push([gu, gv, rnd(n * 6.1) < 0.45 ? 'bush' : 'fern', 0.8 + 0.4 * rnd(n * 8.3), rnd(n * 9.7) < 0.5, 0]); }
+  n = 0;   // Bryce 2027-01-01 (valley plan): the wood comes back down the hill into the row behind the creek (y = -2) as that row greens
+  for (let v = -1.98; v <= -1.3; v += 0.26) for (let u = -2; u < 3; u += 0.34) { n++;
+    const gu = u + 0.1 + rnd(n * 2.9) * 0.2, gv = v + (rnd(n * 4.1) - 0.5) * 0.12, r = rnd(n * 6.7); if (rnd(n * 8.9) < 0.15) continue;
+    out.push([gu, gv, r < 0.25 ? 'gum' : r < 0.42 ? 'wattle' : 'oak', 0.62 + 0.4 * rnd(n * 10.3), rnd(n * 12.7) < 0.5, gv < -1.7 ? 1 : 0, `${Math.floor(gu)},-2`]);
+  }
+  return FOREST_TREES = out;
+}
+let FOREST_CLAIM = { at: 0, set: new Set() };
+function forestTileOk(k, v) {   // the back-row wood only grows on land that has greened, and keeps clear of a neighbour's home or the festival green
+  const now = performance.now(); if (now - FOREST_CLAIM.at > 1000) { FOREST_CLAIM = { at: now, set: new Set(Object.keys(G.s.tiles).filter(t => t.endsWith(',-2') && G.healClaimed(t))) }; }
+  const tl = G.s.tiles[k]; if (!tl) return 0; if (FOREST_CLAIM.set.has(k) && v > -1.8) return 0;
+  return Math.min(1, (tl.state === 'green' ? 12 : tl.green || 0) / 12);
+}
+const FOREST_SHADE = new WeakMap();
+function forestShade(im, n) {   // deeper in the wood, the trees are darker and greener (a copy made once per picture and shade)
+  if (!n) return im; let m = FOREST_SHADE.get(im); if (!m) FOREST_SHADE.set(im, m = {}); let c = m[n]; if (c) return c;
+  c = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }); const x = c.getContext('2d');
+  x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = n === 1 ? 'rgba(40,52,24,0.28)' : 'rgba(26,36,18,0.48)'; x.fillRect(0, 0, c.width, c.height);
+  m[n] = c; return c;
+}
+const FOREST_PIC = { oak: ['oak-grown-plain', 620], gum: ['heal-gum-3', 640], wattle: ['camp-wattle', 260], bush: ['heal-wattle-2', 150], fern: [null, 150] };
+function forestItems(items) {
+  for (const [u, v, kind, sc, flip, shade, tk] of forestTrees()) {
+    let [pk, h0] = FOREST_PIC[kind], im = pk ? art(pk) : IM['kit-wood-01']; if (!im || !im.width) continue; im = forestShade(im, shade);
+    let grow; if (tk) grow = forestTileOk(tk, v);
+    else { const th = 0.1 + 0.75 * Math.min(1, Math.max(0, forestOut(u, v) / 2.4 * 0.7 + 0.3 * rnd(u * 31 + v * 57))); grow = sstep(th, th + 0.3, forestProgress()); }   // nearest the valley first, the deep wood last
+    if (grow < 0.2) continue;
+    const h = h0 * sc * (tk ? 0.5 + 0.5 * grow : 0.3 + 0.7 * grow), w = im.width * h / im.height, [x, y] = toWorld(u, v); if (offScreen(x, y - h / 2, w / 2 + 40, h / 2 + 40)) continue;
+    items.push({ d: u + v, draw: () => { shadow(x, y, w * 0.3, w * 0.09); ctx.drawImage(flip ? flipped(im) : im, x - w / 2, y - h * 0.95, w, h); } });
+  }
 }
 // v102 (round twelve note 13): the oak sprig that counted the yard's green is gone; the Journal's "Our land" page shows it.
 function oakLeaf(i) {   // a small lobed oak leaf, pointing along +y from its stalk
@@ -3218,7 +3301,7 @@ function drawFootpaths() {
   for (const [[hx, hy], [px, py]] of footpathLinks()) {
     if (Math.hypot(hx - px, hy - py) < 0.08) continue;
     const [x0, y0] = toWorld(hx, hy), [x1, y1] = toWorld(px, py), [cx, cy] = toWorld((hx + px) / 2 + (py - hy) * 0.15, (hy + py) / 2 + (hx - px) * 0.15);   // a gentle bend
-    for (const [lw, al] of [[28, 0.25], [18, 0.5], [10, 0.55]]) { ctx.globalAlpha = al; ctx.strokeStyle = pat; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke(); }
+    for (const [lw, al] of [[28, 0.25], [18, 0.5], [10, 0.55]]) { ctx.globalAlpha = al; ctx.strokeStyle = pat; ctx.lineWidth = lw * (window.FOREST ? 1.6 : 1); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); ctx.stroke(); }
   }
   // v99 (round ten note 53, Bryce: the path should wear between the spring, the bed and the house): faint trails where the gnomes
   // really walk every day, wearing in slowly as the jobs get done (a later job can lay them in stone)
@@ -4842,6 +4925,7 @@ function frame(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawPaper(ph);   // v87: the valley is drawn on paper (the night light layer turns it moonlit blue)
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  if (window.FOREST) drawForestFloor();
   if (NEWGROUND) drawPencilValley();
 
   // ground tiles, far to near
@@ -4849,6 +4933,7 @@ function frame(now) {
   for (const [k, tl] of tiles) drawTile(k, tl, now);
   drawGroundChanges(now);
   if (NEWGROUND) drawFootpaths();
+  if (window.FOREST) drawForestEdge();
   drawSeasonGround(now);
   drawJars(now);
   drawFestGround();
@@ -4883,6 +4968,7 @@ function frame(now) {
   animalItems(items, now);
   festItems(items, now);
   layExtraItems(items);
+  if (window.FOREST) forestItems(items);
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.draw();
   if (window.LAYMODE) LAYMODE.overlay();   // the layout tool's dots and the picked thing's frame
@@ -4982,7 +5068,7 @@ function pinchInfo() { const [a, b] = [...ptrs.values()]; return { d: Math.hypot
 function mapBounds() {   // every tile that has appeared so far, plus a ring of the pencil valley round them (v87: you can look out over the paper)
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const k of Object.keys(G.s.tiles)) { const [ox, oy] = tileOrigin(k); x0 = Math.min(x0, ox); y0 = Math.min(y0, oy); x1 = Math.max(x1, ox + PLOT.w); y1 = Math.max(y1, oy + PLOT.h); }
-  const mx = PLOT.w * 0.45, my = PLOT.h * 0.45; return [x0 - mx, y0 - my, x1 + mx, y1 + my];
+  const mx = PLOT.w * (window.FOREST ? 0.9 : 0.45), my = PLOT.h * (window.FOREST ? 0.9 : 0.45); return [x0 - mx, y0 - my, x1 + mx, y1 + my];
 }
 function mapMinZ() {   // far enough out to see every tile that has appeared so far and a little of the valley round it
   const [x0, y0, x1, y1] = mapBounds();
@@ -5504,6 +5590,7 @@ sheet.addEventListener('click', e => {
   if (a === 'tmorning') { const d = new Date(G.now()); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return G.skipMins(Math.round((d - G.now()) / 60000)); }
   if (a === 'tshow') { if (!confirm('Swap this sandbox for the show-off garden? It wipes the sandbox garden.')) return; fetch('showoff.json?v=' + BUILD, { cache: 'no-store' }).then(r => r.json()).then(s => G.showOff(s)).catch(() => toast('Could not fetch the show-off garden. Try again in a moment.')); return; }
   if (a === 'tline') { let on = false; try { on = localStorage.getItem('gnomelife.sandbox.line') === '1'; localStorage.setItem('gnomelife.sandbox.line', on ? '0' : '1'); } catch (e) {} toast(on ? 'Finish line off: the whole valley can wake.' : 'Finish line on, as in the real garden.'); return openTest(); }
+  if (a === 'tforest') { try { localStorage.setItem('gnomelife.sandbox.forest', window.FOREST ? '0' : '1'); } catch (e) {} G.save(); location.reload(); return; }
   if (a === 'tpainted') { try { localStorage.setItem(PAINTED_KEY, PAINTED ? '0' : '1'); } catch (e) {} G.save(); location.reload(); return; }
   if (a === 'tfinish') { G.finishAll(); toast('Every job finished.'); }
   if (a === 'tpack') { G.fillPack(); toast("Store filled up."); }
@@ -5528,6 +5615,7 @@ function openTest() {
   <h3>Start again</h3><p><button class="act" data-a="reset">Start the game over from the beginning</button></p>
   <h3>Show it off</h3><p><button class="act" data-a="tshow">Show-off garden (about two weeks in)</button></p><p class="meta">Swaps this sandbox for a garden about two weeks on: house built, garden open, store full, the toadstool spell ready to cast. Your real garden is not touched.</p>
   <h3>Jump ahead in time</h3><p><button class="act" data-a="tmorning">Tomorrow, 8am (the next story page)</button> <button class="act" data-a="tmins" data-n="30">+30 minutes</button> <button class="act" data-a="tmins" data-n="180">+3 hours</button> <button class="act" data-a="tskip" data-n="1">+1 day</button> <button class="act" data-a="tskip" data-n="3">+3 days</button> <button class="act" data-a="tskip" data-n="7">+1 week</button></p>
+  <h3>Try the forest look</h3><p><button class="act${window.FOREST ? '' : ' quiet'}" data-a="tforest">${window.FOREST ? 'Back to the usual look' : 'Show the forest look'}</button></p><p class="meta">A trial for this sandbox only, from your 2.5D prototype: the same valley with everything in its place, but muted colours, a wider creek and softer paths, and a wood of big old trees closing in all round the edge. The real garden is not touched.</p>
   <h3>Try a look (round thirteen note 23)</h3><p><button class="act${PAINTED ? '' : ' quiet'}" data-a="tpainted">${PAINTED ? 'Back to pencil for unopened land' : 'Show all land painted, no pencil'}</button></p><p class="meta">A trial for this sandbox only: every patch not yet woken shows in its own bare painted look instead of pencil, so you can see how green land sits beside it. The real garden is not touched.</p>
   <h3>Speed things up</h3><p><button class="act" data-a="tfinish">Finish every job now</button></p><p><button class="act" data-a="tpack">Fill the store (20 of everything)</button></p>
   <h3>Finish line</h3><p><button class="act${G.lineOn() ? '' : ' quiet'}" data-a="tline">${G.lineOn() ? 'Turn the finish line off here' : 'Turn the finish line on here'}</button></p><p class="meta">The real garden only wakes the finished patches (${C.finishLine.tiles.length} so far) and no traveller comes. This sandbox shows the whole valley unless you turn the line on.</p>
