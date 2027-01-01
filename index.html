@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v119</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v120</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 119;
+const BUILD = 120;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=119"></script>
-<script src="playlog.js?v=119"></script>
-<script src="concerns.js?v=119"></script>
-<script src="game.js?v=119"></script>
-<script src="walk.js?v=119"></script>
-<script src="layout.js?v=119"></script>
+<script src="content.js?v=120"></script>
+<script src="playlog.js?v=120"></script>
+<script src="concerns.js?v=120"></script>
+<script src="game.js?v=120"></script>
+<script src="walk.js?v=120"></script>
+<script src="layout.js?v=120"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -867,6 +867,7 @@ class Gnome {
     const [ax] = toWorld(x, y), [bx] = toWorld(tx, ty); this.flip = bx < ax;
   }
   pick() {
+    if (this.moment && MOMENT) return this.momentPick();   // rule 0: a shared moment (breakfast, lunch, the evening sit)
     if (this.lookUntil && performance.now() < this.lookUntil && !jobOf(this.who)) { this.wait = 1; if (!this.walking) this.dir = 'front'; return; }   // round thirteen note 25: standing at the pond's edge, looking
     const h = dayPhase().h, rt = routineFor(h);
     const job = jobOf(this.who);
@@ -927,6 +928,7 @@ class Gnome {
     if (!this.walking) {
       this.wait -= dt;
       if (this.chore) { this.doChore(dt); return; }
+      if (this.moment && MOMENT) { this.momentStill(); return; }
       if (this.errand === 'dish') {   // kneeling at the feeding dish, tipping the food in a little at a time
         const e = DISH_FILL; if (!e || e.g !== this || !G.s.feeder.food) { this.errand = null; this.act = null; this.wait = 0.5; return; }
         e.p = Math.min(1, e.p + dt / 3);   // Hazel's strip: berry in hand, hand out, tipping, brushing the hands off
@@ -1046,6 +1048,105 @@ Gnome.prototype.drawSitting = function (now) {   // on the bench with a painted 
   ctx.drawImage(im, f * fw, 0, fw, im.height, -w / 2, -h, w, h); ctx.restore();
   this.screen = { x, y, w, h }; if (both) mate.screen = this.screen; return true;
 };
+// ---------- Rule 0 (Bryce, 2027-01-01): Wendel and Hazel are alive, not employed ----------
+// Three small shared moments a day (docs/ALIVE-MOMENTS.md): breakfast side by side by the fire, lunch brought over in the basket,
+// and the evening sit on the bench with a word about the day. Each happens once a day, the first time the player is there for it,
+// even if a job is waiting. It never holds the work up: jobs run on the clock, not on the gnome, so nothing finishes later.
+// A new job, a chore or bedtime ends it at once (the gnome finishes the mouthful and goes). No pop-ups: only their own bubbles.
+const MOMENTS_ON = true;   // Bryce said yes (2027-01-01): real garden and sandbox
+const MOMENT_SEATS = { breakfast: { him: [0.265, 0.495], her: [0.325, 0.47] } };   // by the fire, turned to each other
+const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150 };
+let MOMENT = null;   // { kind, t, on (seconds since both arrived, or -1), jobs (job ids running when it began), bring, get }
+function momentWindow(h) { return h >= C.night.wake && h < 10 ? 'breakfast' : h >= 11 && h < 14 ? 'lunch' : h >= 19 && h < C.night.bed ? 'evening' : null; }
+function momentsToday() { const d = new Date(G.now()).toDateString(); if (!G.s.moments || G.s.moments.day !== d) G.s.moments = { day: d }; return G.s.moments; }
+function momentFree(g) { return !g.inside && !g.dancing && !g.chore && g.errand !== 'dish' && !(g.lookUntil && performance.now() < g.lookUntil); }
+function momentTick() {   // every half second: start one when its time comes, end it when it should
+  if (MOMENT) return momentCheck();
+  if (!MOMENTS_ON || !G.s || gnomes.length < 2 || roomOn || sheetKind || window.LAYOUT_ON || DISH_FILL || PICKING) return;
+  if (performance.now() - BACK_AT < 4000) return;   // let the player look round first
+  const h = dayPhase().h, kind = momentWindow(h); if (!kind || routineFor(h) === 'fest' || momentsToday()[kind]) return;
+  if (!gnomes.every(momentFree)) return;
+  const [him, her] = ['him', 'her'].map(w => gnomes.find(g => g.who === w));
+  const jobs = new Set(G.running().map(r => r.id));
+  const M = { kind, t: 0, on: -1, jobs, said: false };
+  if (kind === 'lunch') {   // whoever is free brings it; if both work, the one on a little make or chore; two story jobs: not today yet
+    const small = g => G.running().filter(r => r.def.who === g.who).every(r => r.def.make || r.def.chore);
+    const free = [him, her].filter(g => !jobOf(g.who)), pool = free.length ? free : [him, her].filter(small);
+    if (!pool.length) return;
+    M.bring = pool[(Math.random() * pool.length) | 0]; M.get = M.bring === him ? her : him;
+  }
+  MOMENT = M; momentsToday()[kind] = true; G.dirty = true; PL.add(`moment: ${kind}`);
+  for (const g of gnomes) { g.moment = kind; g.job = null; g.routine = null; g.pace = null; g.carryWalk = false; g.chore = null; g.walking = false; g.route = null; g.tx = g.gx; g.ty = g.gy; g.wait = 0; g.momentPick(); }
+}
+function momentSeat(g) {
+  const k = MOMENT.kind;
+  if (k === 'breakfast') return MOMENT_SEATS.breakfast[g.who];
+  if (k === 'evening') return benchReady() ? BENCH_SEAT[g.who] : RHYTHM[g.who].sit.slice(0, 2);
+  // lunch: they meet at the open spot nearest the one working, a little apart, clear of the herb box and the beds (the working one steps over to it)
+  if (!MOMENT.meet) { const o = MOMENT.get; MOMENT.meet = [[0.345, 0.525], [0.33, 0.60], [0.56, 0.50], [0.66, 0.60]].sort((a, b) => Math.hypot(a[0] - o.gx, a[1] - o.gy) - Math.hypot(b[0] - o.gx, b[1] - o.gy))[0]; }
+  const [mx, my] = MOMENT.meet; return g === MOMENT.get ? [mx + 0.04, my] : [mx - 0.04, my + 0.005];
+}
+Gnome.prototype.momentPick = function () {   // walk to their place for the moment (or stand and wait for the basket)
+  const M = MOMENT, [sx, sy] = momentSeat(this), mate = gnomes.find(g => g !== this);
+  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  this.plan = act; this.carryWalk = M.kind === 'lunch' && this === M.bring && this.who === 'her';   // her walk with the basket; his carry strip is an armful of sticks, so he walks plainly (a painted lunch basket for him: later art)
+  if (Math.hypot(sx - this.gx, sy - this.gy) < 0.01) { this.act = act; this.wait = 1; }
+  else this.goto(sx, sy, true);
+  this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : MOMENT_SEATS.breakfast[mate.who]);
+};
+Gnome.prototype.momentStill = function () {   // standing (or sitting) still during a moment
+  const M = MOMENT, mate = gnomes.find(g => g !== this);
+  if (M.on < 0) {   // still gathering: the first one there waits for the other (Bryce's plan: no sitting alone at the bench)
+    if (M.kind === 'evening' && this.act === 'sit') { this.act = null; this.dir = 'front'; }
+    if (M.kind === 'lunch' && this.act === 'eat') { this.act = null; this.dir = 'front'; }   // no eating until the basket has arrived
+    return;
+  }
+  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  if (this.act !== act) { this.act = act; this.aframe = 0; this.at = 0; if (M.kind !== 'evening') this.faceTowards(this.gx, this.gy, [mate.gx, mate.gy]); }
+};
+function momentCheck() {
+  const M = MOMENT; M.t += 0.5;
+  const h = dayPhase().h, rt = routineFor(h);
+  const broke = gnomes.some(g => g.chore || g.errand === 'dish' || g.inside || g.dancing || g.moment !== M.kind || (jobOf(g.who) && !M.jobs.has(jobOf(g.who).id)));
+  if (broke || rt === 'sleep' || rt === 'fest' || roomOn && M.kind !== 'evening') return endMoment(broke ? 'a job or chore came up' : 'time');
+  if (M.on < 0) {
+    const here = gnomes.every(g => !g.walking);
+    if (here) { M.on = 0; PL.add(`moment together: ${M.kind}`); for (const g of gnomes) g.momentStill(); }
+    else if (M.t > 45) return endMoment('could not get there');
+    return;
+  }
+  M.on += 0.5;
+  if (!M.said && M.on >= 3) { M.said = true; momentTalk(M); }
+  if (M.on >= MOMENT_DUR[M.kind]) endMoment('done');
+}
+function endMoment(why) {
+  if (!MOMENT) return; PL.add(`moment ends (${MOMENT.kind}): ${why}`); MOMENT = null;
+  for (const g of gnomes) if (g.moment) { g.moment = null; g.carryWalk = false; if (g.act === 'eat' || g.act === 'sit') g.act = null; g.plan = null; g.wait = 0.3 + Math.random() * 0.8; }
+}
+function momentTalk(M) {   // one little exchange, one voice at a time (gnomeSays waits for anything else on screen)
+  const T = C.together; if (!T) return;
+  let pair = null;
+  if (M.kind === 'evening') pair = daysTalk();
+  if (!pair) {
+    const list = T[M.kind].filter(x => Array.isArray(x) || G.lineOk(x.if)).map(x => Array.isArray(x) ? x : x.pair);
+    const gated = T[M.kind].filter(x => !Array.isArray(x) && G.lineOk(x.if)).map(x => x.pair);
+    pair = (gated.length && Math.random() < 0.4 ? gated : list)[(Math.random() * (gated.length && Math.random() < 0.4 ? gated.length : list.length)) | 0] || list[0];
+  }
+  const who = w => w === 'first' ? M.bring.who : w === 'second' ? M.get.who : w;
+  let at = 0;
+  for (const [w, text] of pair) { const ww = who(w); setTimeout(() => { if (MOMENT === M) gnomeSays(ww, text); }, at * 1000); at += sayFor(text) + 0.7; }
+}
+function daysTalk() {   // the evening talk is about something that really happened today (rule 2): the last job finished today
+  const D = C.together.did, day = new Date(G.now()).toDateString();
+  const today = Object.entries(G.s.tasks).filter(([id, tk]) => tk.done && !id.startsWith('chore:') && new Date(tk.endsAt).toDateString() === day)
+    .map(([id, tk]) => ({ id, tk, d: G.taskDef(id) })).filter(x => x.d && (x.d.who === 'him' || x.d.who === 'her') && (x.d.short || x.d.name) && !x.d.chore)
+    .sort((a, b) => b.tk.endsAt - a.tk.endsAt);
+  if (!today.length || Math.random() < 0.25) return null;
+  const x = today[0], doer = x.d.who, other = doer === 'him' ? 'her' : 'him', job = shortName(x.d).replace(/^[A-Z]/, c => c.toLowerCase());
+  const pickOne = a => a[(Math.random() * a.length) | 0];
+  const open = pickOne(D.open).replace('{job}', job).replace('{Job}', cap(job));
+  return [[other, open], [doer, pickOne(D.reply[doer])]];
+}
 // Chores (Bryce: the gnomes do every hands-on thing; the player is unseen luck that chooses and lends, never hands): sowing,
 // watering and picking the seed bed, helping a creature in trouble, carrying a basket over to a neighbour. A gnome walks over and
 // does it in a few steps [gx, gy, act, carry on the way, seconds, face]; onDone runs at the end. The game's state has usually
@@ -2169,7 +2270,7 @@ function drawProp(p) {
   if (!p.flat && !NO_SHADOW.has(p.name)) { groundPatch(x, y, w * 0.72, w * 0.28); shadow(x, y, w * 0.48, w * 0.17); }   // note 37 (Bryce): no dark patch under the house, it made it look as if it floated
   const sw = SWAP_ART[p.name], sp = sw && art(sw[0]) ? taskProg(sw[1]) : 0;   // painted "after" picture crossfades in as its job runs
   if (p.name === 'shelter') drawHouse(img, x, y, w, h);
-  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
+  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
   else if (p.name === 'fence' && art('fence-fallen')) { const f = taskProg('fence'); drawSlot('fence-fallen', x, y, 1 - f, { w }); ctx.globalAlpha = a * f; ctx.drawImage(img, x - w / 2, y - h, w, h); }
   else {
     // note 34 (Bryce): the old and new barrel were drawn together at half strength, so it looked doubled while he scrubbed; now one picture at a time, swapping halfway
@@ -2719,6 +2820,12 @@ const WORM_LANTERNS = [[0.27, 0.40], [0.47, 0.30], [0.66, 0.46]];   // hooks and
 const WORM_LAMPS = [[0.40, 0.38], [0.58, 0.55], [0.70, 0.27], [0.92, 0.66]];   // lamp posts: by the door, by the hearth, on the spring path, where the yard meets the village path (yard layout plan's suggested spots; Bryce parked the lamps for now)
 const TOAD_LAMPS = [[0.36, 0.74], [0.74, 0.34]];   // toadstool lamps (lamp-toadstool), lit with the street lamps
 const FIREFLY_STRINGS = [[0.72, 0.97]];            // firefly strings between two posts (lamp-fireflies), centred here
+// Rule 0 (2027-01-01): the grown oak stands between you and the bench, so while either of them sits there (or they are on their way
+// for the evening moment) the oak softly fades to see-through, and fills back in when they get up. Nothing is moved.
+let OAK_FADE = 1, OAK_FADE_T = 0;
+function oakFadeNow() { const t = performance.now(), dt = Math.min(0.1, (t - OAK_FADE_T) / 1000); OAK_FADE_T = t;
+  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) ? 0.2 : 1;
+  OAK_FADE += (want - OAK_FADE) * Math.min(1, dt * 1.5); return OAK_FADE; }
 const SAPLING_AT = [0.18, 0.80], POT_HOME = [0.115, 0.245];   // where the oak will grow (yard plan, "The oak" in docs/PLAN.md), and where its pot has stood since they arrived (just in front of the house, left of the door path)
 function potWhere() { const F = G.s.flags; if (taskProg('sapling') >= 1) return 'spot'; if (!F.potLifted) return 'home'; return F.potPlaced ? 'spot' : 'carried'; }
 function potInHands(g) { return g.job === 'sapling' && !g.inside && potWhere() === 'carried'; }
@@ -4943,7 +5050,7 @@ function frame(now) {
   lastDraw = now;
   const dt = Math.min(0.05, (now - last) / 1000); last = now; feederSpot(); saplingSpot();
   const ph = dayPhase();
-  tickAcc += dt; if (tickAcc > 0.5) { tickAcc = 0; G.tick(); cardCheck(); allDoneCheck(now); guideTick(); spiritWaitCheck(); nudgeTick(); }
+  tickAcc += dt; if (tickAcc > 0.5) { tickAcc = 0; G.tick(); cardCheck(); momentTick(); allDoneCheck(now); guideTick(); spiritWaitCheck(); nudgeTick(); }
   lookTick(dt); easeCam(dt);
   for (const g of gnomes) g.update(dt);
   updateVisitor(dt); updateRabbit(dt); updatePlatypus(dt);
