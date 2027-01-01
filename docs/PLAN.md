@@ -22,6 +22,8 @@ _Last updated: 2027-01-01 (v117: one Coax cast now hurries every watered bed, no
 
 **Bryce's rules (check every change against them).** `docs/BRYCES-RULES.md` holds the patterns behind all of Bryce's notes, in his own words (full review, 2026-11-16). Before anything that can be seen or read in the game is shown to Bryce: (1) go down that list and fix whatever he would quote back; (2) fix the rule, not the single case (the notes that came back all came back because one case was patched); (3) run the pretend player as a keen player too (`HOURS=every:20:8:21`), because that is how Bryce plays; (4) say in the preview message which rules the change was checked against. A new note that fits no rule adds a rule, with his words, in the same chat.
 
+**Rule 0, the heart of the game (Bryce, 2027-01-01): Wendel and Hazel are alive, not employed.** The player always has something meaningful to do in working hours, and the gnomes' time together (breakfast, chats, the evening sit) matters as much as their jobs. A shared moment never holds up a job. Plan for the first three moments: `docs/ALIVE-MOMENTS.md` (agreed as a plan, not built yet).
+
 **Stand-in check.** Before every art day and every release, run `node tools/standin_check.js` (needs a local server, see the file) and look at the list in section 4. Nothing a month-one player meets may be a stand-in. When a painting lands, remove its code stand-in in the same change (a painting that fades in during a job must not have code drawn on top).
 
 **No assumed length.** Never plan to a fixed number of days or a target day for anything (Bryce, 2026-11-14). Pace comes from how it feels in play; the pretend player's day counts are measurements only.
@@ -125,6 +127,7 @@ Drawn in code on purpose: paper job flags, growing badge, glows, the Journal's c
 | Doc | What's in it |
 | --- | --- |
 | `BRYCES-RULES.md` | The patterns behind Bryce's notes; check every change against it |
+| `ALIVE-MOMENTS.md` | Rule 0 "alive, not employed": the plan for three shared moments a day |
 | `REVIEW-2026-11.md` | The full review and forecast of 2026-11-16: findings, the day 1 to 100 forecast, the four piles |
 | `VISION.md` | The locked game vision |
 | `STORY.md` | The first month's story, chapters and pages |
