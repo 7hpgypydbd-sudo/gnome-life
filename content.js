@@ -85,6 +85,10 @@ window.CONTENT = {
                lock:'Needs the bean poles first', blurb:'They climb the poles all day and hang their pods by evening. Pick them young.' },
     pumpkin: { name:'a pumpkin', look:'pumpkin', plant:{ seed:2 }, free:'pumpkin', water:2, grow:1440, harvest:{ pumpkin:1, seed:2 }, green:5, needs:['grown:3'],
                lock:'After three harvests', once:true, blurb:'Wendel\'s one enormous seed, saved "for something special". A whole day and night to swell, and it takes the whole bed.' },
+    // 2027-01 (Bryce, round fourteen note 12): wheat from the seed Mabel brings in her wagon. Once her oven is built she keeps the beds
+    // in seed (no cost), and the sheaves go over to her oven and come back as bread.
+    wheat:   { name:'wheat', look:'wheat', plant:{}, water:1, grow:360, harvest:{ bread:2 }, green:3, needs:['trade:mabel'],
+               blurb:'A handful from the sack in Mabel\'s wagon. It comes up green, turns gold, and the sheaves go straight to her oven. Two loaves come back.' },
   },
 
   // Gnome tasks: you give the materials, a gnome does it over real time.
@@ -785,13 +789,24 @@ window.CONTENT = {
   // Steps of a story quest: say (what is happening) plus one of: give (hand things over), job (a gnome works on it, in Jobs),
   // find (something to spot on the land and tap; hours = only then), wait (minutes of real time). Then the story page.
   folk: [
-    { id:'mabel', name:'Mabel Crumb', short:'Mabel', trade:'the baker', base:'her', look:{ hat:8, coat:205, s:1.04 }, home:'stump', door:'#b5532f', icon:'🍞',
-      intro:'A round little gnome with flour to her elbows came up the path today, pushing a barrow of warm loaves. "I go where an oven is needed," she said, "and you two, my dears, have no oven at all." She has put up a patched tent by the path, and the whole clearing smells of bread.',
-      build:{ cost:{ twig:6, stone:4, moss:4 }, mins:420, who:'him', blurb:'A snug stump home with a wide door, so a gnome with a tray of buns can get through it sideways.' },
-      movedIn:'Mabel stood in her new doorway and cried a little into her apron. "A home," she said, "and neighbours, and not a single oven in sight. We shall see about that." That evening there were buns on everyone\'s step.',
-      sayings:['Nothing a warm loaf cannot mend. Well, nearly nothing.', 'You two are too thin. Here.', 'Bread is just patience you can eat.', 'Hazel says he snores. I say, find me a husband who doesn\'t.', 'The trick with dough is the same as with gnomes: warmth, and leave it alone a while.'],
-      building:{ name:'Build Mabel\'s bread oven', short:'building the oven', who:'him', act:'carry', cost:{ stone:8, moss:3, water:2 }, mins:300,
-        blurb:'A round clay oven beside her door, with a stone floor and a little chimney. After this, there is bread.', gift:{ bread:1 }, giftText:'A warm loaf on Mabel\'s step, wrapped in a cloth.' },
+    // 2027-01 (Bryce's design, round fourteen note 12; art day 25): Mabel comes up the old track in her own little wagon, pulled by two
+    // carter mice for hire, and settles it in the loggers' old stone circle (wagon: her home is the wagon, on tile 1,0; no home job).
+    // Wendel and Hazel build her oven there together, in three steps (building.steps; every step is a two-gnome job), and she
+    // brings wheat seed for the beds (crops.wheat). Placement: index.html MABEL_AT (each piece movable in the layout tool).
+    { id:'mabel', name:'Mabel Crumb', short:'Mabel', trade:'the baker', base:'her', look:{ hat:45, coat:205, s:1.04 }, home:'wagon', wagon:'1,0', door:'#4f74a8', icon:'🍞',
+      intro:'A little wagon came rattling up the old track today, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat, flour to her elbows. "I go where an oven is needed," she said, "and you two, my dears, have no oven at all."',
+      arrive:'The lantern on the old track was hanging from a little wagon, and by morning it had come all the way up, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat. She drove straight into the old stone circle, paid the mice a warm loaf each, and set her steps down. "I go where an oven is needed," said Mabel, "and you two, my dears, have no oven at all."',
+      movedIn:'Mabel set her steps down, opened the blue shutters and hung a tea towel on the wheel. "There," she said. "Home. It goes where I go." Then she looked round the stone circle, and at the two of you, and rolled up her sleeves. "Now. About that oven."',
+      sayings:['Nothing a warm loaf cannot mend. Well, nearly nothing.', 'You two are too thin. Here.', 'Bread is just patience you can eat.', 'The trick with dough is the same as with gnomes: warmth, and leave it alone a while.', 'A wagon is a fine house. It never argues about where it lives.', 'Those two mice will be back, you know. They always know who needs fetching.'],
+      building:{ name:'Finish Mabel\'s oven', short:'finishing the oven', who:'him', act:'build', pair:true, cost:{ stone:2, twig:2 }, mins:45,
+        blurb:'The last of the clay smoothed over, a little chimney on top and a door for the mouth. Mabel lights the first fire in it herself. After this, there is bread.', gift:{ bread:1 }, giftText:'A warm loaf on Mabel\'s wagon step, wrapped in a cloth.',
+        doneLine:'The first fire is lit. Mabel pats the warm clay like a horse. "Well done, all three of us," she says.',
+        steps:[
+          { name:'Lay the oven\'s stone floor', short:'laying the oven floor', who:'her', act:'build', pair:true, cost:{ stone:4 }, mins:40,
+            blurb:'A ring of flat stones inside the old circle, just where Mabel points: "Out of the wind, near my door, and close enough to smell." Two pairs of hands make it quick.' },
+          { name:'Raise the clay dome', short:'raising the clay dome', who:'him', act:'build', pair:true, cost:{ moss:3, water:2 }, mins:50,
+            blurb:'A frame of bent sticks, then clay from the creek bank packed over it by the handful, with moss pressed in to hold it. Messy, happy work for two.' },
+        ] },
       favours:[ { ask:'The oven is hungry this morning. Could you spare 3 twigs?', cost:{ twig:3 }, thanks:'Bless you. The first bun out is yours.' },
                 { ask:'I\'m trying a seed loaf. Have you 2 seeds to spare?', cost:{ seed:2 }, thanks:'There. It will be lumpy and wonderful.' },
                 { ask:'A drop of honey would make this cake sing. Just 1?', cost:{ honey:1 }, thanks:'Oh, that\'s the stuff. Come by later.' },
@@ -1346,7 +1361,7 @@ window.CONTENT = {
   wishes: { every: 2880, mins: 120, list: {
     mabel: [
       { id:'pieshelf', name:'A pie shelf under her window', ask:'A little shelf under my window, for cooling pies. Two planks would do it, and a few berries for the first pie.', cost:{ plank:2, berry:3 }, at:[0.52, 0.30], look:'shelf', line:'For cooling pies. And for Wendel to walk past, slowly.' },
-      { id:'herbwreath', name:'A herb wreath on the red door', ask:'My door looks bare, dear. A wreath of bay and rosemary, if you\'ve twigs and moss to bind it.', cost:{ twig:2, moss:2, berry:2 }, at:[0.30, 0.38], look:'wreath', line:'Bay and rosemary. Her kitchen smells of it, and now so does her door.' },
+      { id:'herbwreath', name:'A herb wreath on the blue door', ask:'My door looks bare, dear. A wreath of bay and rosemary, if you\'ve twigs and moss to bind it.', cost:{ twig:2, moss:2, berry:2 }, at:[0.30, 0.38], look:'wreath', line:'Bay and rosemary. Her kitchen smells of it, and now so does her door.' },
       { id:'flourbunting', name:'Flour-sack bunting', ask:'I\'ve a heap of old flour sacks. With a bit of yarn and a plank for a post, they\'d make lovely bunting.', cost:{ yarn:2, plank:1 }, at:[0.56, 0.44], look:'bunting', wood:true, line:'Old flour sacks cut into flags. Everything smells faintly of bread.' } ],
     tobias: [
       { id:'sawhorse', name:'A sawhorse by his door', ask:'A man needs a sawhorse. Three planks and some twigs and I\'ll knock one up.', cost:{ plank:3, twig:2 }, at:[0.56, 0.42], look:'sawhorse', line:'He says it is for work. He mostly sits on it.' },

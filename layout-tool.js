@@ -56,7 +56,8 @@
     peg: 'a peg', hole: 'a planting hole', deadtree: 'the dead tree', seeddish: 'the seed dish', wombat: 'the wombat', cracks: 'cracks', clods: 'clods of earth', beestone: 'the bee stone', oldfence: 'an old fence', wheel: 'an old wheel',
     slump: 'the fallen bank', wet: 'wet ground', gardenmid: 'the heap and pond', wildpatch: 'a wildflower patch', ashbed: 'the ash bed', rakedbed: 'the raked bed', campsprout: 'wattle sprouts', campbush: 'a wattle bush',
     'kit-wood-05': 'reeds', 'kit-wood-01': 'a fern', 'kit-wood-02': 'a fern', 'kit-wood-10': 'moss', 'kit-wood-13': 'a log pile', 'kit-wood-14': 'a hollow log', 'kit-wood-09': 'wildflowers', 'kit-wood-04': 'wildflowers',
-    'kit-stumps-rocks-03': 'a rock', 'kit-stumps-rocks-02': 'the rotten stump', 'kit-stumps-rocks-01': 'a low stump', 'stick-pile': 'the stick pile', 'nest-stones': 'the rock pile', 'nest-burrow': 'the burrow', 'fence-fallen': 'the fallen fence' };
+    'kit-stumps-rocks-03': 'a rock', 'kit-stumps-rocks-02': 'the rotten stump', 'kit-stumps-rocks-01': 'a low stump', 'stick-pile': 'the stick pile', 'nest-stones': 'the rock pile', 'nest-burrow': 'the burrow', 'fence-fallen': 'the fallen fence',
+    'mabel-wagon': 'Mabel\'s wagon', 'mabel-oven-3': 'Mabel\'s oven', 'baker-sacks': 'flour sacks', 'baker-sack': 'a flour sack', 'baker-sign': 'Mabel\'s sign', 'baker-trough': 'the dough trough', 'baker-paddle': 'the baker\'s peel', 'baker-loaves': 'loaves cooling', 'baker-buns': 'a basket of buns', 'baker-sheaf': 'a wheat sheaf' };
   const nice = s => String(s || 'a piece').replace(/^(kit|heal|make|vis|g-st|camp|garden|yard)-/, '').replace(/[-_]/g, ' ').replace(/\d+$/, n => ' ' + n).trim();
   const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
   const jobName = (kind, id) => { const st = steps(kind).find(s => s.id === id); return st ? st.name.toLowerCase() : id; };
