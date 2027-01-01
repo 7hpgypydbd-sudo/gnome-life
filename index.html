@@ -1081,14 +1081,14 @@ function momentSeat(g) {
   const k = MOMENT.kind;
   if (k === 'breakfast') return MOMENT_SEATS.breakfast[g.who];
   if (k === 'evening') return benchReady() ? BENCH_SEAT[g.who] : RHYTHM[g.who].sit.slice(0, 2);
-  if (g === MOMENT.get) return [g.gx, g.gy];   // lunch: the one working stays put; the basket comes to them
-  const o = MOMENT.get, side = o.gx > 0.5 ? -1 : 1; return [o.gx + side * 0.055, o.gy + 0.012];
+  // lunch: they meet at the open spot nearest the one working, a little apart, clear of the herb box and the beds (the working one steps over to it)
+  if (!MOMENT.meet) { const o = MOMENT.get; MOMENT.meet = [[0.345, 0.525], [0.33, 0.60], [0.56, 0.50], [0.66, 0.60]].sort((a, b) => Math.hypot(a[0] - o.gx, a[1] - o.gy) - Math.hypot(b[0] - o.gx, b[1] - o.gy))[0]; }
+  const [mx, my] = MOMENT.meet; return g === MOMENT.get ? [mx + 0.04, my] : [mx - 0.04, my + 0.005];
 }
 Gnome.prototype.momentPick = function () {   // walk to their place for the moment (or stand and wait for the basket)
   const M = MOMENT, [sx, sy] = momentSeat(this), mate = gnomes.find(g => g !== this);
   const act = M.kind === 'evening' ? 'sit' : 'eat';
   this.plan = act; this.carryWalk = M.kind === 'lunch' && this === M.bring && this.who === 'her';   // her walk with the basket; his carry strip is an armful of sticks, so he walks plainly (a painted lunch basket for him: later art)
-  if (M.kind === 'lunch' && this === M.get) { this.plan = null; this.act = null; this.dir = 'front'; this.wait = 1; return; }
   if (Math.hypot(sx - this.gx, sy - this.gy) < 0.01) { this.act = act; this.wait = 1; }
   else this.goto(sx, sy, true);
   this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : MOMENT_SEATS.breakfast[mate.who]);
@@ -1097,7 +1097,7 @@ Gnome.prototype.momentStill = function () {   // standing (or sitting) still dur
   const M = MOMENT, mate = gnomes.find(g => g !== this);
   if (M.on < 0) {   // still gathering: the first one there waits for the other (Bryce's plan: no sitting alone at the bench)
     if (M.kind === 'evening' && this.act === 'sit') { this.act = null; this.dir = 'front'; }
-    if (M.kind === 'lunch' && this === M.get) { this.act = null; if (!mate.walking) this.faceTowards(this.gx, this.gy, [mate.gx, mate.gy]); else this.dir = 'front'; }
+    if (M.kind === 'lunch' && this.act === 'eat') { this.act = null; this.dir = 'front'; }   // no eating until the basket has arrived
     return;
   }
   const act = M.kind === 'evening' ? 'sit' : 'eat';
