@@ -35,6 +35,7 @@ function drainCards() {
     else if (c.k === 'tland') ev('LAND', `${c.tile} (${G.s.tiles[c.tile].kind}) -> ${c.key}`);
     else if (c.k === 'makes') ev('MAKES', `Hazel's list: ${c.patch} ${c.stage}`);
     else if (c.k === 'beat') ev('ANIMAL', `${c.id}`);
+    else if (c.k === 'line') ev('LINE', 'the "to be continued" card');
   }
   G.s.pages.cards = G.s.pages.cards.filter(c => c.k === 'page');
 }
