@@ -1627,3 +1627,34 @@ window.CONTENT = {
     { id:'button',   pic:'treasures-12', size:14, place:'line', name:'a wooden button', note:'A big round button with four holes. Hazel says a table. Wendel says a wheel. It\'s still being argued about.' },
   ],
 };
+
+// Design the next patches (2027-01-02, sandbox preview only; docs/NEXT-PATCHES.md): the creek comes home. The creek row is the
+// valley's backbone, so each stretch becomes a wet meadow (reeds, rushes, billy buttons and blue lilies down to the water) with
+// bottlebrush along the banks, a red thread right across the valley. The stretch behind the house gets the one landmark: a pool at the
+// bend edged with the stones rolled out of the bed, a bottlebrush thicket leaning over it, and crimson rosellas in the flowers.
+// Same steps in the same places (old gardens keep their progress); one new job at the end (the wet meadow). The real garden keeps the
+// old chain until Bryce says yes (then drop the SANDBOX test and add the creek to finishLine.tiles).
+if (typeof window !== 'undefined' && window.SANDBOX) (function () {
+  const K = window.CONTENT.heal.kinds.creek, S = id => K.steps.find(s => s.id === id);
+  K.name = 'The dry creek'; K.nameAfter = 'The creek';
+  K.card = { who:'her', text:'There was water here once. You can see where it ran. The spring at home wants to come this way, I\'m sure of it. We just need to clear its path.' };
+  Object.assign(S('junk'), { name:'Pull the dead branches out of the creek bed', short:'clearing the creek bed', give:{ twig:3 },
+    blurb:'Years of fallen branches have jammed across the old creek bed, with silt banked up behind them. Out they come, armful by armful, for the stick heap at home.' });
+  Object.assign(S('stones'), { blurb:'Stones and silt have choked the creek. Roll them aside one by one and the trickle from the spring can find its way along. The good flat ones are kept for later.' });
+  Object.assign(S('channel'), { blurb:'The bank has slumped across the bed. A short channel through it, and the trickle runs the whole length of the stretch.' });
+  Object.assign(S('reeds'), { name:'Plant reeds and rushes along both banks',
+    blurb:'Clumps of reeds and rushes all along both banks, to hold the soil and slow the water down. Frogs like a slow creek.' });
+  Object.assign(S('flat'), { name:'Set stones for the water to sing over', short:'setting stones',
+    blurb:'The good flat stones from the bed, set back in a few at a time so the water has to burble over them. Water that sings is happy water.' });
+  Object.assign(S('pond'), { name:'Scoop out a pool at the bend', short:'scooping a pool',
+    blurb:'Where the creek bends, the water slows. Scoop it deeper, edge it with the stones rolled out of the bed, and there is a pool. Frogs will find it first. Then everyone else.' });
+  Object.assign(S('sapling'), { name:'Plant bottlebrush by the water', short:'planting bottlebrush', cost:{ seed:1, water:1 }, tree:'bottlebrush',
+    blurb:'Bottlebrush seed from Hazel\'s tin, no bigger than dust, raised in a pot and planted out where its feet can stay wet. Bottlebrush loves a creek. One day the banks will be red with it.',
+    later:[ { after:720, green:2, ev:'knee', note:'The bottlebrush by the creek is knee-high.' },
+            { after:2880, green:2, ev:'tall', note:'The bottlebrush by the creek is taller than a gnome, and the first red brushes are out.' },
+            { after:3600, green:1, ev:'rosellas', note:'Crimson rosellas have found the bottlebrush by the creek. It is hard to say which is redder.' } ] });
+  K.steps.push({ id:'wetmeadow', name:'Sow the wet meadow', short:'sowing the wet meadow', cost:{ seed:2, water:1 }, mins:30, act:'toss', spell:true,
+    blurb:'Billy buttons, blue flax lilies and creek buttercups, from the last of Hazel\'s seed, scattered over the damp ground on both banks. A little rain and they will come up down to the water.',
+    later:[ { after:120, green:1, ev:'wet1', note:'The first flowers are up on the creek banks.' }, { after:360, green:1, ev:'wet2' },
+            { after:720, green:2, ev:'wet3', note:'Both banks of the creek are a wet meadow now: yellow, blue and gold right down to the water.' } ] });
+})();
