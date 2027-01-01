@@ -23,8 +23,16 @@ A line that names the wrong gnome, the wrong moment, or something that has not h
 - A message that something grew "appears randomly, confusing, annoying; also untrue".
 - Cards that say the same thing twice ("double up") count too.
 
+## 0. Wendel and Hazel are alive, not employed (the heart of the game)
+Bryce, 2027-01-01, agreeing with a line he brought from ChatGPT: "Wendel and Hazel need to feel alive, not employed. Their breakfast, conversations, evening routines and little moments together are just as important as their jobs." And: "Their relationship is the heart of the game; everything we build should serve that, rather than overshadow it."
+- The player always has something meaningful to do in working hours (that half is rule 3, unchanged).
+- The gnomes' time together matters as much as their jobs. Breakfast, a chat, the evening sit and small moments together are part of the game, not dead time.
+- The difference that matters: **idle is a gnome with nothing to do while the player waits; alive is two gnomes enjoying the home they made while the player's work still goes on.** The first is a bug, the second is the point.
+- A shared moment never holds up a job: the job's clock keeps running, and the moment is short.
+- Ask of every change: does this make them feel like a couple with a life, or like workers on a shift? Plan for the first moments: `docs/ALIVE-MOMENTS.md`.
+
 ## 3. Neither gnome stands idle, and there is always something to do
-The most repeated note of all, and the thing he loves most when it works.
+The most repeated note of all, and the thing he loves most when it works. It sits under rule 0: "idle" here means a gnome who *can't* do anything while the player wants progress, not a gnome having breakfast or a sit with the other. Those moments are wanted, as long as the player still has a job, a make or a little chore to give.
 - "Hazel can't do anything again. Why aren't the little jobs available?"
 - "Wendel was watering and Hazel had nothing to do."
 - Loved: "always having something to do"; "little jobs let him grind resources; plenty of makes".
@@ -91,7 +99,7 @@ He loves "the mouse hanging around while the gnomes work", "the gnomes are eatin
 Parchment menus, ink and watercolour, never clay or toy-like, and nothing glows.
 
 ## 16. Leave the loved things alone **(guess, but a safe one)**
-Always something to do; the first day not being overwhelming; the extra patch on day one; the slow grass spread; the stump and the spring; breakfast; the mouse; little finds. A change that touches one of these gets shown to him first.
+Always something to do; their breakfast and evening sit together; the first day not being overwhelming; the extra patch on day one; the slow grass spread; the stump and the spring; breakfast; the mouse; little finds. A change that touches one of these gets shown to him first.
 
 ## 17. The garden must never be lost, and the play log holds everything
 The size cap once dropped four hours of his play log. A lost garden would be far worse **(the garden half is a guess: it has not happened yet)**.

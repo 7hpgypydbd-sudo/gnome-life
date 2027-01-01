@@ -845,8 +845,11 @@ const G = {
     else if (id === 'rain') { for (const p of Object.values(this.s.plots)) if (p.stage === 'planted') { p.stage = 'growing'; p.wateredAt = t; p.readyAt = t + this.dur(this.growMins(p)); } this.note(jobs.length ? 'A small soft rain, just where it was wanted.' : 'Soft rain falls on the beds and beads on the stones.'); }
     const reedCast = id === 'coax' && this.castSpots('coax').length && (this.castSpots('coax').includes(k) || (!this.bedAt('growing') && !this.seedlingsWaiting().length));   // cast on the pond (or nothing else waits for it)
     if (reedCast) { const at = this.castSpots('coax').includes(k) ? k : this.castSpots('coax')[0]; this.castStep(at, t); this.note('A warm hush over the pond, and the reeds came up all round its edge at once.'); }   // round thirteen note 18: the reed seed balls
-    if (id === 'coax' && !reedCast) { const p = this.bedAt('growing'); if (p) { p.readyAt = t; this.note(`A warm hush over the bed, and ${this.cropName(p.crop)} fill out all at once.`); }
-      const w = this.seedlingsWaiting(); for (const q of w) this.s.tiles[q].woke = true; if (w.length && !p) this.note('The seedlings in their pots stretched, as if somebody had opened the curtains.'); }
+    if (id === 'coax' && !reedCast) {   // round fifteen note 1: one cast hurries every watered bed, not just one
+      const grow = Object.values(this.s.plots).filter(p => p.stage === 'growing'); for (const p of grow) p.readyAt = t;
+      if (grow.length > 1) this.note(`A warm hush over both beds, and ${grow.map(p => this.cropName(p.crop)).join(' and ')} fill out all at once.`);
+      else if (grow.length) this.note(`A warm hush over the bed, and ${this.cropName(grow[0].crop)} fill out all at once.`);
+      const w = this.seedlingsWaiting(); for (const q of w) this.s.tiles[q].woke = true; if (w.length && !grow.length) this.note('The seedlings in their pots stretched, as if somebody had opened the curtains.'); }
     if (id === 'wind') this.note('The wind lifted the seed and carried it into the far corners.');
     if (id === 'legs') { this.s.flags.toadWalk = t; this.note('The big toadstool shivered, sprouted little root legs and walked off to the far corner of the garden.'); }
     if (sp.daily) this.useSpell(id);

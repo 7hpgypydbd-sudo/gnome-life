@@ -612,7 +612,7 @@ window.CONTENT = {
   lightJar: 10,   // round thirteen (one jar of light): the morning top-up fills it to here at most; deeds and wisps can add past it
   magicLevels: [ { name:'a flicker' }, { name:'a glow' }, { name:'a steady light' }, { name:'a warm flame' } ],
   spells: {
-    coax: { name:'Coax a sprout',  cost:{ light:3 }, daily:true, short:'Hurries the seed bed, and wakes seed that is waiting.', blurb:'Hurries whatever is growing in a seed bed. Wakes seedlings waiting in their pots.' },
+    coax: { name:'Coax a sprout',  cost:{ light:3 }, daily:true, short:'Hurries every watered bed, and wakes seed that is waiting.', blurb:'Hurries whatever is growing in every watered bed. Wakes seedlings waiting in their pots.' },
     rain: { name:'Call soft rain', cost:{ light:3 }, daily:true, short:'Waters the beds. Fills a hollow.', blurb:'Waters the seed beds and fills a waiting hollow. Helps mulch and creek work go twice as fast.' },
     wind: { name:'Ask the wind',   cost:{ light:2 }, daily:true, short:'Spreads new wildflowers.', blurb:'Carries seed: new wildflowers and tossed seed balls spread twice as fast.' },
     legs: { name:'Give the toadstool legs', cost:{ light:2 }, blurb:'The big red toadstool has come up hard against the garden fence, right where Hazel wants her rows, and it is far too big to shift. Wendel and Hazel wish they could move it. Answer their wish: a little magic and it sprouts root legs and walks off to the garden\'s quiet far corner.', special:true },   // only shown while the toadstool still blocks the open garden
