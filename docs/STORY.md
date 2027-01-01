@@ -69,7 +69,7 @@ By evening there was a woodpile too, every fallen stick in the clearing stacked 
 ### 1.5 Rows, wiggles and a thief
 *The morning after page 1.3 (its moment, the rabbit's raid on the first sprouts, comes on day one). Painting: the thief (page-1-5). The last paragraph changes once the fence is built.*
 
-On planting day Hazel opened the seed tin her mother had given her: carrots, beans, a pinch of lettuce, and one enormous pumpkin seed. Wendel put that one in his top pocket. "For something special," he said.
+When the seed bed was dug, Hazel opened the seed tin her mother had given her: carrots, beans, a pinch of lettuce, and one enormous pumpkin seed. Wendel put that one in his top pocket. "For something special," he said.
 
 "Rows," said Hazel, drawing a straight line in the soil. "Wiggles," said Wendel, drawing a curly one. So they planted in rows with one wiggle at the end, and both of them were happy, which is how most marriages work.
 
@@ -162,7 +162,7 @@ And the land is waking. There's a haze of green at the edges now. Wendel says he
 
 I think somebody is helping us. Things turn up just where we need them: twigs by the door, stones by the bed, dew in the morning. Wendel says it's the hill itself, waking up. I don't know who you are, or what you are. But thank you.
 
-*In the margin, in Wendel's:* Best week of my life. Lost my pipe four times. Found it in her apron four times.
+*In the margin, in Wendel's:* Best days of my life. Lost my pipe four times. Found it in her apron four times.
 
 **Button:** Turn the page
 
@@ -274,7 +274,7 @@ In the morning she found him outside already, drawing again. This time it was a 
 ### 3.5 Over the threshold
 *Opens when "Raise the roof and chimney" is finished and the stump house is done. Closes chapter three; the first traveller follows as now.*
 
-The last shingle went on at sunset. The chimney drew on the very first try. The round windows glowed gold.
+The last shingle went on at sunset. The chimney drew on the very first try. The round windows shone gold.
 
 Wendel wanted to do it properly. He scooped Hazel up at the doorstep, took one grand step, caught his toe on the doorstep he had laid himself, and they both went through the door in a heap. They lay on the new floor and laughed until they cried.
 
@@ -306,7 +306,7 @@ Whichever lesson comes first gets this opening line: *"Something soft and green 
 ### Lesson two: Call soft rain (third day, magic level 3)
 *It floats over the spring pool.*
 
-"The clouds pass over this hill without stopping. They think nothing lives here any more. Ask them nicely to look down, and they might. But never ask for a storm, old heart. A garden wants a drink, not a bath."
+"The last rain soaked straight into the thirsty ground, and the clouds have moved on. Ask them nicely to come back, and they might. But never ask for a storm, old heart. A garden wants a drink, not a bath."
 
 **New in your magic:** Call soft rain.
 
