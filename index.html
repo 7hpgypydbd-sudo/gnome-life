@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v120</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v122</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 120;
+const BUILD = 122;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=120"></script>
-<script src="playlog.js?v=120"></script>
-<script src="concerns.js?v=120"></script>
-<script src="game.js?v=120"></script>
-<script src="walk.js?v=120"></script>
-<script src="layout.js?v=120"></script>
+<script src="content.js?v=122"></script>
+<script src="playlog.js?v=122"></script>
+<script src="concerns.js?v=122"></script>
+<script src="game.js?v=122"></script>
+<script src="walk.js?v=122"></script>
+<script src="layout.js?v=122"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -885,7 +885,7 @@ class Gnome {
     this.routine = null;
     if (job) {
       const wf = workFn(job.id), wp = wf && wf(taskProg(job.id), this);
-      const sp = (wf && wf.fetch ? null : jobSpot(job)) || wp || WORKSPOT['job:' + job.id] || WORKSPOT[job.def.spot] || SPOTS.fire; this.job = job.id;
+      const sp = (wf && wf.fetch ? null : jobSpot(job, this)) || wp || WORKSPOT['job:' + job.id] || WORKSPOT[job.def.spot] || SPOTS.fire; this.job = job.id;
       this.plan = (wp && wp[2]) || job.def.act || SPOT_ACT[job.def.spot] || (job.def.tile ? 'dig' : 'carry'); this.carryWalk = (wp && wp[3]) || false;
       if (wf && this.plan === 'carry') this.plan = 'pickup';   // gathering: she bends down to each piece, painted pick-up strip (art day 9)
       this.pace = this.plan === 'carry' && !wf ? [[sp[0], sp[1]], [sp[0] - 0.12, sp[1] + 0.06]] : null;
@@ -1439,7 +1439,7 @@ const TAGFONT = '15px "IM Fell English", Georgia, serif';
 function choreTag(g) {   // the seed bed's chores and little errands get a tag too (Bryce: nothing said what Wendel was doing while he planted or watered)
   const c = g.chore; if (!c) return null; const crop = (PICKING && PICKING.crop) || G.plot().crop, cn = crop ? C.crops[crop].name.replace(/^a /, 'the ') : 'the bed';
   const name = { sow: `sowing ${cn}`, water: 'watering the bed', pick: `picking ${cn}`, help: 'lending a hand', basket: 'taking the basket over', water2: 'watering the other half', sow2: 'sowing the new bed', wat2: 'watering the new bed', pick2: 'picking the new bed' }[c.kind]; if (!name) return null;
-  const pic = /^sow/.test(c.kind) ? 'icon-seed' : /^pick|basket/.test(c.kind) && crop ? 'icon-' + crop : '';   // round thirteen note 6: sowing showed a stick; a seed for sowing, the crop for picking
+  const pic = /^sow/.test(c.kind) ? 'icon-seed' : /^pick|basket/.test(c.kind) && crop ? (crop === 'wheat' ? 'baker-sheaf' : 'icon-' + crop) : '';   // round thirteen note 6: sowing showed a stick; a seed for sowing, the crop for picking
   return { def: { short: name, pic }, prog: g.choreProg() };
 }
 function drawBedTag(now) {   // build 3 (note 26): a small tag over the seed bed while something grows: what, how far on, how long to go
@@ -1449,7 +1449,7 @@ function drawBedTag(now) {   // build 3 (note 26): a small tag over the seed bed
   if (gnomes.some(g => (g.job || g.chore) && g.screen && !g.inside && Math.abs((g.screen.x - cam.x) * cam.z + W / 2 - sx) < 110 && Math.abs((g.screen.y - g.screen.h - cam.y) * cam.z + H / 2 - sy) < 50)) return;   // a gnome's own tag is there: don't stack
   // round nine note 11 (Bryce: the "growing" label was huge and spoilt the look): a small round badge instead, the crop's own picture at
   // its growing stage, with a ring round it that fills as it grows. Tap the bed for the words.
-  const pr = cropProg(p), n = Math.min(4, 1 + Math.floor(pr * 4)), pic = tagPic({}, ['carrot', 'lettuce', 'bean'].includes(p.crop) ? `crop-${p.crop}-${n}` : 'icon-' + p.crop), r = 15, cx = sx, cy = sy - r + 8 + Math.sin(now / 700) * 1.2;
+  const pr = cropProg(p), n = Math.min(4, 1 + Math.floor(pr * 4)), pic = tagPic({}, ['carrot', 'lettuce', 'bean'].includes(p.crop) ? `crop-${p.crop}-${n}` : p.crop === 'wheat' ? cropArtKey('wheat', n) : 'icon-' + p.crop), r = 15, cx = sx, cy = sy - r + 8 + Math.sin(now / 700) * 1.2;
   ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = '#f1e5c6'; ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1.5;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.globalAlpha = 1;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(51,37,26,.15)'; ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, 7); ctx.stroke();
@@ -2701,12 +2701,14 @@ function beanPlant(x, y, k, ph, now) {   // a twining stem with heart leaves; po
   ctx.strokeStyle = '#7a9a3a'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x + sw, y - h); ctx.quadraticCurveTo(x + 3 + sw, y - h - 2, x + 2 + sw, y - h - 3.5); ctx.stroke();   // a curly tendril reaching for something to climb
 }
 // the painted crops (art day 15): four steps each, seedling first; drawn by height (world px), a full carrot top about a gnome's knee
-const CROP_H = { carrot: [9, 17, 27, 30], lettuce: [8, 12, 17, 21], bean: [9, 16, 32, 46] };
+const CROP_H = { carrot: [9, 17, 27, 30], lettuce: [8, 12, 17, 21], bean: [9, 16, 32, 46], wheat: [9, 14, 26, 32] };
+const CROP_PIC = { wheat: ['wheat-bed-2', 'wheat-bed-3', 'wheat-bed-3', 'wheat-bed-4'] };   // 2027-01: Mabel's wheat (art day 25): little clumps of the painted wheat, shoots to ripe gold, close enough to read as a crop
+function cropArtKey(look, n) { return CROP_PIC[look] ? CROP_PIC[look][n - 1] : `crop-${look}-${n}`; }
 function paintedPlant(look, x, y, k, ph) {   // k = 0..1 how grown (the same k the stand-ins use); false until the painting has loaded
-  if (!art(`crop-${look}-4`)) return false;
+  if (!art(cropArtKey(look, 4))) return false;
   const st = k < 0.3 ? 0 : k < 0.55 ? 1 : k < 0.85 ? 2 : 3, hs = CROP_H[look], f = st ? (k - [0, 0.3, 0.55, 0.85][st]) / [0.3, 0.25, 0.3, 0.15][st] : k / 0.3;
   shadow(x, y, 4 + hs[st] * 0.2, 1.6 + hs[st] * 0.06);
-  return cropPic(`crop-${look}-${st + 1}`, x, y, hs[st] * (0.8 + 0.2 * Math.min(1, f)), ph > 0.5);
+  return cropPic(cropArtKey(look, st + 1), x, y, hs[st] * (0.8 + 0.2 * Math.min(1, f)), ph > 0.5);
 }
 // bean poles (job "Raise the bean poles"): three little stick wigwams along the back of the bed; beans climb them as they grow
 const BEAN_POLES = [[-0.45, -0.42], [0.02, -0.5], [0.48, -0.4]];
@@ -2787,7 +2789,7 @@ function drawCrop(x, y) {
     if (p.stage === 'planted') { if (look === 'pumpkin') continue; blob(sx, sy, 3.5, 2, '#4a3620'); blob(sx - 1, sy - 0.6, 1.4, 0.7, 'rgba(160,130,90,0.7)'); continue; }   // little sown mounds
     if (p.nibbled && u > 0.15 && v > -0.35 && ph < 0.75) { ctx.strokeStyle = '#6f8a34'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 0.5, sy - 4); ctx.stroke(); blob(sx + 0.5, sy - 4, 1.4, 1, '#cfe0a0'); continue; }   // nibbled down to a stalk (the rabbit started at the near right)
     const k = Math.min(1, prog * (0.8 + 0.4 * ph));
-    if (k < 0.3 && !art(`crop-${look}-1`)) { seedling(sx, sy, k / 0.3 * 0.7, ph, now); continue; }   // every crop comes up as the same little sprout
+    if (k < 0.3 && !art(cropArtKey(look, 1))) { seedling(sx, sy, k / 0.3 * 0.7, ph, now); continue; }   // every crop comes up as the same little sprout
     const kk = (k - 0.3) / 0.7;
     if (paintedPlant(look, sx, sy, k, ph)) continue;
     if (look === 'carrot') carrotPlant(sx, sy, kk, ph, now); else if (look === 'lettuce') lettucePlant(sx, sy, kk, ph); else beanPlant(sx, sy, kk, ph, now);
@@ -2933,6 +2935,7 @@ function footprints() {
     if (MAKE_TWICE[d.id]) add(d.id, ...MAKE_TWICE[d.id], sz.w || 50); }
   if (G.s.tiles['0,1'] && G.s.tiles['0,1'].kind === 'garden' && healProg('0,1', 'rain') > 0) { const [px, py] = glob('0,1', GPOND[0], GPOND[1] - 0.01); add('pond', px, py, 440, 0.33); }   // round thirteen note 20: nobody walks in the pond, from the moment the rain fills the hollow (it used to count only once the garden opened, and as a puddle-sized spot)
   if (shelfStage().made > 0) add('nursery shelf', SHELF_AT[0], SHELF_AT[1], 60);
+  for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if ((q.mabel === 'wagon' || q.mabel === 'oven') && q.a > 0.5 && !q.hide) add(q.mabel === 'wagon' ? "Mabel's wagon" : "Mabel's oven", q.G[0], q.G[1], q.mabel === 'wagon' ? 190 : 80, 0.3);   // 2027-01: nobody walks through her wagon
   for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if (q.ring && q.a > 0.5) { const im = ringStone(q); if (im && im.width) add('ring stone', q.G[0], q.G[1], q.h * im.width / im.height, 0.3); }   // v109: the loggers' ring stones are boulders to a gnome
   return out;
 }
@@ -3119,6 +3122,7 @@ const BRIDGE = { tile:'1,-1', gx:0.50, gy:0.50 };
 const JARS = [[0.34, 0.18], [0.34, 0.62]];   // glow-jar posts on each path tile (beside the path, which runs down the middle)
 function buildSpot(fid) {   // where a neighbour's trade building stands (home-tile grid): on their own lot, or for the mill, on the stream bank nearest home
   const f = G.folkDef(fid), fs = G.folkState(fid);
+  if (f.wagon) return mabelSpot('oven');   // 2027-01: Mabel's oven in the stone circle
   if (f.building.site === 'stream') { const tx = Math.min(0, Math.max(-1, +fs.tile.split(',')[0])), u = tx + 0.62; return [u, streamV(u) + 0.13]; }   // never on the spring pool or by the bridge
   return glob(fs.tile, ...LOT.build);
 }
@@ -3172,8 +3176,8 @@ class Folk {
     this.home = home; [this.gx, this.gy] = this.spot(i); this.tx = this.gx; this.ty = this.gy;
     this.walking = false; this.wait = 1 + Math.random() * 4; this.dir = 'front'; this.flip = Math.random() < 0.5; this.frame = 0; this.ft = 0; this.speed = 0.045;
   }
-  spot(i) { const t = this.home; if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
-  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
+  spot(i) { const t = this.home; if (this.f.wagon) return mabelSpot('wagon', 0.10, 0.12); if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
+  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; if (this.f.wagon && !mabelSeen()) return false; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
   update(dt) {
     const seat = festSeat(this) || helpSeat(this);   // festival evening: everyone walks to the long table (v99: or a camping traveller goes to help with a job)
     if (seat && !this.walking && Math.hypot(seat[0] - this.gx, seat[1] - this.gy) > 0.01) { this.tx = seat[0]; this.ty = seat[1]; this.walking = true; this.speed = 0.08; }
@@ -3184,6 +3188,9 @@ class Folk {
       const mk = this.i === 0 && this.home.tile && G.wishMaking(this.f.id), wd = mk && G.wishDef(this.f.id, mk);   // v70: making their wish, they stay by it
       if (wd) { const [sx, sy] = glob(this.home.tile, wd.at[0] + 0.05, wd.at[1] + 0.05); if (Math.hypot(sx - this.gx, sy - this.gy) > 0.02) { this.tx = sx; this.ty = sy; this.walking = true; } else { this.dir = 'side'; this.flip = true; this.wait = 2; } return; }
       if (this.home.camp || Math.random() < 0.35) { this.dir = Math.random() < 0.7 ? 'front' : 'side'; this.flip = Math.random() < 0.5; return; }
+      if (this.f.wagon) {   // Mabel pottering about her wagon and oven: her step, the oven's mouth, the flour sacks, her sign
+        const sp = [mabelSpot('wagon', 0.10, 0.12), mabelSpot('wagon', 0.16, 0.06), taskProg('trade:mabel') > 0 ? mabelSpot('oven', 0.04, 0.09) : mabelSpot('wagon', 0.02, 0.18), mabelSpot('oven', -0.08, 0.10)];
+        [this.tx, this.ty] = sp[(Math.random() * sp.length) | 0]; this.tx += (Math.random() - 0.5) * 0.03; this.ty += (Math.random() - 0.5) * 0.03; this.walking = true; return; }
       const fid = this.home.tile && G.farmOn(this.home.tile), fp = fid && taskProg(`farm:${fid}:1`) >= 1 ? farmLook(fid).plants : [];   // once their farm is planted, they potter about in it too
       const sp = [...LOT.spots, ...fp.map(q => [q[0] - 0.03, q[1] + 0.02])], [sx, sy] = this.home.tile ? glob(this.home.tile, ...sp[(Math.random() * sp.length) | 0]) : [this.gx, this.gy];
       this.tx = sx + (Math.random() - 0.5) * 0.06; this.ty = sy + (Math.random() - 0.5) * 0.06; this.walking = true; return;
@@ -3725,9 +3732,48 @@ function springItems(items) {
     items.push({ d: depthOf(u + du, v + dv), draw: () => { const q = sc * kitK(k, im), [x, y] = toWorld(u + du, v + dv), w = im.width * q, h = im.height * q; shadow(x, y, w * 0.36, w * 0.1); ctx.drawImage(im, x - w / 2, y - h * 0.88, w, h); } });
   }
 }
+// 2027-01 (Bryce's design): Mabel's arrival, played as a scene the first time the garden is looked at after she comes (Bryce's
+// rules 10: a first meeting is a scene and the camera goes to it). Her wagon comes up the old track pulled by the two carter mice and
+// rolls in through the gap in the stone circle; the mice stand in harness while she climbs down, are paid a warm loaf each, and trot
+// off back down the track. Then her page. Paintings from art day 25 (mabel-wagon-arrive, carter-mice-2/3/4, folk-mabel).
+const WAGON_SCENE = { start: null };
+const WS_K = 188 / 318;   // world px per painting px, the same for the wagon arriving and settled (the settled wagon is drawn 188 tall)
+function wagonSceneItems(items, now) {
+  const fs = G.folkState('mabel'); if (!fs || !fs.wagon || fs.wagon.seen || window.LAYMODE) return;
+  const W0 = healLocal('1,0', mabelPiece('wagon') || { at: MABEL_AT.wagon });
+  if (WAGON_SCENE.start == null) {
+    if (sheetKind || document.hidden || !G.s.flags.welcomed || mistA > 0.1 || LOOK.on) return;   // once the land can be seen, and the morning look-around is over
+    WAGON_SCENE.start = now; const [x, y] = toWorld(...glob('1,0', W0[0] + 0.16, W0[1] + 0.22));
+    WAGON_SCENE.ease = ALLDONE.ease = { t: 0, d: 1.6, z0: cam.z, x0: cam.x, y0: cam.y, z1: clampZ(Math.max(cam.z, 0.9)), x1: x, y1: y - 40 }; PL.add('scene: Mabel\'s wagon arrives');
+  }
+  if (ALLDONE.ease && ALLDONE.ease !== WAGON_SCENE.ease) { const e = WAGON_SCENE.ease; WAGON_SCENE.ease = ALLDONE.ease = Object.assign({}, e, { t: 0, z0: cam.z, x0: cam.x, y0: cam.y }); }   // nothing else takes the camera away mid-scene (a visitor, the look-around)
+  liveUntil = Math.max(liveUntil, performance.now() + 1500);
+  const t = (now - WAGON_SCENE.start) / 1000, P0 = [0.88, 1.16], P1 = [0.70, 0.66], P2 = W0, mice = [W0[0] + 0.19, W0[1] + 0.05];
+  const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], ease = u => u * u * (3 - 2 * u);
+  const put = (at, fn) => { const g = glob('1,0', at[0], at[1]); items.push({ d: depthOf(g[0], g[1]) + 0.01, draw: () => { const [x, y] = toWorld(g[0], g[1]); fn(x, y); } }); };
+  const pic = (name, x, y, h, al = 1, flip = false) => { const im = healPic(name); if (!im || al <= 0) return; const w = im.width * h / im.height; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.94, w, h); ctx.restore(); };
+  const DRIVE = 10, STOP = 11.5, PAY = 16, AWAY = 25;
+  if (t < STOP) {   // rolling in, with a little jolt of the wheels over the ground
+    const u = Math.min(1, t / DRIVE), at = u < 0.55 ? lerp(P0, P1, ease(u / 0.55)) : lerp(P1, P2, ease((u - 0.55) / 0.45)), jolt = u < 1 ? Math.abs(Math.sin(t * 9)) * 1.6 : 0;
+    const k = t < DRIVE ? 1 : 1 - (t - DRIVE) / (STOP - DRIVE);
+    put(at, (x, y) => pic('mabel-wagon-arrive', x + 70 * WS_K, y - jolt, 389 * WS_K, Math.min(1, t / 1.2) * k));
+    if (t > DRIVE) { put(P2, (x, y) => pic('mabel-wagon', x, y, 188, (t - DRIVE) / (STOP - DRIVE))); put(mice, (x, y) => pic('carter-mice-2', x, y, 70, (t - DRIVE) / (STOP - DRIVE))); }
+    return;
+  }
+  put(P2, (x, y) => pic('mabel-wagon', x, y, 188));
+  const mab = glob('1,0', W0[0] + 0.12, W0[1] + 0.13), fig = art('folk-mabel');
+  if (fig) items.push({ d: depthOf(mab[0], mab[1]), draw: () => { const [x, y] = toWorld(...mab); pic('folk-mabel', x, y, 116, (t - STOP) / 0.8, t > PAY); } });
+  if (t < PAY) put(mice, (x, y) => pic(t < STOP + 2 ? 'carter-mice-2' : 'carter-mice-3', x, y, 70));   // still in harness while she climbs down, then a loaf each
+  else if (t < AWAY) { const u = (t - PAY) / (AWAY - PAY), at = u < 0.4 ? lerp(mice, P1, u / 0.4) : lerp(P1, P0, (u - 0.4) / 0.6); put(at, (x, y) => pic(u < 0.08 ? 'carter-mice-3' : 'carter-mice-4', x, y - Math.abs(Math.sin(t * 11)) * 2, 70, Math.min(1, (1 - u) * 5))); }
+  else {
+    fs.wagon.seen = true; WAGON_SCENE.start = null; G.save(); syncFolkKeyReset();
+    if (!sheetKind) { tookWindow(); openStory('mabel', 'wagon'); } else toast('Mabel has come. Her page is in the Journal.');
+  }
+}
+function syncFolkKeyReset() { villageKey = ''; }
 // everything of the village that sits on the land, as depth-sorted items for the frame
 function villageItems(items, now) {
-  syncFolk();
+  syncFolk(); wagonSceneItems(items, now);
   const v = G.s.village;
   if (v.traveller) { const f = G.folkDef(v.traveller.id), [gx, gy] = glob(CAMP.tile, CAMP.gx, CAMP.gy); items.push({ d: depthOf(gx, gy) - 0.06, draw: () => { const [x, y] = toWorld(gx, gy); CAMP.screen = { x, y, w: 100, h: 70 }; drawCamp(x, y, f, now); } }); }
   for (const tk of Object.entries(G.s.tasks)) {   // homes going up (fade in as the job runs) and standing
@@ -3737,7 +3783,7 @@ function villageItems(items, now) {
   }
   if (NEWGROUND) { Object.entries(v.folk).forEach(([fid, fs], i) => { if (taskProg('home:' + fid) >= 1) nookItems(items, fs.tile, i + 3); }); springItems(items); }
   for (const fid of Object.keys(v.folk)) {
-    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path') continue;
+    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path' || f.wagon) continue;   // Mabel's oven is a piece of the camp (HEAL_LOOK.camp, mabel)
     const [gx, gy] = buildSpot(fid);
     items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); drawBuilding(fid, x, y, a, now); } });
   }
@@ -4378,6 +4424,62 @@ HEAL_LOOK.camp = [
   { s:'sapling', draw:'tree', tree:'gum', at:[0.86, 0.14], grow:['knee', 'tall'] },
   { ev:'lizard', pic:'vis-bluetongue', at:[CAMP_RING.c[0] + Math.cos(1.25) * CAMP_RING.r, CAMP_RING.c[1] + Math.sin(1.25) * CAMP_RING.r], h:15, off:[0, -46], day:[9, 17] },
 ];
+// 2027-01 (Bryce's design, round fourteen note 12; art day 25): Mabel's wagon home and oven in the loggers' old stone circle, with her
+// baker's things about them so the camp looks lived in. Each is a piece of HEAL_LOOK.camp (mabel: which part), so the layout tool can move,
+// size, flip or hide it like anything else on the patch. Sandbox only until Bryce OKs the swap (then add 'mabel' to content.js finishLine.folk).
+// The wattle that was sown in the middle of the ring grows in two groves outside it instead, to leave room for her.
+const MABEL_ON = !!window.SANDBOX || (C.finishLine.folk || []).includes('mabel');
+const MABEL_AT = { wagon: [0.30, 0.26], oven: [0.50, 0.48] };
+if (MABEL_ON) {
+  const groves = [[0.80, 0.22], [0.17, 0.84]]; let gi = 0;
+  for (const q of HEAL_LOOK.camp) {
+    if (!(q.s === 'wattle' || /^(sprout|thicket)/.test(q.ev || '')) || !q.at) continue;
+    const g = groves[gi++ % 2], dx = q.at[0] - CAMP_RING.c[0], dy = q.at[1] - CAMP_RING.c[1];
+    q.at = [g[0] + dx * 0.8, g[1] + dy * 0.8];
+  }
+  HEAL_LOOK.camp.push(
+    { mabel:'ground', pic:'kit-patch-07', at:[0.38, 0.36], h:104, flat:1, when:'wagon', soft:0.6 },   // trodden ground where the wagon stands and she works
+    { mabel:'ground', pic:'kit-patch-07', at:[0.55, 0.50], h:80, flat:1, flip:1, when:'wagon', soft:0.5 },
+    { mabel:'wagon', pic:'mabel-wagon', at:MABEL_AT.wagon, h:150, when:'wagon' },
+    { mabel:'oven', pic:'mabel-oven-3', at:MABEL_AT.oven, h:112, when:'oven' },
+    { mabel:'bits', pic:'baker-sacks', at:[0.40, 0.35], h:34, when:'wagon' },   // flour sacks off the roof, by her steps
+    { mabel:'bits', pic:'baker-sack', at:[0.19, 0.33], h:28, when:'wagon' },
+    { mabel:'bits', pic:'baker-sign', at:[0.66, 0.60], h:44, when:'wagon' },   // at the gap in the ring, where you walk in
+    { mabel:'bits', pic:'baker-trough', at:[0.40, 0.50], h:24, when:'oven' },   // once the oven is going: the dough trough, the peel, loaves cooling, a basket of buns on the step
+    { mabel:'bits', pic:'baker-paddle', at:[0.58, 0.45], h:46, when:'oven' },
+    { mabel:'bits', pic:'baker-loaves', at:[0.47, 0.60], h:28, when:'oven' },
+    { mabel:'bits', pic:'baker-buns', at:[0.37, 0.31], h:22, when:'oven' },
+    { mabel:'bits', pic:'baker-sheaf', at:[0.22, 0.37], h:40, when:'wheat' },   // after the first wheat harvest: a sheaf leaning by the wagon
+  );
+  for (const q of HEAL_LOOK.camp) if (q.mabel) q.noshadow = 1;   // the paintings have their own grounding (Bryce's rules 7: no floating shadows)
+  // the words follow the wattle out of the ring (Bryce's rules 2), and say why the middle is left flat
+  const ws = C.heal.kinds.camp.steps.find(st => st.id === 'wattle');
+  if (ws) { ws.name = 'Sow wattle seed round the old camp'; ws.short = 'sowing wattle seed';
+    ws.blurb = 'Wattle seed loves ground that has had a fire through it. Hazel rakes the ash-black earth out to two patches beyond the stones, and leaves the flat middle clear for whoever comes up the track next.';
+    for (const l of ws.later) if (l.note) l.note = l.note.replace('in the old fire ring', 'round the old fire ring').replace('The old fire ring is full of young wattle.', 'Two groves of young wattle stand outside the old fire ring.'); }
+}
+const MABEL_OVEN = ['mabel-oven-1', 'mabel-oven-2', 'mabel-oven-3'];
+function mabelOvenStage() {   // which oven painting shows now, and how far the next one has come in: [from, to, t]
+  const p = [taskProg('trade:mabel:0'), taskProg('trade:mabel:1'), taskProg('trade:mabel')];
+  if (p[2] >= 1) return [2, 2, 1]; if (p[1] >= 1) return [1, 2, p[2]]; if (p[0] >= 1) return [0, 1, p[1]]; return [-1, 0, p[0]];
+}
+function mabelSeen() { const fs = G.folkState('mabel'); return !!(fs && fs.wagon && fs.wagon.seen); }
+function mabelA(q) {   // how much of one of Mabel's pieces shows
+  if (window.LAYMODE) return 1;
+  const fs = G.folkState('mabel'); if (!fs || !fs.wagon || !fs.wagon.seen) return 0;
+  if (q.when === 'wagon') return 1;
+  if (q.when === 'oven') return q.mabel === 'oven' ? (mabelOvenStage()[1] > 0 || mabelOvenStage()[2] > 0 ? 1 : 0) : taskProg('trade:mabel');
+  if (q.when === 'wheat') return G.s.flags['picked:wheat'] ? 1 : 0;
+  return 1;
+}
+function mabelPiece(name) { return (HEAL_LOOK.camp || []).find(q => q.mabel === name) || null; }
+function mabelSpot(name, dx = 0, dy = 0) { const q = mabelPiece(name); if (!q) return glob('1,0', 0.4 + dx, 0.4 + dy); const [gx, gy] = healLocal('1,0', q); return glob('1,0', gx + dx, gy + dy); }
+function drawMabelOven(x, y, q) {   // the oven in three paintings (stone floor, clay dome on its stick frame, finished), the next fading in as its step is worked
+  const [a, b, t] = window.LAYMODE ? [2, 2, 1] : mabelOvenStage(), w = q.h * 260 / 244;
+  const one = (i, al) => { const im = i >= 0 && healPic(MABEL_OVEN[i]); if (!im || al <= 0) return; const h = w * im.height / im.width; ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(im, x - w / 2, y - h * 0.92, w, h); ctx.restore(); };
+  if (a === b) one(a, 1); else { one(a, 1); one(b, sstep(0, 1, t)); }
+  if (b === 2 && t >= 1 && !window.LAYMODE && Math.random() < 0.03) particles.push({ k: 'smoke', x: x - w * 0.2, y: y - w * 0.9, vx: (Math.random() - 0.5) * 3, vy: -9, r: 2.5, life: 0, max: 2.4 });   // the chimney, once there is bread
+}
 // which job a piece belongs to, as a step index, and which "later" an ev name is (filled in once)
 // The layout (tile roadmap step 2): where Bryce has moved, resized, flipped or hidden things with the layout tool (layout-tool.js,
 // sandbox only, ?sandbox#layout), and the paintings he has added. The game's layout is layout.js; the sandbox keeps his newest one
@@ -4448,10 +4550,11 @@ function healLocal0(k, q) {
 function healPieces(k) {   // every piece of this tile with how much of it shows now (a) and where it is (home grid)
   const tl = G.s.tiles[k], L = HEAL_LOOK[tl.kind]; if (!L) return [];
   const claimed = G.healClaimed(k) && tl.state === 'green', green = tl.green, out = [], cnt = {}, idx = [];
-  for (const q of L) { if (q.ev || q.always || q.home) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
+  for (const q of L) { if (q.ev || q.always || q.home || q.mabel) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
   L.forEach((q, n) => {
     let a;
     if (q.always) a = 1;
+    else if (q.mabel) a = mabelA(q);
     else if (q.ev) { const t = healEvAt(k, q.ev); a = t ? Math.min(1, (G.now() - t) / 4000) : 0; }
     else { const p = healProg(k, q.s), all = cnt[q.s + (q.go ? '-' : '+')] || 1, j = idx[n] - 1;
       a = q.go ? 1 - sstep((j + 0.4) / all, (j + 0.9) / all, p) : q.home ? sstep(0, 0.3, p) : sstep((j + 0.1) / all, (j + 0.6) / all, p); }
@@ -4462,7 +4565,7 @@ function healPieces(k) {   // every piece of this tile with how much of it shows
     if (a > 0 && q.fade) a *= 1 - 0.85 * sstep(6, 16, green);
     if (a > 0 && q.day) { const h = dayPhase().h; if (h < q.day[0] || h >= q.day[1]) a = 0; }
     if (a > 0 && q.hide) a = window.LAYMODE ? Math.min(a, 0.35) : 0;   // hidden in the layout tool
-    if (claimed && !q.flat && !q.go) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
+    if (claimed && !q.flat && !q.go && !q.mabel) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
     const [gx, gy] = q.home ? q.at : healLocal(k, q), G2 = q.home ? [gx, gy] : glob(k, gx, gy);
     out.push(Object.assign({ a, G: G2, local: [gx, gy], k }, q));
   });
@@ -4673,7 +4776,7 @@ function bed2Items(items, now) {
       if (look === 'pumpkin' && p.stage !== 'planted') { const [x, y] = W(0.5, 0.55); if (!(pick && cp > 0.6)) { if (prog < 0.12) seedling(x, y, prog / 0.12, 0.3, now); else drawPumpkin(x, y, 96, 34, prog, now); } }
       else for (const v of [0.25, 0.5, 0.75]) for (let i = 0; i < 7; i++) { const u = 0.08 + i * 0.14, ph = rnd(i * 7 + v * 40 + 3); if (gone(u)) continue; const [sx, sy] = W(u, v);
         if (p.stage === 'planted') { if (look === 'pumpkin') continue; blob(sx, sy, 3.5, 2, '#3e2c18'); blob(sx - 1, sy - 0.6, 1.4, 0.7, 'rgba(160,130,90,0.7)'); continue; }
-        const k = Math.min(1, prog * (0.8 + 0.4 * ph)); if (k < 0.3 && !art(`crop-${look}-1`)) { seedling(sx, sy, k / 0.3 * 0.7, ph, now); continue; }
+        const k = Math.min(1, prog * (0.8 + 0.4 * ph)); if (k < 0.3 && !art(cropArtKey(look, 1))) { seedling(sx, sy, k / 0.3 * 0.7, ph, now); continue; }
         if (paintedPlant(look, sx, sy, k, ph)) continue; const kk = (k - 0.3) / 0.7;
         if (look === 'carrot') carrotPlant(sx, sy, kk, ph, now); else if (look === 'lettuce') lettucePlant(sx, sy, kk, ph); else beanPlant(sx, sy, kk, ph, now); }
       if (p.stage === 'planted' && look === 'pumpkin') { const [x, y] = W(0.5, 0.55); blob(x, y, 13, 5.5, '#3e2c18'); }
@@ -4692,7 +4795,8 @@ function healItems(items, now) {   // the pieces on every healing tile, depth-so
       ctx.save(); ctx.globalAlpha *= Math.min(1, q.a);
       if (q.sc || q.lf) { ctx.translate(x, y); ctx.scale((q.lf ? -1 : 1) * (q.sc || 1), q.sc || 1); ctx.translate(-x, -y); }   // resized or flipped in the layout tool
       if (q.draw) { if (!healPainted(x, y, q)) HEAL_DRAW[q.draw](x, y, q.a, q, now); }
-      else { const im = q.ring ? ringStone(q) : healPic(q.pic); if (im) { const w = im.width * q.h / im.height; if (!q.flat && !q.perch && !q.onbox) shadow(x, y, w * 0.32, w * 0.09); if (q.flat && /patch|marks/.test(q.pic)) ctx.globalAlpha *= 0.8;
+      else if (q.mabel === 'oven') drawMabelOven(x, y, q);
+      else { const im = q.ring ? ringStone(q) : healPic(q.pic); if (im) { const w = im.width * q.h / im.height; if (!q.flat && !q.perch && !q.onbox && !q.noshadow) shadow(x, y, w * 0.32, w * 0.09); if (q.flat && /patch|marks/.test(q.pic)) ctx.globalAlpha *= q.soft || 0.8;
         if (q.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } else ctx.drawImage(im, x - w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } }
       ctx.restore(); } });
   }
@@ -4717,7 +4821,9 @@ function shelfItem(items, now) {
     ctx.restore(); } });
 }
 // how each job moves the gnome about (default: from piece to piece of that job, working at each one)
+const HEAL_WORK_MABEL = MABEL_ON;   // 2027-01: with the wattle outside the ring, its sowing walks from spot to spot (the default), not round the ring
 const HEAL_WORK = { 'camp:ash': 'ring', 'camp:wattle': 'ring', 'garden:rubbish2': 'heapbarrow', 'garden:barrow': 'barrowmake', 'garden:rubbish': 'heap', 'garden:spoil': 'barrow', 'garden:reeds': 'pondrim', 'meadow:water': 'spring', 'creature:mulch': 'edge', 'nursery:gather': 'gather', 'nursery:plant1': 'shelf', 'nursery:plant2': 'shelf', 'creature:ferns': 'creek', 'nursery:mulch': 'edge' };
+if (HEAL_WORK_MABEL) delete HEAL_WORK['camp:wattle'];
 const SEED_SPOTS = [[0.92, 0.50], [0.08, 0.30], [0.62, 0.92], [0.94, 0.80], [0.40, 0.08]];   // round the yard's edges for gumnuts, wattle pods and acorns
 function healWork(id, p, g) {
   const d = G.taskDef(id); if (!d) return null;
@@ -5023,7 +5129,7 @@ function drawPlatypus(now) {
   ctx.restore(); p.screen = { x, y, w: 50, h: 24 };
 }
 
-function jobSpot(job) {
+function jobSpot(job, g) {
   const d = job.def;
   if (d.make && !WORKPATH[d.id]) return makeWork(d);   // makes that move the gnome about (fire ring, pebble edging) start where their work path says
   if (job.id === 'pond' && G.gardenOpen()) return glob(POND.tile, POND.gx + 0.12, POND.gy + 0.06);
@@ -5035,6 +5141,7 @@ function jobSpot(job) {
   if (d.at === 'home') return null;
   const tk = G.s.tasks[job.id], fs = G.folkState(d.folk), tile = d.home ? tk && tk.tile : fs && fs.tile; if (!tile) return null;
   if (d.folk === 'juniper' && job.id.startsWith('trade:')) return glob('1,0', 0.30, 0.40);
+  if (G.folkDef(d.folk).wagon && job.id.startsWith('trade:')) { const tk = G.s.tasks[job.id], help = g && tk && tk.helper === g.who; return help ? mabelSpot('oven', -0.04, 0.12) : mabelSpot('oven', 0.09, 0.08); }   // building Mabel's oven: the one helping works from the other side
   if (!d.home && G.folkDef(d.folk).building.site === 'stream' && job.id.startsWith('trade:')) { const [bx, by] = buildSpot(d.folk); return [bx - 0.12, by + 0.06]; }
   return glob(tile, ...(d.home ? [LOT.home[0] + 0.16, LOT.home[1] + 0.2] : [LOT.build[0] - 0.12, LOT.build[1] + 0.06]));
 }
@@ -5256,6 +5363,7 @@ function tapAt(cx, cy, wx, wy) {
   for (const p of [...folkOnLand].reverse()) if (hit(p.screen, wx, wy)) return G.folkState(p.f.id) ? openFolk(p.f.id) : openTraveller();
   if (G.s.village.traveller && hit(CAMP.screen, wx, wy)) return openTraveller();
   for (const [fid, fs] of Object.entries(G.s.village.folk)) { const f = G.folkDef(fid); if (f.screenHome && hit(f.screenHome, wx, wy)) return openFolk(fid); }
+  if (mabelSeen()) for (const n of ['wagon', 'oven']) { const q = mabelPiece(n); if (!q || q.hide || (n === 'oven' && mabelA(q) <= 0)) continue; const [x, y] = toWorld(...mabelSpot(n)); if (hit({ x, y, w: n === 'wagon' ? 200 : 90, h: q.h }, wx, wy)) return openFolk('mabel'); }   // her wagon and oven open her page
   if (PLATY.on && hit(PLATY.on.screen, wx, wy)) { const isNew = G.noteVisitor('platypus'); float(isNew ? '✎ new entry' : '✎', PLATY.on.screen.x, PLATY.on.screen.y); return openGreeting('platypus', isNew); }
   if (visitor && hit(visitor.screen, wx, wy)) {
     if (visitor.trouble) return openHelp();
@@ -5809,7 +5917,7 @@ function seedbedBody(inJobs) {   // what the seed bed wants now (shared by the s
     for (const [id, k] of Object.entries(C.crops)) {
       const open = G.cropOpen(id), cost = G.cropCost(id), first = k.free && !Object.keys(cost).length;
       if (!open && (!k.lock || inJobs)) continue;   // lettuces just turn up after the first picking
-      body += `<div class="row"><div class="t"><b>${cap(k.name.replace(/^a /, ''))}</b><span>${open ? `${first ? 'Wendel\'s special seed, free' : `Costs ${costHtml(cost)}`} · ready ${"about " + hours(G.trim(G.firstCrop() && k.first ? k.first : k.grow), true)} after watering · gives ${costHtml(k.harvest)} and 🌿 ${k.green} green` : k.lock}</span>${inJobs ? '' : `<span style="display:block;font-style:italic">${k.blurb}</span>`}</div>${open ? `<button class="act" data-a="plant" data-id="${id}" ${G.can(cost) ? '' : 'disabled'}>Sow</button>` : ''}</div>`;
+      body += `<div class="row"><div class="t"><b>${cap(k.name.replace(/^a /, ''))}</b><span>${open ? `${first ? 'Wendel\'s special seed, free' : !Object.keys(cost).length ? 'Seed from Mabel\'s wagon, free' : `Costs ${costHtml(cost)}`} · ready ${"about " + hours(G.trim(G.firstCrop() && k.first ? k.first : k.grow), true)} after watering · gives ${costHtml(k.harvest)} and 🌿 ${k.green} green` : k.lock}</span>${inJobs ? '' : `<span style="display:block;font-style:italic">${k.blurb}</span>`}</div>${open ? `<button class="act" data-a="plant" data-id="${id}" ${G.can(cost) ? '' : 'disabled'}>Sow</button>` : ''}</div>`;
     }
     if (!G.canSow()) body += `<p>No seeds in the tin. Look for a seed lying about the land and tap it (one turns up soon when the tin is empty); every picking gives some back.</p>`;
   }
@@ -6331,7 +6439,8 @@ function storyPic(key, f) {   // a painted story picture (art slot story-<key>),
 }
 function openStory(fid, kind) {
   const f = G.folkDef(fid);
-  if (kind === 'moved') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>${f.name} moved in</h2><p class="lore">${f.movedIn}</p><p class="meta">Next job: ${f.building.name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);
+  if (kind === 'wagon') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>A wagon on the old track</h2><p class="lore">${f.arrive}</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);   // 2027-01: Mabel's arrival, after the scene
+  else if (kind === 'moved') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>${f.name} moved in</h2><p class="lore">${f.movedIn}</p><p class="meta">Next job: ${f.building.name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);
   else if (kind === 'arrived') openSheet('story', `<div class="jpage">${folkPor(f, true)}<h2>A traveller on the path</h2><p class="lore">${f.intro}</p>${G.wishOf(f.id) ? `<p class="lore">${G.wishText(f.id)}</p>` : ''}</div><p style="text-align:center"><button class="act" data-a="traveller">Go and see</button> <button class="act quiet" data-a="close">Later</button></p>`);
   else { const r = f.quest.reward; openSheet('story', `<div class="jpage">${storyPic(fid, f)}<h2>${f.quest.story.title}</h2><p class="lore" style="text-align:left">${f.quest.story.text}</p><p class="meta">The end of ${f.short}'s story. ${r ? 'A gift for you: ' + costHtml(r) : ''}</p></div><p style="text-align:center"><button class="act" data-a="close">Close the book</button></p>`); }
 }
@@ -6434,6 +6543,7 @@ G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data ==
   if (kind === 'traveller' && data) { if (!sheetKind && windowFree() && G.s.flags.welcomed) { tookWindow(); openStory(data, 'arrived'); } else toast('A traveller has camped by the path.'); }   // v87: only if this visit has had no window yet
   if (kind === 'story') { if (!sheetKind && windowFree()) { tookWindow(); openStory(data.folk, data.kind); } else toast(`${cap(G.folkDef(data.folk).short)} has news. It is in the Journal.`); }
   if (kind === 'quest') btnAlert('bJournal', true);
+  if (kind === 'wagon') liveUntil = Math.max(liveUntil, performance.now() + 2000);   // 2027-01: Mabel's wagon: the scene starts on the next frame (wagonSceneItems)
   if (kind === 'festival') { if (data === 'ready') toast(G.festText(C.festival.ready).replace('{when}', dayKeyOf(G.s.festival.at) === dayKeyOf(G.now()) ? 'tonight' : 'tomorrow evening')); else festCheck(); }
   if (kind === 'wish') { const f = G.folkDef(data), d = G.wishOpen(data); if (d) toast(`${f.short[0].toUpperCase() + f.short.slice(1)} has a wish: ${lcName(d.name)}.`); }
   if (kind === 'favour') { const f = G.folkDef(data); toast(`${f.short[0].toUpperCase() + f.short.slice(1)} could use a small favour.`); }

@@ -367,6 +367,7 @@ const G = {
     this.give(got); this.addGreen(c.green, this.bedSel === 'bed2' ? 'garden' : 'yard'); p.grown++;   // v99: the new bed's crops green the garden patch (note 34)
      this.s.flags['picked:' + p.crop] = true; const spare = this.pantryTrim(who);
     const id = p.crop; p.crop = null; p.stage = null; p.readyAt = 0; p.nibbled = false; this.s.flags.firstpick = true;   // the first crop opens up the home jobs
+    if (id === 'wheat') this.note(`${C.names[who]} cut the wheat and carried the sheaves over to Mabel's oven. Two warm loaves came back, and the ground remembers a little more of how to grow.`); else   // 2027-01: Mabel's wheat
     this.note(id === 'pumpkin' && !this.s.flags.pumpkin ? 'A pumpkin nearly as big as Wendel. He says it is for the festival, and will not hear otherwise. Hazel has saved every seed.'
       : `${C.names[who]} picked ${c.name.replace(/^a /, 'the ')}${nib ? ' (what the rabbit left)' : ''}. Into the pantry they go, and the ground remembers a little more of how to grow.`);
     if (spare) this.note(spare);
@@ -409,7 +410,8 @@ const G = {
     if (id.startsWith('fest:')) { const j = C.festival.jobs.find(j => j.id === id); return j && Object.assign({ festival: true }, j, { cost: this.festCost(j) }); }
     const [kind, fid, step] = id.split(':'), f = this.folkDef(fid);
     if (f && kind === 'home') return Object.assign({ id, folk: fid, name: `Build ${f.short} a home`, short: 'building a home', green: 0, home: true, act: 'carry' }, f.build);
-    if (f && kind === 'trade') return Object.assign({ id, folk: fid, green: 0 }, f.building);   // building gives no green (only life does)
+    if (f && kind === 'trade' && step != null) { const S = f.building.steps || [], i = +step; if (!S[i]) return undefined; return Object.assign({ id, folk: fid, green: 0, ovenStep: i }, S[i], i ? { needs: [`trade:${fid}:${i - 1}`] } : {}); }   // 2027-01: Mabel's oven, built in steps (content.js building.steps)
+    if (f && kind === 'trade') return Object.assign({ id, folk: fid, green: 0 }, f.building, f.building.steps ? { needs: [`trade:${fid}:${f.building.steps.length - 1}`] } : {});   // building gives no green (only life does)
     if (f && kind === 'quest') { const st = f.quest.steps[+step]; return Object.assign({ id, folk: fid, green: 0, blurb: st.say, quest: true }, st.job); }
     let d = C.tasks.find(t => t.id === id); if (d && d.alt) d = Object.assign({}, d, { cost: this.festCost(d) });   // alt: what it costs before the village makes that thing
     if (!d || !d.who || d.fixed) return d;
@@ -454,7 +456,8 @@ const G = {
     const v = s.village;
     if (v.traveller) out.push(this.taskView(this.taskDef('home:' + v.traveller.id)));
     for (const [fid, fs] of Object.entries(v.folk)) {
-      out.push(this.taskView(this.taskDef('trade:' + fid)));
+      const S = this.folkDef(fid).building.steps || [], si = S.findIndex((_, i) => !this.done(`trade:${fid}:${i}`));   // the oven in steps: the next one (and the one under way)
+      if (si >= 0) out.push(this.taskView(this.taskDef(`trade:${fid}:${si}`))); else out.push(this.taskView(this.taskDef('trade:' + fid)));
       const st = this.questStep(fid); if (st && st.job) out.push(this.taskView(this.taskDef(`quest:${fid}:${fs.q}`)));
     }
     if (s.festival.stage !== 'waiting') for (const j of C.festival.jobs) out.push(this.taskView(this.taskDef(j.id)));
@@ -649,7 +652,7 @@ const G = {
   healAt(k) { const n = this.healSteps(k).length; let i = 0; while (i < n && this.healStepDone(k, i)) i++; return i; },   // the first job not done yet (n: all done)
   healClaimed(k) {   // a neighbour's lot, the festival green or the couple's garden: the chain stops once that takes over (neighbours wait for young meadow, see freeLot)
     const s = this.s; if (k === '0,1') return s.tiles[k].kind !== 'garden';   // v99: the garden-to-be's own chain runs to its end (an older, unmigrated tile keeps the old rule)
-    if (s.festival.tile === k || Object.values(s.village.folk).some(f => f.tile === k)) return true;
+    if (s.festival.tile === k || Object.values(s.village.folk).some(f => f.tile === k && !f.wagon)) return true;   // 2027-01: Mabel's wagon settles in among what the camp grew (nothing gives way to it)
     return Object.entries(s.tasks).some(([id, tk]) => id.startsWith('home:') && tk.tile === k);
   },
   healOpen(k) {   // is there a next job to offer on this patch?
@@ -715,7 +718,7 @@ const G = {
   // A neighbour's farm opens on their lot once their trade building is up. Jobs are 'farm:<id>:<step>' and 'farm:<id>:pick'.
   // Its green goes onto that lot's own tile (tileGreen), so the lot keeps going through the land stages after first green.
   // Life events (step.later) are kept in village.folk[id].ev; the picking comes back pickEvery minutes after the last one.
-  farms() { return this.settled().filter(fid => C.farms.list[fid] && this.done('trade:' + fid) && this.s.tiles[this.folkState(fid).tile] && this.farmReady(fid)); },
+  farms() { return this.settled().filter(fid => C.farms.list[fid] && !this.folkDef(fid).wagon && this.done('trade:' + fid) && this.s.tiles[this.folkState(fid).tile] && this.farmReady(fid)); },   // 2027-01: not yet for Mabel (her herb patch waits until it has a place round the wagon)
   farmReady(fid) {   // v81 month two: from the fourth neighbour on, the farm waits until their story is told (the first three, in month one, as before)
     const v = this.s.village.folk, order = Object.keys(v).sort((a, b) => v[a].since - v[b].since);
     return order.indexOf(fid) < 3 || v[fid].q === 'done' || !!this.s.tasks[`farm:${fid}:0`];
@@ -1023,8 +1026,12 @@ const G = {
     // a traveller arrives once the house is finished, when it is time, and someone is still on the road
     const held = this.lineOn() && !C.finishLine.folk.includes(v.queue[0]);   // the finish line: nobody comes up the track until their patch is finished
     if (!held && !v.traveller && v.queue.length && t >= v.nextAt && this.gameDay(t) >= (this.pace().arrive[Object.keys(v.folk).length] || 0) && (this.needMet(V.firstAfter) || /village|test/.test(location.hash))) {
+      const nf = this.folkDef(v.queue[0]);
+      if (nf && nf.wagon) this.wagonArrives(v.queue.shift(), t);   // 2027-01: Mabel brings her own home
+      else {
       v.traveller = { id: v.queue.shift(), at: t }; v.traveller.want = this.wishLot();   // they name the patch they'd like to live on
       const f = this.folkDef(v.traveller.id); this.note(`A traveller has camped by the path: ${f.name}, ${f.trade}.`); if (v.traveller.want) this.note(this.wishText(f.id)); this.emit('traveller', v.traveller.id);
+      }
     }
     const tr = v.traveller;
     if (tr && !tr.want && !s.tasks['home:' + tr.id]) { tr.want = this.wishLot(); if (tr.want) this.note(this.wishText(tr.id)); }   // an older save's traveller names theirs too
@@ -1108,6 +1115,14 @@ const G = {
     v.queue.push(tr.id); v.traveller = null; v.nextAt = now() + C.village.waveGapDays * DAY();
     this.note(`${this.folkDef(tr.id).name} packed up and went on along the road, waving.`); this.emit('traveller', null); return true;
   },
+  wagonArrives(fid, t) {   // 2027-01 (Bryce's design): a neighbour who brings their own home (Mabel's wagon). No tent and no home job: the carter mice
+    // pull the wagon into the loggers' old stone circle and she lives there from that moment. index.html plays the arrival as a scene
+    // the next time the garden is looked at (fs.wagon.seen), then opens her page.
+    const v = this.s.village, f = this.folkDef(fid);
+    v.folk[fid] = { tile: f.wagon, since: t, giftDay: '', q: -1, waitUntil: 0, wagon: { at: t, seen: false } };
+    v.nextAt = t + C.village.gapDays * DAY();
+    this.note(`${f.name}, ${f.trade}, has come up the old track in her wagon and settled in the old stone circle.`); this.emit('wagon', fid);
+  },
   villageDone(id, d, tk) {   // a village job just finished
     const v = this.s.village, fid = d.folk, f = this.folkDef(fid);
     if (d.home) {
@@ -1115,7 +1130,7 @@ const G = {
       if (v.traveller && v.traveller.id === fid) v.traveller = null;
       v.nextAt = now() + C.village.gapDays * DAY();
       this.note(`${f.name} has moved in.`); this.emit('story', { folk: fid, kind: 'moved' });
-    } else if (id.startsWith('trade:')) { this.note(`${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
+    } else if (id.startsWith('trade:')) { this.note(d.doneLine && !d.ovenStep && d.ovenStep !== 0 ? d.doneLine : `${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
     else if (d.quest) this.questNext(fid);
   },
   questStep(fid) { const fs = this.folkState(fid); return fs && fs.q >= 0 ? this.folkDef(fid).quest.steps[fs.q] || null : null; },
