@@ -1658,3 +1658,24 @@ if (typeof window !== 'undefined' && window.SANDBOX) (function () {
     later:[ { after:120, green:1, ev:'wet1', note:'The first flowers are up on the creek banks.' }, { after:360, green:1, ev:'wet2' },
             { after:720, green:2, ev:'wet3', note:'Both banks of the creek are a wet meadow now: yellow, blue and gold right down to the water.' } ] });
 })();
+
+// Design the next patches, part two (2027-01-02, sandbox preview only; docs/NEXT-PATCHES.md). Each patch fills its bit of the valley
+// plan with one living, colourful thing. The old track (verge) patches below the camp: no paving (Bryce: "the track is just a line"),
+// the packed ruts are raked loose and sown with paper daisies, so the old line becomes a bank of flowers; a sitting stone among them.
+// The bare plain right of the camp (nursery) becomes a golden wattle grove (index.html NURSERY_GROVE decides which patch).
+if (typeof window !== 'undefined' && window.SANDBOX) (function () {
+  const V = window.CONTENT.heal.kinds.verge, S = id => V.steps.find(s => s.id === id);
+  V.name = 'The old track'; V.nameAfter = 'The daisy bank';
+  V.card = { who:'him', text:'The loggers\' track. Ruts you could lose a gnome in, and packed hard as a floor. Nothing needs to drive down here any more. Let\'s give it to the flowers.' };
+  Object.assign(S('ruts'), { blurb:'Stones in the bottom, earth on top, trodden down. The old track stops being a trap for small feet.' });
+  Object.assign(S('stones'), { name:'Rake the packed track loose', short:'raking the track', cost:{ twig:1 }, give:{ stone:2 }, act:'dig',
+    blurb:'Years of cart wheels packed the track as hard as a floor, and no seed can get into that. A fork, a rake and a lot of leaning, and the ground can breathe. The stones that come up go on the pile.' });
+  Object.assign(S('balls'), { name:'Toss paper-daisy seed balls along the old track', short:'tossing seed balls', cost:{ seed:2, water:1 },
+    blurb:'Paper daisies from Hazel\'s tin: white, gold and pink, the kind that still look fresh when they dry. Seed balls tossed all the way down the old line, so the track turns into a river of flowers.',
+    later:[ { after:120, green:1, ev:'verge1' }, { after:240, green:1, ev:'verge2' }, { after:360, green:1, ev:'verge3' }, { after:480, green:1, ev:'verge4', note:'Paper daisies all the way down the old track. You can\'t see where the ruts were any more.' } ] });
+  V.steps.push({ id:'seat', name:'Set a sitting stone among the daisies', short:'setting a sitting stone', cost:{ stone:2 }, mins:20, act:'dig', green:2,
+    blurb:'A flat, warm stone rolled in beside the daisies, just big enough for two. For sitting, and for watching who comes to the flowers.',
+    later:[ { after:120, green:1, ev:'bees', note:'Native bees have found the paper daisies on the old track.' }, { after:360, green:1, ev:'butterflies', note:'Butterflies over the daisy bank. Wendel says they are counting the flowers.' } ] });
+  const N = window.CONTENT.heal.kinds.nursery, M = id => N.steps.find(s => s.id === id);
+  Object.assign(M('plant2'), { name:'Plant two more seedlings', blurb:'Two more seedlings out of the nursery, each to its hole, each watered and named.' });
+})();
