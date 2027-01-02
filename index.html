@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v128</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v129</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 128;
+const BUILD = 129;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=128"></script>
-<script src="playlog.js?v=128"></script>
-<script src="concerns.js?v=128"></script>
-<script src="game.js?v=128"></script>
-<script src="walk.js?v=128"></script>
-<script src="layout.js?v=128"></script>
+<script src="content.js?v=129"></script>
+<script src="playlog.js?v=129"></script>
+<script src="concerns.js?v=129"></script>
+<script src="game.js?v=129"></script>
+<script src="walk.js?v=129"></script>
+<script src="layout.js?v=129"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -786,6 +786,11 @@ const NEW_CAST = NEW_CAST_ON ? { 'folk-mabel': 1.02, 'folk-tobias': 1.06, 'folk-
   'folk-pebbleworth': 0.96, 'folk-pebbleworth-2': 0.9, 'folk-clem': 0.96, 'folk-barnaby': 1.14, 'folk-nettle': 0.9, 'folk-juniper': 0.94,
   'face-mabel': 1, 'face-tobias': 1, 'face-fernsby': 1, 'face-pebbleworth': 1, 'face-clem': 1, 'face-barnaby': 1, 'face-nettle': 1, 'face-juniper': 1 } : {};
 const CAST_K = 0.78;   // the new pictures have big bodies and short floppy hats, so they are drawn a bit smaller to stand eye to eye with Wendel and Hazel
+// 2027-01-02 sandbox trial: the floppy-hat Wendel and Hazel (the new style guide, one standing picture each, cut by tools/cut_cast.py).
+// Only their standing and strolling (facing you or sideways) use it; walking away, working and sitting still use the old frames.
+// Sized to match the old pair's heads and bodies, not their total height (the floppy hats are shorter): feet to eyes match.
+const NEW_PAIR = window.SANDBOX ? { him: { h: 238 * 0.46 * 0.92 }, her: { h: 238 * 0.46 * 0.97 } } : null;
+if (NEW_PAIR) for (const w of ['him', 'her']) { const im = new Image(); im.src = `sprites/still-${w}.webp`; NEW_PAIR[w].im = im; }
 function sprFile(k) { return k in NEW_CAST ? 'cast-' + k : k; }   // the file behind a sprite name (sprites/<name>.webp)
 function loadArtSlots() {   // after the game starts, so missing files never slow the first picture
   for (const k of Object.keys(ART_SLOTS)) {
@@ -1001,6 +1006,12 @@ class Gnome {
     if (act === 'dowse' && !this.acts.dowse) { img = IM[`${this.who}-side`]; [cw, ch] = this.cell; f = 0; flip = this.flip; }
     else if (act) { const a = this.acts[act] || this.acts.carry; img = IM[`${this.who}-${this.acts[act] ? (a.strip || act) : 'carry'}`]; [cw, ch] = a.cell; f = (carrying || dowseWalk ? this.frame : this.aframe) % a.n; if (a.rev && !carrying) f = a.n - 1 - f; flip = this.flip; }
     else { img = IM[`${this.who}-${this.dir}`]; [cw, ch] = this.cell; f = this.walking ? this.frame : 0; flip = this.dir === 'side' && this.flip; }
+    const NP = !act && this.dir !== 'back' && NEW_PAIR && NEW_PAIR[this.who], npi = NP && NP.im.complete && NP.im.width ? NP.im : null;
+    if (npi) {   // the floppy-hat trial picture: a gentle bob while strolling, mirrored to face the way they go
+      const h = NP.h, w = h * npi.width / npi.height, bob = this.walking ? Math.abs(Math.sin(now / 120)) * 3 : 0;
+      shadow(wx, wy, w * 0.4, w * 0.15); ctx.save(); ctx.translate(wx, wy - bob); if (this.dir === 'side' && this.flip) ctx.scale(-1, 1); ctx.drawImage(npi, -w / 2, -h, w, h); ctx.restore();
+      this.screen = { x: wx, y: wy, w, h }; return;
+    }
     const perch = act === 'sit' && this.onBench && SIT_STANDIN[this.who], cutH = perch ? (ch - perch.cut) * s : 0;   // stand-in on the bench: cut under the thighs, set on the plank
     if (!perch) shadow(wx, wy, Math.min(cw, 150) * s * 0.45, Math.min(cw, 150) * s * 0.18);
     ctx.save(); ctx.translate(wx, perch ? wy - BENCH_TOP + cutH : wy);
