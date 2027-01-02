@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v126</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v127</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 126;
+const BUILD = 127;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=126"></script>
-<script src="playlog.js?v=126"></script>
-<script src="concerns.js?v=126"></script>
-<script src="game.js?v=126"></script>
-<script src="walk.js?v=126"></script>
-<script src="layout.js?v=126"></script>
+<script src="content.js?v=127"></script>
+<script src="playlog.js?v=127"></script>
+<script src="concerns.js?v=127"></script>
+<script src="game.js?v=127"></script>
+<script src="walk.js?v=127"></script>
+<script src="layout.js?v=127"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -778,13 +778,21 @@ const MAKE_SIZE = { firering:{w:100}, potstools:{w:70}, spinner:{h:90}, scraper:
 for (const [id, o] of Object.entries(MAKE_SIZE)) if (ART_SLOTS['make-' + id]) ART_SLOTS['make-' + id] = o;
 const ART = {};   // name -> loaded Image, only for slots whose file exists
 function art(k) { return ART[k] || null; }
+// v127 (2027-01-02): the new-look neighbours (art day 26, painted in ChatGPT, cut by tools/cut_cast.py). The SANDBOX shows
+// sprites/cast-folk-*.webp and cast-face-*.webp in place of folk-* / face-*, at the sizes below (twins half Ivy's height, Barnaby
+// the biggest); the real garden keeps the old look until Bryce says yes. Wendel and Hazel keep their look for now (no poses yet).
+const NEW_CAST = window.SANDBOX ? { 'folk-mabel': 1.02, 'folk-tobias': 1.06, 'folk-fernsby': 1.02, 'folk-fernsby-2': 0.98, 'folk-fernsby-3': 0.52, 'folk-fernsby-4': 0.5,
+  'folk-pebbleworth': 0.96, 'folk-pebbleworth-2': 0.9, 'folk-clem': 0.96, 'folk-barnaby': 1.14, 'folk-nettle': 0.9, 'folk-juniper': 0.94,
+  'face-mabel': 1, 'face-tobias': 1, 'face-fernsby': 1, 'face-pebbleworth': 1, 'face-clem': 1, 'face-barnaby': 1, 'face-nettle': 1, 'face-juniper': 1 } : {};
+const CAST_K = 0.78;   // the new pictures have big bodies and short floppy hats, so they are drawn a bit smaller to stand eye to eye with Wendel and Hazel
+function sprFile(k) { return k in NEW_CAST ? 'cast-' + k : k; }   // the file behind a sprite name (sprites/<name>.webp)
 function loadArtSlots() {   // after the game starts, so missing files never slow the first picture
   for (const k of Object.keys(ART_SLOTS)) {
     // the big story paintings and journal portraits are only ever shown as pictures in a page, never drawn in the garden, so
     // here we only ask whether each one exists; the phone fetches it the first time its page opens (about 8 MB not downloaded up front)
     if (/^(story|page|portrait)-/.test(k)) { if (k === 'page-1-1' && !G.s.flags.welcomed) new Image().src = 'sprites/page-1-1.webp';   // a first visit opens page one at once
       fetch(`sprites/${k}.webp`, { method: 'HEAD' }).then(r => { if (r.ok) ART[k] = { shownInPages: true }; }).catch(() => {}); continue; }
-    const im = new Image(); im.onload = () => { ART[k] = /^(btn|plot|room|vis|portrait|folk|face|story|page|icon|find|gift)-/.test(k) || ART_RAW.test(k) ? im : settle(im, k === 'stepping-stones'); if (k.startsWith('btn-')) paintButton(k); }; im.src = `sprites/${k}.webp`;
+    const im = new Image(); im.onload = () => { ART[k] = /^(btn|plot|room|vis|portrait|folk|face|story|page|icon|find|gift)-/.test(k) || ART_RAW.test(k) ? im : settle(im, k === 'stepping-stones'); if (k.startsWith('btn-')) paintButton(k); }; im.src = `sprites/${sprFile(k)}.webp`;
   }
 }
 function slotSize(k, img, w) {   // world-pixel width and height for a slot picture (w: width of the prop it replaces)
@@ -1485,7 +1493,7 @@ function drawBedTag(now) {   // build 3 (note 26): a small tag over the seed bed
   ctx.restore();
 }
 const TAG_PIC = {};   // v87: the job's own little picture on its tag, loaded once
-function tagPic(d, key) { const k = key || jobPicKey(d) || (d.give ? 'icon-' + Object.keys(d.give)[0] : ''); if (!k) return null; if (!(k in TAG_PIC)) { const im = new Image(); TAG_PIC[k] = null; im.onload = () => TAG_PIC[k] = im; im.src = `sprites/${k}.webp`; } return TAG_PIC[k]; }
+function tagPic(d, key) { const k = key || jobPicKey(d) || (d.give ? 'icon-' + Object.keys(d.give)[0] : ''); if (!k) return null; if (!(k in TAG_PIC)) { const im = new Image(); TAG_PIC[k] = null; im.onload = () => TAG_PIC[k] = im; im.src = `sprites/${sprFile(k)}.webp`; } return TAG_PIC[k]; }
 function drawBusyTag(g, now) {   // v99 (round ten note 13, Bryce: just the little picture; tap the gnome for the words): a round badge with the job's picture and a ring that fills as the work goes
   const r = G.running().find(r => r.id === g.job) || choreTag(g); if (!r) return;
   const sx = (g.screen.x - cam.x) * cam.z + W / 2, sy = (g.screen.y - g.screen.h - cam.y) * cam.z + H / 2 - 8 + Math.sin(now / 600) * 1.5;
@@ -3155,7 +3163,7 @@ function gnomeSays(who, text, tries = 0) {   // v104: one voice at a time: a gno
   if (typeof TOASTS !== 'undefined' && TOASTS.cur && tries < 16) return void setTimeout(() => gnomeSays(who, text, tries + 1), 500);
   PL.add(`${who} says: ${text}`); const g = gnomes.find(g => g.who === who); if (!g) return; for (const o of gnomes) o.sayT = 0; g.say = text; g.sayT = sayFor(text); setBubble(who, text); }
 function setBubble(who, text) {   // round thirteen note 3: a spoken line always shows the face of who is speaking (the bubble stays on screen even when the gnome is not)
-  bubble.innerHTML = ''; const im = document.createElement('img'); im.src = `sprites/face-${who}.webp`; im.alt = ''; bubble.appendChild(im); const sp = document.createElement('span'); sp.textContent = text; bubble.appendChild(sp); bubble.classList.add('face');
+  bubble.innerHTML = ''; const im = document.createElement('img'); im.src = `sprites/${sprFile('face-' + who)}.webp`; im.alt = ''; bubble.appendChild(im); const sp = document.createElement('span'); sp.textContent = text; bubble.appendChild(sp); bubble.classList.add('face');
 }
 const RABBIT_GATE = () => [FENCE_GATE.gx + 0.035, FENCE_GATE.gy + 0.07];   // where it sits, perfectly good, after the truce
 function updateRabbit(dt) {
@@ -3275,8 +3283,8 @@ function tinted(key, base, look) {   // { side, front, back } recoloured strips,
 function folkMembers(f) { return [{ base: f.base, look: f.look }].concat(f.members || []); }
 const PORTRAIT = {};
 function folkPortrait(f) {   // a round journal picture: painted face-<id> or folk-<id>, else the recoloured stand-in's head and shoulders
-  if (art('face-' + f.id)) return `sprites/face-${f.id}.webp`;
-  if (art('folk-' + f.id)) return `sprites/folk-${f.id}.webp`;
+  if (art('face-' + f.id)) return `sprites/${sprFile('face-' + f.id)}.webp`;
+  if (art('folk-' + f.id)) return `sprites/${sprFile('folk-' + f.id)}.webp`;
   if (!PORTRAIT[f.id]) {
     const ms = folkMembers(f).slice(0, 2), c = document.createElement('canvas'); c.width = 240; c.height = 240; const x = c.getContext('2d');
     ms.forEach((m, i) => { const st = tinted(f.id + i, m.base, m.look).front, [cw] = GNOMES[m.base].cell, off = ms.length > 1 ? (i ? 54 : -54) : 0;
@@ -3328,7 +3336,7 @@ class Folk {
   }
   draw(now) {
     if (!this.outside()) { this.screen = null; return; }
-    const [x, y] = toWorld(this.gx, this.gy), sc = this.look.s || 1, painted = art(this.i ? `folk-${this.f.id}-${this.i + 1}` : 'folk-' + this.f.id);
+    const [x, y] = toWorld(this.gx, this.gy), pk = this.i ? `folk-${this.f.id}-${this.i + 1}` : 'folk-' + this.f.id, sc = NEW_CAST[pk] ? NEW_CAST[pk] * CAST_K : this.look.s || 1, painted = art(pk);
     if (painted) {   // a painted standing figure (no walk yet): a gentle bob while walking, mirrored to face the way it goes
       const h = 112 * sc, w = h * painted.width / painted.height, bob = this.walking ? Math.abs(Math.sin(now / 120)) * 3 : 0;
       shadow(x, y, w * 0.4, w * 0.15); ctx.save(); ctx.translate(x, y - bob); if (this.flip) ctx.scale(-1, 1); ctx.drawImage(painted, -w / 2, -h, w, h); ctx.restore();
@@ -3914,7 +3922,7 @@ function wagonSceneItems(items, now) {
   }
   put(P2, (x, y) => pic('mabel-wagon', x, y, 188));
   const mab = glob('1,0', W0[0] + 0.12, W0[1] + 0.13), fig = art('folk-mabel');
-  if (fig) items.push({ d: depthOf(mab[0], mab[1]), draw: () => { const [x, y] = toWorld(...mab); pic('folk-mabel', x, y, 116, (t - STOP) / 0.8, t > PAY); } });
+  if (fig) items.push({ d: depthOf(mab[0], mab[1]), draw: () => { const [x, y] = toWorld(...mab); pic('folk-mabel', x, y, NEW_CAST['folk-mabel'] ? 112 * NEW_CAST['folk-mabel'] * CAST_K : 116, (t - STOP) / 0.8, t > PAY); } });
   if (t < PAY) put(mice, (x, y) => pic(t < STOP + 2 ? 'carter-mice-2' : 'carter-mice-3', x, y, 70));   // still in harness while she climbs down, then a loaf each
   else if (t < AWAY) { const u = (t - PAY) / (AWAY - PAY), at = u < 0.4 ? lerp(mice, P1, u / 0.4) : lerp(P1, P0, (u - 0.4) / 0.6); put(at, (x, y) => pic(u < 0.08 ? 'carter-mice-3' : 'carter-mice-4', x, y - Math.abs(Math.sin(t * 11)) * 2, 70, Math.min(1, (1 - u) * 5))); }
   else {
@@ -4697,7 +4705,7 @@ function cartSceneItems(items, now) {
   }
   put(P2, (x, y) => pic('tobias-cart-parked', x, y, PH));
   const tob = [C0[0] - 0.02, C0[1] + 0.14];
-  items.push({ d: depthOf(tob[0], tob[1]), draw: () => { const [x, y] = toWorld(...tob); pic('folk-tobias', x, y, 112 * 1.1, (t - STOP) / 0.8, t > PAY); } });
+  items.push({ d: depthOf(tob[0], tob[1]), draw: () => { const [x, y] = toWorld(...tob); pic('folk-tobias', x, y, NEW_CAST['folk-tobias'] ? 112 * NEW_CAST['folk-tobias'] * CAST_K : 112 * 1.1, (t - STOP) / 0.8, t > PAY); } });
   if (t < PAY) put(mice, (x, y) => pic(t < STOP + 2 ? 'carter-mice-2' : 'carter-mice-3', x, y, 70));
   else if (t < AWAY) { const u = (t - PAY) / (AWAY - PAY), at = u < 0.4 ? lerp(mice, P1, u / 0.4) : lerp(P1, P0, (u - 0.4) / 0.6); put(at, (x, y) => pic(u < 0.08 ? 'carter-mice-3' : 'carter-mice-4', x, y - Math.abs(Math.sin(t * 11)) * 2, 70, Math.min(1, (1 - u) * 5))); }
   else {
@@ -6286,7 +6294,7 @@ const JOB_PIC = { logsaw: 'kit/stumps-rocks-06', workcorner: 'yard-workcorner', 
  function jobPicKey(d) { if (!d.id) return ''; const [kind, f] = d.id.split(':'); return JOB_PIC[d.id] || (d.healTile ? STEP_PIC[d.stepId] : '') || (kind === 'home' ? 'home-' + f : kind === 'trade' ? 'bld-' + f : kind === 'quest' || kind === 'farm' ? 'folk-' + f : kind === 'regrow' ? 'sapling' : d.make ? 'make-' + d.id : ''); }
 function jobPic(d) {   // a small painted picture of what the job makes, for the parchment job cards ('' if there is none)
   const [kind, f] = d.id.split(':'), k = JOB_PIC[d.id] || (d.healTile ? STEP_PIC[d.stepId] : '') || (kind === 'home' ? 'home-' + f : kind === 'trade' ? 'bld-' + f : kind === 'quest' || kind === 'farm' ? 'folk-' + f : kind === 'regrow' ? 'sapling' : d.make ? 'make-' + d.id : '');
-  return k ? `<img class="jpic" src="sprites/${k}.webp" alt="" onerror="this.remove()">` : '';
+  return k ? `<img class="jpic" src="sprites/${sprFile(k)}.webp" alt="" onerror="this.remove()">` : '';
 }
 function makesLine() { const w = G.wishesCount(); return Object.keys(C.makes).filter(k => G.patchOpen(k) || k === 'yard').map(k => { const n = G.makesCount(k); return `${C.makes[k].name}: ${n.done} of ${n.total}`; }).concat(w.total ? [`The neighbours' wishes: ${w.done} of ${w.total}`] : []).join(' · '); }
 // Jobs (docs/PLAN.md "Progression review", fix 1): the story decides what is offered. No greyed "Not yet" rows: the story's own
