@@ -151,6 +151,8 @@ Each build keeps old saves loading and month one playing the same, and can go li
 
 ## Decisions
 
+- **2 Jan 2027, where the festival happens:** Bryce picked the Old Fig. The festival moves over the bridge to the far-bank patch just past it (1,-2), under a huge old fig. That patch heals before the festival; the rest of the far bank heals after, spreading out from the fig. See `docs/FESTIVAL-OVER-BRIDGE.md`. On hold until Bryce asks for the festival build.
+
 - **Festival timing (2026-10-29): about day 90 (three months)**, for 2-3 visits a day. The week-by-week table above stands.
 - **Animals (2026-10-29): eight friends with homes, one a week** (hedgehog, wren, native bees, frog, blue-tongue, owl, possum, bandicoot); the rest stay wild visitors.
 - **Home stage three (2026-10-29): a star room upstairs** in the stump's crown, round window on Hazel's Lamp; built week 11, two new paintings.
