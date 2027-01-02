@@ -20,14 +20,14 @@ Stand-in check before this art day (`node tools/standin_check.js`, 2027-01-02): 
 | B2 | The log with its doorway sawn | 15 | Chosen (Tobias idea A) | same chat |
 | B3 | Old gum stump with a new shoot | 16 | Chosen (Tobias idea A) | B2-stump-and-gum-shoot.png |
 | D1 | "To be continued" card (not chosen yet) | 11 | NOT CHOSEN YET | D1-card-today.jpg, D2-storybook-style.png |
-| E1 | Rowan pulled by the twig | Fernsby A1 | NOT CHOSEN YET | E1-the-fernsby-family.png |
-| E2 | The family on the move | Fernsby A2 | NOT CHOSEN YET | same chat |
-| E3 | The old red gum over their root home | Fernsby A3 | NOT CHOSEN YET | E2-their-root-home.png |
-| E4 | Their well, half built | Fernsby A4 | NOT CHOSEN YET | E3-their-finished-well.png |
-| E5 | The twig in the damp ground | Fernsby A5 | NOT CHOSEN YET | same chat |
-| E6 | Ivy in her work apron (optional) | Fernsby A6 | NOT CHOSEN YET | E1-the-fernsby-family.png |
+| E1 | Rowan pulled by the twig | Fernsby A1 | Chosen (Fernsby idea A) | E1-the-fernsby-family.png |
+| E2 | The family on the move | Fernsby A2 | Chosen (Fernsby idea A) | same chat |
+| E3 | The old red gum over their root home | Fernsby A3 | Chosen (Fernsby idea A) | E2-their-root-home.png |
+| E4 | Their well, half built | Fernsby A4 | Chosen (Fernsby idea A) | E3-their-finished-well.png |
+| E5 | The twig in the damp ground | Fernsby A5 | Chosen (Fernsby idea A) | same chat |
+| E6 | Ivy in her work apron (optional) | Fernsby A6 | optional | E1-the-fernsby-family.png |
 
-Chat 1 = A1, A2, A3 in one chat. Chat 2 = B1, B2, B3 in one chat. Chat 3 = D1. Chat 4 = E1-E6, the Fernsbys' idea A, Follow the twig (NOT CHOSEN YET; from thread Plan the Fernsby family's arrival, /mnt/project-files/fernsby-arrival/FERNSBY-IDEAS.md). A1 is the prompt already given to Bryce in the project chat, unchanged.
+Chat 1 = A1, A2, A3 in one chat. Chat 2 = B1, B2, B3 in one chat. Chat 3 = D1. Chat 4 = E1-E6, the Fernsbys' idea A, Follow the twig (CHOSEN by Bryce 2027-01-02, E6 optional; from thread Plan the Fernsby family's arrival, /mnt/project-files/fernsby-arrival/FERNSBY-IDEAS.md). A1 is the prompt already given to Bryce in the project chat, unchanged.
 
 ## Gemini (Mac art day)
 
@@ -149,8 +149,8 @@ Paint a whole little valley seen from above at a gentle angle, drawn only in sof
 Fine brown ink and soft watercolour, muted earthy colours, not glossy, not 3D, not cartoonish. Landscape, filling the picture edge to edge. No border and no words.
 ```
 
-### Chat 4: the Fernsbys (not chosen yet)
-Only if you pick idea A, "Follow the twig", for the Fernsby family. New chat; do them all in it.
+### Chat 4: the Fernsby family
+You picked idea A, "Follow the twig". Start a new chat and do them all in it.
 
 **E1. Rowan pulled by the twig.** New chat. Attach this picture.
 
