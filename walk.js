@@ -18,18 +18,29 @@ const Walk = (() => {
   let footprints = () => [], bed = () => null, open = () => [];
   const extra = [];
   const circle = (o, pad = 0) => ({ name: o.name, gx: o.gx, gy: o.gy, reach: o.r + pad + 0.02, to: (x, y) => [(x - o.gx) / (o.r + pad), (y - o.gy) / (o.r + pad)], from: (u, v) => [o.gx + u * (o.r + pad), o.gy + v * (o.r + pad)] });
+  // v126: a fence length is a footprint too, { name, seg: [ax, ay, bx, by], r }: a long thin shape round a line (a capsule). Its to()
+  // measures from the nearest point on the line, and from() goes back out from that same point, so everything that pushes a spot
+  // out of a round footprint pushes it off a fence just the same.
+  const capsule = (o, pad = 0) => { const [ax, ay, bx, by] = o.seg, R = o.r + pad, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9; let near = [ax, ay];
+    return { name: o.name, seg: o.seg, gx: (ax + bx) / 2, gy: (ay + by) / 2, reach: Math.sqrt(L2) / 2 + R + 0.02,
+      to: (x, y) => { const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)); near = [ax + dx * t, ay + dy * t]; return [(x - near[0]) / R, (y - near[1]) / R]; },
+      from: (u, v) => [near[0] + u * R, near[1] + v * R] }; };
+  const shape = (o, pad) => o.seg ? capsule(o, pad) : circle(o, pad);
   const inside = (o, x, y) => { const [u, v] = o.to(x, y); return u * u + v * v < 1; };
   function obstacles(opts = {}) {   // everything in the way right now, as ring shapes (inside = radius under 1)
     const pad = opts.creature ? 0.01 : 0, list = [];
-    for (const f of footprints()) if (f && f.r > 0) list.push(circle(f, pad));
-    for (const fn of extra) for (const f of fn() || []) if (f && f.r > 0) list.push(circle(f, pad));
+    for (const f of footprints()) if (f && f.r > 0) list.push(shape(f, pad));
+    for (const fn of extra) for (const f of fn() || []) if (f && f.r > 0) list.push(shape(f, pad));
     const b = !opts.intoBed && bed(); if (b) list.push(Object.assign({ hard: !!opts.creature }, b));   // creatures never go in; gnomes may (to work it), in by the gate once it is fenced (bedRoute in index.html)
     return list;
   }
   // The way round: a fine grid over the ground (CELL tile units), each cell blocked if it is inside something; the shortest way
   // through the open cells (A*), then pulled straight wherever a straight line is clear, so the walk is a few natural bends.
   const CELL = 0.02;
-  const clear = (a, b, obs) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.008)); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (obs.some(o => inside(o, x, y))) return false; } return true; };
+  const clear = (a, b, obs) => {   // v126: only the things near the line are tested
+    const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), near = obs.filter(o => o.gx + o.reach > x0 && o.gx - o.reach < x1 && o.gy + o.reach > y0 && o.gy - o.reach < y1);
+    if (!near.length) return true;
+    const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.008)); for (let i = 1; i < n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; if (near.some(o => inside(o, x, y))) return false; } return true; };
   function search(a, b, obs, bounds) {
     const [x0, y0, x1, y1] = bounds, W = Math.ceil((x1 - x0) / CELL) + 1, H = Math.ceil((y1 - y0) / CELL) + 1, N = W * H;
     const cell = (x, y) => Math.max(0, Math.min(W - 1, Math.round((x - x0) / CELL))) + W * Math.max(0, Math.min(H - 1, Math.round((y - y0) / CELL)));
@@ -54,14 +65,24 @@ const Walk = (() => {
     if (from[t] < 0 && s !== t) return null;
     const cells = []; for (let i = t; i !== s && i >= 0; i = from[i]) cells.push(pos(i)); cells.reverse();
     cells[cells.length - 1] = b;
-    const out = []; let p = a, k = 0;   // pull it straight: from each corner, jump to the furthest point still in plain sight
-    while (k < cells.length) { let m = cells.length - 1; while (m > k && !clear(p, cells[m], obs)) m--; out.push(cells[m]); p = cells[m]; k = m + 1; }
+    const out = []; let p = a, k = 0;   // pull it straight: from each corner, on to the furthest point still in plain sight
+    // (v126: looked for forwards, a few cells at a time, instead of back from the far end every time; long walks across the valley were slow)
+    if (!window.FOREST) { while (k < cells.length) { let m = cells.length - 1; while (m > k && !clear(p, cells[m], obs)) m--; out.push(cells[m]); p = cells[m]; k = m + 1; } return out; }   // the real garden walks exactly as before
+    while (k < cells.length) { let m = k, st = 8; while (m + 1 < cells.length) { const j = Math.min(cells.length - 1, m + st); if (clear(p, cells[j], obs)) { m = j; st *= 2; } else if (st > 1) st = Math.max(1, st >> 1); else break; }
+      out.push(cells[m]); p = cells[m]; k = m + 1; }
     return out;
   }
   function legs(a, b, obs) {
     if (!obs.length || clear(a, b, obs)) return [b];
-    const x0 = Math.min(-0.15, a[0], b[0]) - 0.05, y0 = Math.min(-0.15, a[1], b[1]) - 0.05, x1 = Math.max(1.15, a[0], b[0], ...obs.map(o => o.gx)) + 0.1, y1 = Math.max(1.15, a[1], b[1], ...obs.map(o => o.gy)) + 0.15;
-    return search(a, b, obs, [x0, y0, x1, y1]) || [b];   // walled in (should not happen): straight there
+    // v126: the search ground is the home yard plus the walk itself with room to go round things, not the whole valley (the
+    // neighbours' yards made the valley's far corners part of every walk); a walk that finds no way there tries the whole valley
+    if (!window.FOREST) { const x0 = Math.min(-0.15, a[0], b[0]) - 0.05, y0 = Math.min(-0.15, a[1], b[1]) - 0.05, x1 = Math.max(1.15, a[0], b[0], ...obs.map(o => o.gx)) + 0.1, y1 = Math.max(1.15, a[1], b[1], ...obs.map(o => o.gy)) + 0.15;
+      return search(a, b, obs, [x0, y0, x1, y1]) || [b]; }   // the real garden: as before
+    const ok = (o, B) => o.gx + o.reach > B[0] && o.gx - o.reach < B[2] && o.gy + o.reach > B[1] && o.gy - o.reach < B[3];
+    const near = [Math.min(-0.15, a[0] - 0.45, b[0] - 0.45) - 0.05, Math.min(-0.15, a[1] - 0.45, b[1] - 0.45) - 0.05, Math.max(1.15, a[0] + 0.45, b[0] + 0.45) + 0.1, Math.max(1.15, a[1] + 0.45, b[1] + 0.45) + 0.15];
+    const wide = [Math.min(near[0], ...obs.map(o => o.gx - o.reach)) - 0.1, Math.min(near[1], ...obs.map(o => o.gy - o.reach)) - 0.1, Math.max(near[2], ...obs.map(o => o.gx + o.reach)) + 0.1, Math.max(near[3], ...obs.map(o => o.gy + o.reach)) + 0.1];
+    for (const B of [near, wide]) { const p = search(a, b, obs.filter(o => ok(o, B)), B); if (p) return p; }
+    return [b];   // walled in (should not happen): straight there
   }
   function free(gx, gy, opts = {}) {   // push a spot out of anything it is inside (a few rounds, for spots between two things)
     const obs = obstacles(Object.assign({ creature: true }, opts)); let p = [gx, gy];

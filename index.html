@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v125</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v126</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 125;
+const BUILD = 126;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=125"></script>
-<script src="playlog.js?v=125"></script>
-<script src="concerns.js?v=125"></script>
-<script src="game.js?v=125"></script>
-<script src="walk.js?v=125"></script>
-<script src="layout.js?v=125"></script>
+<script src="content.js?v=126"></script>
+<script src="playlog.js?v=126"></script>
+<script src="concerns.js?v=126"></script>
+<script src="game.js?v=126"></script>
+<script src="walk.js?v=126"></script>
+<script src="layout.js?v=126"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -736,6 +736,7 @@ for (const k of ['yard-workcorner', 'heap-bare']) ART_SLOTS[k] = {};
 // (clean ones, sooted in code unless camp-stone-soot-N is painted); a wattle seedling clump and a gold wattle bush.
 for (const k of ['camp-ash', 'camp-raked', 'camp-sprouts', 'camp-wattle', 'camp-wattle-young', ...[1, 2, 3, 4, 5, 6].flatMap(n => ['camp-stone-' + n, 'camp-stone-soot-' + n])]) ART_SLOTS[k] = {};   // v110: painted on art day 24   // round eleven (art day 22): the finished little work corner; the rubbish heap's bare mound once the junk is off
 for (const k of ['mabel-wagon', 'mabel-wagon-arrive', 'mabel-gold', 'carter-mice-1', 'carter-mice-2', 'carter-mice-3', 'carter-mice-4', 'mabel-oven-1', 'mabel-oven-2', 'mabel-oven-3', 'wheat-bed-1', 'wheat-bed-2', 'wheat-bed-3', 'wheat-bed-4', 'wheat-bed-5', 'baker-sack', 'baker-sacks', 'baker-loaves', 'baker-paddle', 'baker-buns', 'baker-trough', 'baker-sheaf', 'baker-pin-honey', 'baker-sign']) ART_SLOTS[k] = {};   // v115: art day 25 (Mabel's wheat-gold redesign), in the layout tool's tray only until Bryce places them
+for (const k of ['tobias-cart-arrive', 'tobias-cart-parked', 'tobias-log-1', 'tobias-log-2', 'tobias-stump-shoot']) ART_SLOTS[k] = {};   // 2027-01: Tobias's arrival (idea A), art day 26; code-made stand-ins in sprites/ until then
 for (const k of ['garden-heap', 'garden-heap-half', 'garden-hollow', 'garden-hollow-rain', 'garden-pond-large', 'garden-pond-new', 'seedbed-rect', 'wildflower-patch-1', 'wildflower-patch-2', 'wildflower-patch-3', 'yard-leanto', 'yard-leanto-frame', 'spring-paved', 'room-stump-hollowing']) ART_SLOTS[k] = {};   // art day 21 (v99)
 const ART_RAW = /^(camp-ash|camp-raked|garden-|heap-|seedbed-rect|wildflower-patch|yard-leanto|yard-workcorner|spring-paved)/;   // drawn at their own size and spot, never trimmed or settled
 for (const k of ['spirit-float', 'spirit-point', 'spirit-settle', 'toad-legs', 'toad-house']) ART_SLOTS[k] = {};   // the Wood spirit's painted poses (art day 14)
@@ -754,6 +755,7 @@ for (const k of ['stump-1', 'stump-2', 'stump-c2', 'stump-c4', 'stump-4', 'make-
 // art day 15 (tools/cut_day15.py): crops, healing pieces, the animals' story pieces, the neighbours' farms, the bigger oaks. Each is drawn
 // by height where its stand-in was (cropPic, HEAL_PAINT, FARM_PAINT); missing files leave the stand-ins.
 for (const k of ['carrot', 'lettuce', 'bean']) for (let i = 1; i <= 4; i++) ART_SLOTS[`crop-${k}-${i}`] = {};
+ART_SLOTS['frogmouth-branch'] = {};   // the quiet weeks (sandbox preview): the frogmouth hiding in the grown oak
 for (const k of ['carrot-legs', 'beanpoles', 'beanpoles-grown', 'pumpkin-leaf-1', 'pumpkin-leaf-2', 'pumpkin-leaf-3', 'pumpkin-1', 'pumpkin-2', 'pumpkin-3',
   'icon-carrot', 'icon-lettuce', 'icon-bean', 'icon-pumpkin',
   'heal-gum-1', 'heal-gum-2', 'heal-gum-3', 'heal-wattle-1', 'heal-wattle-2', 'heal-wattle-3', 'heal-guard', 'heal-deadtree', 'heal-deadtree-home', 'vis-wombat', 'vis-wombat-sleep', 'vis-heron',
@@ -1055,7 +1057,7 @@ Gnome.prototype.drawSitting = function (now) {   // on the bench with a painted 
 // A new job, a chore or bedtime ends it at once (the gnome finishes the mouthful and goes). No pop-ups: only their own bubbles.
 const MOMENTS_ON = true;   // Bryce said yes (2027-01-01): real garden and sandbox
 const MOMENT_SEATS = { breakfast: { him: [0.265, 0.495], her: [0.325, 0.47] } };   // by the fire, turned to each other
-const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150 };
+const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150, walk: (C.quiet && C.quiet.walkSit) || 150 };
 let MOMENT = null;   // { kind, t, on (seconds since both arrived, or -1), jobs (job ids running when it began), bring, get }
 function momentWindow(h) { return h >= C.night.wake && h < 10 ? 'breakfast' : h >= 11 && h < 14 ? 'lunch' : h >= 19 && h < C.night.bed ? 'evening' : null; }
 function momentsToday() { const d = new Date(G.now()).toDateString(); if (!G.s.moments || G.s.moments.day !== d) G.s.moments = { day: d }; return G.s.moments; }
@@ -1064,7 +1066,8 @@ function momentTick() {   // every half second: start one when its time comes, e
   if (MOMENT) return momentCheck();
   if (!MOMENTS_ON || !G.s || gnomes.length < 2 || roomOn || sheetKind || window.LAYOUT_ON || DISH_FILL || PICKING) return;
   if (performance.now() - BACK_AT < 4000) return;   // let the player look round first
-  const h = dayPhase().h, kind = momentWindow(h); if (!kind || routineFor(h) === 'fest' || momentsToday()[kind]) return;
+  const h = dayPhase().h; let kind = momentWindow(h); if (routineFor(h) === 'fest') return;
+  if (!kind || momentsToday()[kind]) { kind = walkDue(h); if (!kind) return; }   // the quiet weeks: a walk together, when no other moment is due
   if (!gnomes.every(momentFree)) return;
   const [him, her] = ['him', 'her'].map(w => gnomes.find(g => g.who === w));
   const jobs = new Set(G.running().map(r => r.id));
@@ -1075,11 +1078,28 @@ function momentTick() {   // every half second: start one when its time comes, e
     if (!pool.length) return;
     M.bring = pool[(Math.random() * pool.length) | 0]; M.get = M.bring === him ? her : him;
   }
-  MOMENT = M; momentsToday()[kind] = true; G.dirty = true; PL.add(`moment: ${kind}`);
+  if (kind === 'walk') { M.place = G.walkPick(); if (!M.place) return; M.first = G.walked(M.place.id); WALK_FORCE = false; }
+  MOMENT = M; momentsToday()[kind] = true; G.dirty = true; PL.add(`moment: ${kind}${M.place ? ' to ' + M.place.id : ''}`);
   for (const g of gnomes) { g.moment = kind; g.job = null; g.routine = null; g.pace = null; g.carryWalk = false; g.chore = null; g.walking = false; g.route = null; g.tx = g.gx; g.ty = g.gy; g.wait = 0; g.momentPick(); }
 }
+// The quiet weeks (2027-01-02 sandbox preview; content.js CONTENT.quiet, docs/QUIET-WEEKS.md): once everything inside the finish
+// line is done, on a quiet day (neither has a job, only little chores) the two of them stroll side by side to a place they healed,
+// sit there a while and talk about it, then wander home. A new place every couple of days, old favourites in between.
+let WALK_FORCE = false;   // the test panel: a walk now, whatever the hour
+function walkDue(h) {
+  const Q = C.quiet; if (!Q || !Q.on || (!WALK_FORCE && (h < Q.walkHours[0] || h >= Q.walkHours[1])) || momentsToday().walk || routineFor(h) === 'sleep') return null;
+  if (G.running().some(r => !r.def.chore && (r.def.who === 'him' || r.def.who === 'her' || r.helper))) return null;
+  return G.walkPick() ? 'walk' : null;
+}
+function walkSeat(g) {   // side by side at the place, looking out at it
+  const P = MOMENT.place, side = g.who === 'him' ? -1 : 1;
+  if (P.mabel) return mabelSpot('wagon', 0.05 + side * 0.035, 0.17 + side * 0.01);
+  const [lx, ly] = P.c ? healLocal(P.tile, { c: P.c }) : P.seat, [gx, gy] = glob(P.tile, lx, ly); return [gx + side * 0.035, gy + side * 0.008];
+}
+function walkLook() { const P = MOMENT.place; if (P.mabel) return mabelSpot('wagon'); const [lx, ly] = P.lookC ? healLocal(P.tile, { c: P.lookC }) : P.look; return glob(P.tile, lx, ly); }
 function momentSeat(g) {
   const k = MOMENT.kind;
+  if (k === 'walk') return walkSeat(g);
   if (k === 'breakfast') return MOMENT_SEATS.breakfast[g.who];
   if (k === 'evening') return benchReady() ? BENCH_SEAT[g.who] : RHYTHM[g.who].sit.slice(0, 2);
   // lunch: they meet at the open spot nearest the one working, a little apart, clear of the herb box and the beds (the working one steps over to it)
@@ -1088,20 +1108,22 @@ function momentSeat(g) {
 }
 Gnome.prototype.momentPick = function () {   // walk to their place for the moment (or stand and wait for the basket)
   const M = MOMENT, [sx, sy] = momentSeat(this), mate = gnomes.find(g => g !== this);
-  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  const act = M.kind === 'evening' || (M.kind === 'walk' && !M.place.eat) ? 'sit' : 'eat';
+  if (M.kind === 'walk') this.speed = 0.06;   // side by side, the same pace
   this.plan = act; this.carryWalk = M.kind === 'lunch' && this === M.bring && this.who === 'her';   // her walk with the basket; his carry strip is an armful of sticks, so he walks plainly (a painted lunch basket for him: later art)
   if (Math.hypot(sx - this.gx, sy - this.gy) < 0.01) { this.act = act; this.wait = 1; }
   else this.goto(sx, sy, true);
-  this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : MOMENT_SEATS.breakfast[mate.who]);
+  this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : M.kind === 'walk' ? walkLook() : MOMENT_SEATS.breakfast[mate.who]);
 };
 Gnome.prototype.momentStill = function () {   // standing (or sitting) still during a moment
   const M = MOMENT, mate = gnomes.find(g => g !== this);
   if (M.on < 0) {   // still gathering: the first one there waits for the other (Bryce's plan: no sitting alone at the bench)
-    if (M.kind === 'evening' && this.act === 'sit') { this.act = null; this.dir = 'front'; }
+    if ((M.kind === 'evening' || M.kind === 'walk') && this.act) { this.act = null; this.dir = 'front'; }   // the walk: they sit down together
     if (M.kind === 'lunch' && this.act === 'eat') { this.act = null; this.dir = 'front'; }   // no eating until the basket has arrived
     return;
   }
-  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  const act = M.kind === 'evening' || (M.kind === 'walk' && !M.place.eat) ? 'sit' : 'eat';
+  if (M.kind === 'walk' && this.act !== act) { this.act = act; this.aframe = 0; this.at = 0; this.faceTowards(this.gx, this.gy, walkLook()); return; }
   if (this.act !== act) { this.act = act; this.aframe = 0; this.at = 0; if (M.kind !== 'evening') this.faceTowards(this.gx, this.gy, [mate.gx, mate.gy]); }
 };
 function momentCheck() {
@@ -1112,7 +1134,7 @@ function momentCheck() {
   if (M.on < 0) {
     const here = gnomes.every(g => !g.walking);
     if (here) { M.on = 0; PL.add(`moment together: ${M.kind}`); for (const g of gnomes) g.momentStill(); }
-    else if (M.t > 45) return endMoment('could not get there');
+    else if (M.t > (M.kind === 'walk' ? 120 : 45)) return endMoment('could not get there');
     return;
   }
   M.on += 0.5;
@@ -1121,12 +1143,13 @@ function momentCheck() {
 }
 function endMoment(why) {
   if (!MOMENT) return; PL.add(`moment ends (${MOMENT.kind}): ${why}`); MOMENT = null;
-  for (const g of gnomes) if (g.moment) { g.moment = null; g.carryWalk = false; if (g.act === 'eat' || g.act === 'sit') g.act = null; g.plan = null; g.wait = 0.3 + Math.random() * 0.8; }
+  for (const g of gnomes) if (g.moment) { if (g.moment === 'walk') g.speed = 0.055 + Math.random() * 0.01; g.moment = null; g.carryWalk = false; if (g.act === 'eat' || g.act === 'sit') g.act = null; g.plan = null; g.wait = 0.3 + Math.random() * 0.8; }
 }
 function momentTalk(M) {   // one little exchange, one voice at a time (gnomeSays waits for anything else on screen)
   const T = C.together; if (!T) return;
   let pair = null;
-  if (M.kind === 'evening') pair = daysTalk();
+  if (M.kind === 'walk') { const P = M.place; pair = M.first ? P.first : P.again[(Math.random() * P.again.length) | 0]; }
+  if (M.kind === 'evening') pair = walkTalk() || daysTalk();
   if (!pair) {
     const list = T[M.kind].filter(x => Array.isArray(x) || G.lineOk(x.if)).map(x => Array.isArray(x) ? x : x.pair);
     const gated = T[M.kind].filter(x => !Array.isArray(x) && G.lineOk(x.if)).map(x => x.pair);
@@ -1135,6 +1158,10 @@ function momentTalk(M) {   // one little exchange, one voice at a time (gnomeSay
   const who = w => w === 'first' ? M.bring.who : w === 'second' ? M.get.who : w;
   let at = 0;
   for (const [w, text] of pair) { const ww = who(w); setTimeout(() => { if (MOMENT === M) gnomeSays(ww, text); }, at * 1000); at += sayFor(text) + 0.7; }
+}
+function walkTalk() {   // the evening after a walk: a word about it (rule 2: it really happened today)
+  const P = C.quiet && C.quiet.on && G.walkedToday(); if (!P || Math.random() < 0.4) return null;
+  const E = C.quiet.evening, e = E[(Math.random() * E.length) | 0]; return e.map(([w, t]) => [w, t.replace('{place}', P.name)]);
 }
 function daysTalk() {   // the evening talk is about something that really happened today (rule 2): the last job finished today
   const D = C.together.did, day = new Date(G.now()).toDateString();
@@ -2097,7 +2124,7 @@ function forestItems(items) {
 // settled in. A fenced yard square to the land with gaps for the path, a trodden yard, a veg bed, firewood, pots, a bench, a
 // letterbox, and a big tree and a wattle close behind. Drawn only (walkers are not stopped by the fence). Painted land (banks,
 // mounds, outcrops) comes after the art day.
-function settledHomes() { return Object.entries(G.s.village.folk).filter(([fid]) => taskProg('home:' + fid) >= 1).map(([fid, fs]) => [fid, ...glob(fs.tile, ...LOT.home)]); }
+function settledHomes() { return Object.entries(G.s.village.folk).filter(([fid]) => taskProg('home:' + fid) >= 1 && !G.folkDef(fid).wagon).map(([fid, fs]) => [fid, ...glob(fs.tile, ...LOT.home)]); }
 function drawHomeYards() {
   const pat = GR.pathPat; if (!pat) return; ctx.save();
   for (const [, hx, hy] of settledHomes()) { const [x, y] = toWorld(hx + 0.05, hy + 0.07); if (offScreen(x, y, 260, 130)) continue; ctx.fillStyle = pat; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.ellipse(x, y, 240, 115, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.ellipse(x, y + 10, 150, 70, 0, 0, 7); ctx.fill(); }
@@ -2105,17 +2132,61 @@ function drawHomeYards() {
 }
 function yardPic(items, u, v, name, h, opt = {}) { const im = art(name) || IM[name]; if (!im || !im.width) return; const w = im.width * h / im.height, [x, y] = toWorld(u, v);
   items.push({ d: u + v + (opt.bias || 0), draw: () => { if (offScreen(x, y - h / 2, w / 2, h)) return; if (!opt.noshadow) shadow(x, y, w * 0.32, w * 0.08); ctx.drawImage(opt.flip ? flipped(im) : im, x - w / 2, y - h * (opt.anchor || 0.92), w, h); } }); }
+// 2027-01-02 (thread "Make the neighbours' yards solid"): the fence is solid now. yardFence() is the one shape that both the
+// drawing and the walking use: four sides, square to the land, with a gate gap on each front side (the left-front one lines up
+// with the door). A fence length that would run into the neighbour's trade building or a finished wish is left out, so the
+// fence stops at it and nothing stands in a fence line. Each side comes back as runs of lengths: [[u, v, alongU, n], ...].
+const YARD = { u0: -0.22, u1: 0.34, v0: -0.2, v1: 0.34, seg: 0.08, gateU: [0.02, 0.18], gateV: [0.04, 0.20] };
+function yardKeepOut(fid) {   // the standing things on a neighbour's lot that the fence must not run through: [gx, gy, r]
+  const fs = G.folkState(fid), f = G.folkDef(fid), out = [];
+  if (taskProg('trade:' + fid) > 0 && f.building.site !== 'path' && f.building.site !== 'stream' && !f.wagon) out.push([...buildSpot(fid), 0.08]);
+  for (const w of C.wishes.list[fid] || []) if (G.wishProg(fid, w.id) > 0 && !WISH_FLAT.has(w.look)) out.push([...glob(fs.tile, ...w.at), 0.05]);
+  if (G.farmOn(fs.tile) === fid && taskProg(`farm:${fid}:0`) > 0) { const L = farmLook(fid);   // their farm runs up to the yard: the fence stops where the beds and plants begin
+    for (const q of [...L.beds, ...(taskProg(`farm:${fid}:1`) > 0 ? L.plants : []), ...(taskProg(`farm:${fid}:2`) > 0 ? L.edge || [] : [])]) out.push([...glob(fs.tile, q[0], q[1]), 0.04]); }
+  return out;
+}
+function yardFence(fid, hx, hy) {
+  const Y = YARD, K = yardKeepOut(fid), runs = [], clearOf = (u, v, au) => { const mu = u + (au ? Y.seg / 2 : 0), mv = v + (au ? 0 : Y.seg / 2); return !K.some(([x, y, r]) => Math.hypot(mu - x, mv - y) < r + 0.03); };
+  const side = (fixed, a0, a1, alongU, gap) => { let run = null;
+    for (let i = 0, t = a0; t < a1 - 0.01; i++, t = a0 + i * Y.seg) { const mid = t + Y.seg / 2, u = alongU ? hx + t : hx + fixed, v = alongU ? hy + fixed : hy + t;
+      const keep = !(gap && mid > gap[0] && mid < gap[1]) && clearOf(u, v, alongU);
+      if (keep) { if (run) run[3]++; else runs.push(run = [u, v, alongU, 1]); } else run = null; } };
+  side(Y.v0, Y.u0, Y.u1, true, null); side(Y.u0, Y.v0, Y.v1, false, null);
+  side(Y.u1, Y.v0, Y.v1, false, Y.gateV); side(Y.v1, Y.u0, Y.u1, true, Y.gateU);
+  return runs;
+}
+const YARDS = { key: '', homes: [], feet: [] };
+function yardsNow() {   // the settled homes and their fences, worked out again only when the village changes
+  if (!window.FOREST) return YARDS;
+  const t = performance.now(); if (YARDS.at && t - YARDS.at < 1000) return YARDS; YARDS.at = t;   // looked at again once a second at most
+  const hs = settledHomes(), key = hs.map(h => h[0]).join() + '|' + Object.values(G.s.tasks).filter(t => t.done).length;
+  if (YARDS.key === key) return YARDS; YARDS.key = key; YARDS.homes = hs.map(([fid, hx, hy]) => ({ fid, hx, hy, runs: yardFence(fid, hx, hy) }));
+  const feet = YARDS.feet = [];
+  for (const { fid, hx, hy, runs } of YARDS.homes) {
+    for (const [u, v, au, n] of runs) { const L = n * YARD.seg; feet.push({ name: fid + "'s fence", seg: [u, v, u + (au ? L : 0), v + (au ? 0 : L)], r: 0.022 }); }
+    feet.push({ name: fid + "'s house", gx: hx - 0.03, gy: hy - 0.04, r: 0.115 });   // the home itself (drawn 1.4x in the forest look); the door step stays open
+    feet.push({ name: 'firewood', gx: hx - 0.14, gy: hy + 0.02, r: 0.04 }, { name: 'bench', gx: hx - 0.1, gy: hy + 0.2, r: 0.035 }, { name: 'letterbox', gx: hx + 0.26, gy: hy + 0.16, r: 0.018 });
+    feet.push({ name: 'big tree', gx: hx - 0.23, gy: hy - 0.26, r: 0.035 });
+    const f = G.folkDef(fid); if (taskProg('trade:' + fid) > 0 && !['path', 'stream'].includes(f.building.site)) feet.push({ name: fid + "'s workplace", gx: buildSpot(fid)[0], gy: buildSpot(fid)[1], r: 0.075 });
+  }
+  return YARDS;
+}
+Walk.add(() => window.FOREST ? yardsNow().feet : []);
+function yardNudge(u, v) {   // a plant that would stand in a fence line steps off it (to whichever side it was already on), so no fern grows through a fence
+  const Y = yardsNow(); if (!Y.homes.some(h => u > h.hx - 0.35 && u < h.hx + 0.47 && v > h.hy - 0.33 && v < h.hy + 0.47)) return [u, v];
+  for (const f of Y.feet) { if (!f.seg) continue; const [au, av, bu, bv] = f.seg;
+    if (au === bu) { if (v > av - 0.03 && v < bv + 0.03 && Math.abs(u - au) < 0.06) u = au + (u < au ? -0.06 : 0.06); }
+    else if (u > au - 0.03 && u < bu + 0.03 && Math.abs(v - av) < 0.06) v = av + (v < av ? -0.06 : 0.06); }
+  return [u, v];
+}
 function homeYardItems(items) {
   const fence = IM['kit-fence-straight-a'];
-  for (const [fid, hx, hy] of settledHomes()) { const r = (k) => rnd(hx * 31 + hy * 17 + k), [cx, cy] = toWorld(hx, hy); if (offScreen(cx, cy - 100, 700, 600)) continue;
-    if (fence && fence.width) {   // square to the land, so the painted fence lengths line up; gaps where the path comes in
-      const u0 = hx - 0.22, u1 = hx + 0.34, v0 = hy - 0.2, v1 = hy + 0.34, seg = 0.08, F0 = FENCE_FOOT[0], F1 = FENCE_FOOT[1];
+  for (const { fid, hx, hy, runs } of yardsNow().homes) { const r = (k) => rnd(hx * 31 + hy * 17 + k), [cx, cy] = toWorld(hx, hy); if (offScreen(cx, cy - 100, 700, 600)) continue;
+    if (fence && fence.width) {   // the painted fence lengths, along the same runs the walkers go round
+      const seg = YARD.seg, F0 = FENCE_FOOT[0], F1 = FENCE_FOOT[1];
       const piece = (ua, va, alongU) => { const [ax, ay] = toWorld(ua, va), [bx] = toWorld(ua + (alongU ? seg : 0), va + (alongU ? 0 : seg)), sc = Math.abs(bx - ax) / (F1[0] - F0[0]);
         items.push({ d: ua + va + seg / 2 - 0.02, draw: () => { if (offScreen(ax, ay - 40, 80, 80)) return; if (alongU) ctx.drawImage(fence, ax - F0[0] * sc, ay - F0[1] * sc, fence.width * sc, fence.height * sc); else ctx.drawImage(flipped(fence), ax - (fence.width - F0[0]) * sc, ay - F0[1] * sc, fence.width * sc, fence.height * sc); } }); };
-      for (let u = u0; u < u1 - 0.01; u += seg) piece(u, v0, true);
-      for (let v = v0; v < v1 - 0.01; v += seg) piece(u0, v, false);
-      for (let v = v0; v < v1 - 0.01; v += seg) if (!(v > hy + 0.02 && v < hy + 0.18)) piece(u1, v, false);
-      for (let u = u0; u < u1 - 0.01; u += seg) if (!(u > hx + 0.02 && u < hx + 0.18)) piece(u, v1, true);
+      for (const [u, v, au, n] of runs) for (let i = 0; i < n; i++) piece(u + (au ? i * seg : 0), v + (au ? 0 : i * seg), au);
     }
     yardPic(items, hx + 0.2, hy - 0.05, 'seedbed-rect', 60, { anchor: 0.5, noshadow: true, bias: -0.2 });
     yardPic(items, hx + 0.2, hy - 0.05, r(1) < 0.5 ? 'crop-lettuce-4' : 'crop-carrot-4', 34);
@@ -2312,7 +2383,7 @@ function drawProp(p) {
   if (!p.flat && !NO_SHADOW.has(p.name)) { groundPatch(x, y, w * 0.72, w * 0.28); shadow(x, y, w * 0.48, w * 0.17); }   // note 37 (Bryce): no dark patch under the house, it made it look as if it floated
   const sw = SWAP_ART[p.name], sp = sw && art(sw[0]) ? taskProg(sw[1]) : 0;   // painted "after" picture crossfades in as its job runs
   if (p.name === 'shelter') drawHouse(img, x, y, w, h);
-  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
+  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) { cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); if (ok[0].startsWith('oak-grown') && C.quiet && C.quiet.on) frogmouthAt(x + ok[2], y, 1); } else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
   else if (p.name === 'fence' && art('fence-fallen')) { const f = taskProg('fence'); drawSlot('fence-fallen', x, y, 1 - f, { w }); ctx.globalAlpha = a * f; ctx.drawImage(img, x - w / 2, y - h, w, h); }
   else {
     // note 34 (Bryce): the old and new barrel were drawn together at half strength, so it looked doubled while he scrubbed; now one picture at a time, swapping halfway
@@ -2868,7 +2939,7 @@ const FIREFLY_STRINGS = [[0.72, 0.97]];            // firefly strings between tw
 // for the evening moment) the oak softly fades to see-through, and fills back in when they get up. Nothing is moved.
 let OAK_FADE = 1, OAK_FADE_T = 0;
 function oakFadeNow() { const t = performance.now(), dt = Math.min(0.1, (t - OAK_FADE_T) / 1000); OAK_FADE_T = t;
-  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) ? 0.2 : 1;
+  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) || (C.quiet && C.quiet.on && napOn()) ? 0.2 : 1;   // the quiet weeks: Clover napping there too
   OAK_FADE += (want - OAK_FADE) * Math.min(1, dt * 1.5); return OAK_FADE; }
 const SAPLING_AT = [0.18, 0.80], POT_HOME = [0.115, 0.245];   // where the oak will grow (yard plan, "The oak" in docs/PLAN.md), and where its pot has stood since they arrived (just in front of the house, left of the door path)
 function potWhere() { const F = G.s.flags; if (taskProg('sapling') >= 1) return 'spot'; if (!F.potLifted) return 'home'; return F.potPlaced ? 'spot' : 'carried'; }
@@ -2978,6 +3049,7 @@ function footprints() {
   if (G.s.tiles['0,1'] && G.s.tiles['0,1'].kind === 'garden' && healProg('0,1', 'rain') > 0) { const [px, py] = glob('0,1', GPOND[0], GPOND[1] - 0.01); add('pond', px, py, 440, 0.33); }   // round thirteen note 20: nobody walks in the pond, from the moment the rain fills the hollow (it used to count only once the garden opened, and as a puddle-sized spot)
   if (shelfStage().made > 0) add('nursery shelf', SHELF_AT[0], SHELF_AT[1], 60);
   for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if ((q.mabel === 'wagon' || q.mabel === 'oven') && q.a > 0.5 && !q.hide) add(q.mabel === 'wagon' ? "Mabel's wagon" : "Mabel's oven", q.G[0], q.G[1], q.mabel === 'wagon' ? 190 : 80, 0.3);   // 2027-01: nobody walks through her wagon
+  if (TOBIAS_ON && G.s.tiles['2,1']) for (const q of healPieces('2,1')) if (q.tobias && q.tobias !== 'ground' && q.a > 0.5 && !q.hide) add(q.tobias === 'log' ? "Tobias's log" : q.tobias === 'shop' ? "Tobias's workshop" : q.tobias === 'cart' ? "Tobias's cart" : 'the old stump', q.G[0], q.G[1], q.tobias === 'log' ? 160 : q.tobias === 'stump' ? 60 : 140, 0.3);   // 2027-01: nobody walks through Tobias's things
   for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if (q.ring && q.a > 0.5) { const im = ringStone(q); if (im && im.width) add('ring stone', q.G[0], q.G[1], q.h * im.width / im.height, 0.3); }   // v109: the loggers' ring stones are boulders to a gnome
   return out;
 }
@@ -3042,6 +3114,7 @@ function drawVisitor(v, now) {
 let nextAnimalAt = 0, dropAt = 0;
 function animalNext() {
   const nowMs = performance.now(); if (nowMs < nextAnimalAt || RABBIT.on) return; nextAnimalAt = nowMs + 4000;
+  if (MOMENT && MOMENT.kind === 'walk') return;   // the quiet weeks: nobody new drops by while the two of them are out on their walk
   const n = G.nextAnimal(); if (!n) return;
   if (n.kind === 'meet' && (nowMs - BACK_AT < 6000 || sheetKind || roomOn || document.hidden)) { nextAnimalAt = nowMs + 1500; return; }   // round eleven note 6: a first meeting waits until you are back and looking
   if (n.kind === 'drop') { const [a, b] = C.friends.dropEvery; if (!dropAt) dropAt = nowMs + (1 + Math.random() * 3) * 60000; if (nowMs < dropAt) return; dropAt = nowMs + (a + Math.random() * (b - a)) * 60000; }
@@ -3141,6 +3214,7 @@ function updateVisitor(dt) {
   else if (Walk.step(v, v.speed * (v.dash ? 2.2 : 1.5) * dt)) visitor = null;   // round eleven note 6: a scamper you can follow, not a flash
 }
 function sayHello(v) {   // the first meeting: a gnome walks over to say hello (and that is the end of that)
+  if (MOMENT && MOMENT.kind === 'walk') return;   // out on their walk: no hello this time
   const who = v.def.id === 'robin' ? 'him' : 'her', g = choreGnome(who); if (!g) return; v.hello = g; v.helloAt = v.t;
   g.startChore('hello', [[v.gx + 0.08, v.gy + 0.04, 'pickup', false, 2, [v.gx, v.gy]]]);
   gnomeSays(g.who, g.who === 'her' ? 'Oh! Hello, little one.' : 'Well, good morning to you.');
@@ -3165,6 +3239,7 @@ const JARS = [[0.34, 0.18], [0.34, 0.62]];   // glow-jar posts on each path tile
 function buildSpot(fid) {   // where a neighbour's trade building stands (home-tile grid): on their own lot, or for the mill, on the stream bank nearest home
   const f = G.folkDef(fid), fs = G.folkState(fid);
   if (f.wagon) return mabelSpot('oven');   // 2027-01: Mabel's oven in the stone circle
+  if (f.cart) return tobiasSpot('shop');   // 2027-01: Tobias's workshop beside his log
   if (f.building.site === 'stream') { const tx = Math.min(0, Math.max(-1, +fs.tile.split(',')[0])), u = tx + 0.62; return [u, streamV(u) + 0.13]; }   // never on the spring pool or by the bridge
   return glob(fs.tile, ...LOT.build);
 }
@@ -3218,26 +3293,33 @@ class Folk {
     this.home = home; [this.gx, this.gy] = this.spot(i); this.tx = this.gx; this.ty = this.gy;
     this.walking = false; this.wait = 1 + Math.random() * 4; this.dir = 'front'; this.flip = Math.random() < 0.5; this.frame = 0; this.ft = 0; this.speed = 0.045;
   }
-  spot(i) { const t = this.home; if (this.f.wagon) return mabelSpot('wagon', 0.10, 0.12); if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
-  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; if (this.f.wagon && !mabelSeen()) return false; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
+  spot(i) { const t = this.home; if (this.f.wagon) return mabelSpot('wagon', 0.10, 0.12); if (this.f.cart) return tobiasSpot('log', 0.12, 0.10); if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
+  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; if (this.f.wagon && !mabelSeen()) return false; if (this.f.cart && !tobiasSeen()) return false; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
+  walkTo(x, y) {   // v126: in the forest look the neighbours go round the solid yard fences and homes too (walk.js), out by their gate
+    this.path = null; if (window.FOREST) { try { const p = Walk.route(this.gx, this.gy, x, y, { exact: true }); [x, y] = p.shift(); this.path = p; } catch (e) {} }
+    this.tx = x; this.ty = y; this.walking = true; }
   update(dt) {
     const seat = festSeat(this) || helpSeat(this);   // festival evening: everyone walks to the long table (v99: or a camping traveller goes to help with a job)
-    if (seat && !this.walking && Math.hypot(seat[0] - this.gx, seat[1] - this.gy) > 0.01) { this.tx = seat[0]; this.ty = seat[1]; this.walking = true; this.speed = 0.08; }
+    if (seat && !this.walking && Math.hypot(seat[0] - this.gx, seat[1] - this.gy) > 0.01) { this.walkTo(seat[0], seat[1]); this.speed = 0.08; }
     if (!this.walking) {
       if (seat) { this.dir = 'front'; return; }
       this.wait -= dt; if (this.wait > 0) return;
       this.wait = 3 + Math.random() * 6;
       const mk = this.i === 0 && this.home.tile && G.wishMaking(this.f.id), wd = mk && G.wishDef(this.f.id, mk);   // v70: making their wish, they stay by it
-      if (wd) { const [sx, sy] = glob(this.home.tile, wd.at[0] + 0.05, wd.at[1] + 0.05); if (Math.hypot(sx - this.gx, sy - this.gy) > 0.02) { this.tx = sx; this.ty = sy; this.walking = true; } else { this.dir = 'side'; this.flip = true; this.wait = 2; } return; }
+      if (wd) { const [sx, sy] = glob(this.home.tile, wd.at[0] + 0.05, wd.at[1] + 0.05); if (Math.hypot(sx - this.gx, sy - this.gy) > 0.02) this.walkTo(sx, sy); else { this.dir = 'side'; this.flip = true; this.wait = 2; } return; }
       if (this.home.camp || Math.random() < 0.35) { this.dir = Math.random() < 0.7 ? 'front' : 'side'; this.flip = Math.random() < 0.5; return; }
       if (this.f.wagon) {   // Mabel pottering about her wagon and oven: her step, the oven's mouth, the flour sacks, her sign
         const sp = [mabelSpot('wagon', 0.10, 0.12), mabelSpot('wagon', 0.16, 0.06), taskProg('trade:mabel') > 0 ? mabelSpot('oven', 0.04, 0.09) : mabelSpot('wagon', 0.02, 0.18), mabelSpot('oven', -0.08, 0.10)];
-        [this.tx, this.ty] = sp[(Math.random() * sp.length) | 0]; this.tx += (Math.random() - 0.5) * 0.03; this.ty += (Math.random() - 0.5) * 0.03; this.walking = true; return; }
+        const q = sp[(Math.random() * sp.length) | 0]; this.walkTo(q[0] + (Math.random() - 0.5) * 0.03, q[1] + (Math.random() - 0.5) * 0.03); return; }
+      if (this.f.cart) {   // Tobias about his log, his timber pile and (once it is up) his workshop
+        const sp = [tobiasSpot('log', 0.12, 0.10), tobiasSpot('cart', 0.10, 0.08), tobiasSpot('log', -0.06, 0.14), taskProg('trade:tobias') > 0 ? tobiasSpot('shop', 0.02, 0.12) : tobiasSpot('stump', 0.08, 0.08)];
+        const q = sp[(Math.random() * sp.length) | 0]; this.walkTo(q[0] + (Math.random() - 0.5) * 0.03, q[1] + (Math.random() - 0.5) * 0.03); return; }
       const fid = this.home.tile && G.farmOn(this.home.tile), fp = fid && taskProg(`farm:${fid}:1`) >= 1 ? farmLook(fid).plants : [];   // once their farm is planted, they potter about in it too
       const sp = [...LOT.spots, ...fp.map(q => [q[0] - 0.03, q[1] + 0.02])], [sx, sy] = this.home.tile ? glob(this.home.tile, ...sp[(Math.random() * sp.length) | 0]) : [this.gx, this.gy];
-      this.tx = sx + (Math.random() - 0.5) * 0.06; this.ty = sy + (Math.random() - 0.5) * 0.06; this.walking = true; return;
+      this.walkTo(sx + (Math.random() - 0.5) * 0.06, sy + (Math.random() - 0.5) * 0.06); return;
     }
     const dx = this.tx - this.gx, dy = this.ty - this.gy, d = Math.hypot(dx, dy);
+    if (d < 0.004 && this.path && this.path.length) { [this.tx, this.ty] = this.path.shift(); return; }
     if (d < 0.004) { this.walking = false; this.frame = 0; this.dir = 'front'; return; }
     const st = Math.min(d, this.speed * dt); this.gx += dx / d * st; this.gy += dy / d * st;
     const [ax, ay] = toWorld(this.gx, this.gy), [bx, by] = toWorld(this.gx + dx / d * 0.01, this.gy + dy / d * 0.01), deg = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
@@ -3434,8 +3516,10 @@ function drawJars(now) {   // Juniper's glow jars along the village path (art sl
 // Worn footpaths between the doors and the main path, in the painted path colour.
 function footpathLinks() {   // short tracks joining every door into one network: each door links to the nearest of the main path or a door already joined
   const doors = G.s.tiles['1,0'] ? [[0.40, 0.42]] : [];   // the couple's own yard (v99, round ten note 53: its track to the old lane only once the lane has woken; before that it wore away toward land nobody had found)
-  for (const [fid, fs] of Object.entries(G.s.village.folk)) if (taskProg('home:' + fid) >= 1) doors.push(glob(fs.tile, LOT.home[0] + 0.10, LOT.home[1] + 0.16));
-  const joined = [], links = [], left = doors.slice();
+  const steps = [];   // v126: in the forest look a home's track leaves by its front gate (the fence is solid), with a short step from the door to the gate
+  for (const [fid, fs] of Object.entries(G.s.village.folk)) if (taskProg('home:' + fid) >= 1) { const door = glob(fs.tile, LOT.home[0] + 0.10, LOT.home[1] + 0.16);
+    if (window.FOREST && !G.folkDef(fid).wagon) { const gate = glob(fs.tile, LOT.home[0] + 0.10, LOT.home[1] + YARD.v1 + 0.07); steps.push([door, gate]); doors.push(gate); } else doors.push(door); }
+  const joined = [], links = steps.slice(), left = doors.slice();
   while (left.length) {
     let best = null;
     for (const d of left) {
@@ -3657,6 +3741,32 @@ function visitorMoment(v) {   // a little line now and then while someone is vis
 }
 let BOTTLE_OFF = null;   // art day 17: the broken bottle neck Hazel tipped off the mouse, left lying in the grass a while
 const BABY_SEED = {};   // the smallest baby, with the dandelion seed on its ear (tap it)
+// The quiet weeks (sandbox preview): Clover naps on their bench while they are out on their walk; the tawny frogmouth hides in
+// the grown oak some evenings (drawn with the oak, see frogmouthAt). Tap either.
+const QUIET_TAP = { nap: null, frog: null, blink: 0 };
+function napOn() {   // Clover on the bench: while they are out on their walk (and well away), if she is a friend and not off visiting
+  const M = MOMENT, nap = art('rabbit-nap') || IM['rabbit-nap'];
+  if (!M || M.kind !== 'walk' || !nap || !nap.width || !benchReady() || !G.isFriend('rabbit') || RABBIT.on || (visitor && visitor.def.id === 'rabbit')) return null;
+  return gnomes.some(g => Math.hypot(g.gx - BENCH[0], g.gy - BENCH[1]) < 0.35) ? null : nap;
+}
+function quietItems(items, now) {
+  QUIET_TAP.nap = null; const nap = napOn(); if (!nap) return;
+  const [bx, by] = BENCH, k = 40 / nap.height;
+  items.push({ d: depthOf(bx, by + 0.004), draw: () => { const [x, y] = toWorld(bx, by), w = nap.width * k, hh = nap.height * k, yy = y - BENCH_TOP + 4;
+    ctx.drawImage(nap, x - w / 2, yy - hh, w, hh); QUIET_TAP.nap = { x, y: yy, w: w + 10, h: hh + 10 }; } });
+}
+function frogmouthAt(x, y, a) {   // on the grown oak's low left branch, grey on grey (x, y: the oak's foot as drawn)
+  QUIET_TAP.frog = null; const im = art('frogmouth-branch'); if (!im || !G.frogmouthTonight()) return;
+  const h = 62, w = h * im.width / im.height, bl = performance.now() - QUIET_TAP.blink, sq = bl < 260 ? 0.9 : 1;   // the blink: a tiny settle of the feathers
+  const fx = x - 118, fy = y - 118;
+  ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(im, fx - w / 2, fy - h * sq, w, h * sq); ctx.restore();   // fades with the oak while they sit on the bench
+  QUIET_TAP.frog = { x: fx, y: fy, w: w, h: h };
+}
+function quietTap(wx, wy) {   // true when the tap was for one of these
+  if (QUIET_TAP.frog && hit(QUIET_TAP.frog, wx, wy)) { QUIET_TAP.blink = performance.now(); const first = G.findFrogmouth(); toast(first ? C.quiet.frogmouth.found : C.quiet.frogmouth.again); return true; }
+  if (QUIET_TAP.nap && hit(QUIET_TAP.nap, wx, wy)) { float('♥', QUIET_TAP.nap.x, QUIET_TAP.nap.y - 30); toast(C.quiet.napOnBench); return true; }
+  return false;
+}
 function animalItems(items, now) {
   const h = dayPhase().h, day = h >= 6 && h < 19;
   BABY_SEED.screen = null;
@@ -3715,7 +3825,7 @@ function openLesson(n, again) {
 }
 const TOAD = {};
 function woodPiece(items, n, ux, uy, vb, sc = 1, flip = false) {   // one depth-sorted piece, skipped when it is far off screen
-  const im = woodImg(n); if (!im || !im.width) return; const tree = !!LIVE_TREE[n];
+  const im = woodImg(n); if (!im || !im.width) return; const tree = !!LIVE_TREE[n]; if (window.FOREST) [ux, uy] = yardNudge(ux, uy);
   items.push({ d: depthOf(ux, uy), draw: () => { const [x, y] = toWorld(ux, uy), h = WOOD[n] * sc, w = im.width * h / im.height;
     if (x < vb.x0 - w || x > vb.x1 + w || y < vb.y0 || y - h > vb.y1) return;
     if (tree) shadow(x, y, 10 + h * 0.1, 4 + h * 0.025); else shadow(x, y, w * (n < 11 ? 0.3 : 0.4), w * (n < 11 ? 0.07 : 0.1));
@@ -3815,17 +3925,17 @@ function wagonSceneItems(items, now) {
 function syncFolkKeyReset() { villageKey = ''; }
 // everything of the village that sits on the land, as depth-sorted items for the frame
 function villageItems(items, now) {
-  syncFolk(); wagonSceneItems(items, now);
+  syncFolk(); wagonSceneItems(items, now); cartSceneItems(items, now);
   const v = G.s.village;
   if (v.traveller) { const f = G.folkDef(v.traveller.id), [gx, gy] = glob(CAMP.tile, CAMP.gx, CAMP.gy); items.push({ d: depthOf(gx, gy) - 0.06, draw: () => { const [x, y] = toWorld(gx, gy); CAMP.screen = { x, y, w: 100, h: 70 }; drawCamp(x, y, f, now); } }); }
   for (const tk of Object.entries(G.s.tasks)) {   // homes going up (fade in as the job runs) and standing
     const [id, t] = tk; if (!id.startsWith('home:') || !t.tile) continue;
     const f = G.folkDef(id.slice(5)), [gx, gy] = glob(t.tile, ...LOT.home), a = taskProg(id);
-    items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); if (a < 1) { stone(x - 50, y + 4, 9); stone(x - 34, y + 10, 8); stick(x + 40, y + 6, 40, -0.2); } if (window.FOREST) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); ctx.translate(-x, -y); } drawFolkHome(f, x, y, Math.max(0.12, a), now); if (window.FOREST) ctx.restore(); f.screenHome = { x, y, w: 190, h: 190 }; } });
+    items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); if (a < 1) { stone(x - 50, y + 4, 9); stone(x - 34, y + 10, 8); stick(x + 40, y + 6, 40, -0.2); } if (window.FOREST) { ctx.save(); ctx.translate(x, y); ctx.scale(1.4, 1.4); ctx.translate(-x, -y); } drawFolkHome(f, x, y, Math.max(0.12, a), now); if (window.FOREST) ctx.restore(); f.screenHome = window.FOREST ? { x, y: y + 26, w: 240, h: 270 } : { x, y, w: 190, h: 190 }; } });
   }
   if (NEWGROUND) { Object.entries(v.folk).forEach(([fid, fs], i) => { if (taskProg('home:' + fid) >= 1) nookItems(items, fs.tile, i + 3); }); springItems(items); }
   for (const fid of Object.keys(v.folk)) {
-    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path' || f.wagon) continue;   // Mabel's oven is a piece of the camp (HEAL_LOOK.camp, mabel)
+    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path' || f.wagon || f.cart) continue;   // Mabel's oven is a piece of the camp (HEAL_LOOK.camp, mabel)
     const [gx, gy] = buildSpot(fid);
     items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); drawBuilding(fid, x, y, a, now); } });
   }
@@ -3922,7 +4032,9 @@ function drawSecret(o, now) {   // a little find: tiny, real size, tucked in the
 function villageGlows(night, now) {   // after the night tint: lit windows, the camp fire, the oven, the glow jars
   const v = G.s.village, fl = 0.8 + 0.2 * Math.sin(now / 90) * Math.sin(now / 230);
   for (const [fid, fs] of Object.entries(v.folk)) {
-    const [x, y] = toWorld(...glob(fs.tile, ...LOT.home)), [wx, wy] = HOME_WIN[G.folkDef(fid).home]; glow(x + wx * 1.3, y + wy * 1.3, 60, 'rgba(255,190,110,1)', 0.45 * night);
+    if (G.folkDef(fid).cart) { if (taskProg('trade:tobias:2') >= 1 && tobiasSeen()) { const [x, y] = toWorld(...tobiasSpot('log')); glow(x - 62, y - 98, 60, 'rgba(255,190,110,1)', 0.45 * night); } continue; }   // Tobias's window, once the door is hung
+    const win = HOME_WIN[G.folkDef(fid).home], hs = window.FOREST ? 1.82 : 1.3;   // 2027-01: Mabel's home is her wagon (no window here; a missing one froze the whole picture at dusk)
+    if (win && taskProg('home:' + fid) >= 1) { const [x, y] = toWorld(...glob(fs.tile, ...LOT.home)); glow(x + win[0] * hs, y + win[1] * hs, 60, 'rgba(255,190,110,1)', 0.45 * night); }
     if (fid === 'mabel' && taskProg('trade:mabel') >= 1) { const [bx, by] = toWorld(...buildSpot(fid)); glow(bx + 6, by - 22, 44, 'rgba(255,150,60,1)', 0.55 * night * fl); }
   }
   if (v.traveller) { const [x, y] = toWorld(...glob(CAMP.tile, CAMP.gx, CAMP.gy)); glow(x, y - 20, 50, 'rgba(255,190,110,1)', 0.3 * night); glow(x + 56, y + 10, 70, 'rgba(255,150,60,1)', 0.5 * night * fl); }
@@ -4522,13 +4634,84 @@ function drawMabelOven(x, y, q) {   // the oven in three paintings (stone floor,
   if (a === b) one(a, 1); else { one(a, 1); one(b, sstep(0, 1, t)); }
   if (b === 2 && t >= 1 && !window.LAYMODE && Math.random() < 0.03) particles.push({ k: 'smoke', x: x - w * 0.2, y: y - w * 0.9, vx: (Math.random() - 0.5) * 3, vy: -9, r: 2.5, life: 0, max: 2.4 });   // the chimney, once there is bread
 }
+// 2027-01 (Bryce picked idea A, "The mice come back"): Tobias the carpenter's corner below the camp (tile 2,1). The big gum the loggers felled
+// and left lying is there from the moment the patch wakes (the reason he stops here), beside the stump it was cut from, which is putting up a
+// new shoot. When he comes, the parked timber cart (his timber pile) and trodden ground appear; the log turns into his home over the three
+// two-gnome steps (rolled round to the sun, doorway sawn, green door hung) and the workshop goes up beside it. Each is a piece of
+// HEAL_LOOK.creature on 2,1 only (tobias: which part), so the layout tool moves them. Sandbox only (content.js C.tobiasOn).
+const TOBIAS_ON = !!C.tobiasOn;
+const TOBIAS_AT = { log: [0.26, 0.32], stump: [0.14, 0.54], cart: [0.60, 0.16], shop: [0.56, 0.52] };   // unswapped frame (2,1 is a swapped tile: on the land gx = at[1], gy = at[0])
+if (TOBIAS_ON) {
+  HEAL_LOOK.creature.push(
+    { tobias:'ground', pic:'kit-patch-07', at:[0.40, 0.36], h:120, flat:1, when:'cart', soft:0.6, only:['2,1'] },   // trodden ground round his door, the cart and the workshop
+    { tobias:'ground', pic:'kit-patch-07', at:[0.54, 0.40], h:90, flat:1, flip:1, when:'cart', soft:0.5, only:['2,1'] },
+    { tobias:'stump', pic:'tobias-stump-shoot', at:TOBIAS_AT.stump, h:90, when:'always', only:['2,1'] },
+    { tobias:'log', at:TOBIAS_AT.log, h:176, when:'always', only:['2,1'] },   // the size the forest look gives a neighbour's home (the door is gnome height)
+    { tobias:'cart', pic:'tobias-cart-parked', at:TOBIAS_AT.cart, h:130, when:'cart', only:['2,1'] },
+    { tobias:'shop', pic:'bld-tobias', at:TOBIAS_AT.shop, h:160, when:'shop', only:['2,1'] },
+  );
+  for (const q of HEAL_LOOK.creature) if (q.tobias && q.tobias !== 'ground') q.noshadow = 1;
+}
+function tobiasSeen() { const fs = G.folkState('tobias'); return !!(fs && fs.cart && fs.cart.seen); }
+function tobiasA(q) {   // how much of one of Tobias's pieces shows
+  if (window.LAYMODE || q.when === 'always') return 1;
+  if (!tobiasSeen()) return 0;
+  if (q.when === 'shop') return taskProg('trade:tobias');
+  return 1;
+}
+function tobiasPiece(name) { return (HEAL_LOOK.creature || []).find(q => q.tobias === name) || null; }
+function tobiasSpot(name, dx = 0, dy = 0) { const q = tobiasPiece(name); if (!q) return glob('2,1', 0.4 + dx, 0.4 + dy); const [gx, gy] = healLocal('2,1', q); return glob('2,1', gx + dx, gy + dy); }
+function drawTobiasLog(x, y, q) {   // the felled log: lying cut end away (flipped) until it is rolled round, then the doorway sawn, then his home with its green door
+  const p = window.LAYMODE ? [1, 1, 1] : [taskProg('trade:tobias:0'), taskProg('trade:tobias:1'), taskProg('trade:tobias:2')], h = q.h;
+  const one = (name, al, flip) => { const im = healPic(name); if (!im || al <= 0.01) return; const w = h * im.width / im.height; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.92, w, h); ctx.restore(); };
+  if (p[2] > 0) { one('tobias-log-2', 1); one('home-tobias', sstep(0, 1, p[2])); return; }
+  if (p[1] > 0) { one('tobias-log-1', 1); one('tobias-log-2', sstep(0, 1, p[1])); return; }
+  if (p[0] > 0 && p[0] < 1) { one('tobias-log-1', 1 - sstep(0.3, 0.7, p[0]), true); one('tobias-log-1', sstep(0.3, 0.7, p[0])); return; }
+  one('tobias-log-1', 1, p[0] < 1);
+}
+// His arrival as a scene (Bryce's rules 10), like Mabel's wagon: the two carter mice pull the timber cart up the old track and round into
+// his corner beside the log; Tobias climbs down with his toolbox while the mice stand in harness, they are paid a loaf each and trot back
+// down the track. Then his page. Paintings: tobias-cart-arrive (same canvas and scale as mabel-wagon-arrive), tobias-cart-parked, carter-mice-2/3/4, folk-tobias.
+const CART_SCENE = { start: null };
+function cartSceneItems(items, now) {
+  const fs = G.folkState('tobias'); if (!TOBIAS_ON || !fs || !fs.cart || fs.cart.seen || window.LAYMODE) return;
+  const C0 = glob('2,1', ...healLocal('2,1', tobiasPiece('cart') || { at: TOBIAS_AT.cart }));
+  if (CART_SCENE.start == null) {
+    if (sheetKind || document.hidden || !G.s.flags.welcomed || mistA > 0.1 || LOOK.on || WAGON_SCENE.start != null) return;
+    CART_SCENE.start = now; const [x, y] = toWorld(...glob('2,1', 0.20, 0.46));   // between the track and his corner, so the whole drive is in view
+    CART_SCENE.ease = ALLDONE.ease = { t: 0, d: 1.6, z0: cam.z, x0: cam.x, y0: cam.y, z1: clampZ(0.72), x1: x, y1: y - 40 }; PL.add('scene: Tobias\'s cart arrives');
+  }
+  if (ALLDONE.ease && ALLDONE.ease !== CART_SCENE.ease) { const e = CART_SCENE.ease; CART_SCENE.ease = ALLDONE.ease = Object.assign({}, e, { t: 0, z0: cam.z, x0: cam.x, y0: cam.y }); }
+  liveUntil = Math.max(liveUntil, performance.now() + 1500);
+  const t = (now - CART_SCENE.start) / 1000, P0 = glob('1,1', 0.55, 0.95), P1 = glob('1,1', 0.72, 0.50), P2 = C0, mice = [C0[0] + 0.17, C0[1] + 0.04];
+  const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], ease = u => u * u * (3 - 2 * u);
+  const put = (g, fn, dd = 0.01) => items.push({ d: depthOf(g[0], g[1]) + dd, draw: () => { const [x, y] = toWorld(g[0], g[1]); fn(x, y); } });
+  const pic = (name, x, y, h, al = 1, flip = false) => { const im = healPic(name); if (!im || al <= 0) return; const w = im.width * h / im.height; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.94, w, h); ctx.restore(); };
+  const PH = 130, AH = 389 * WS_K, DRIVE = 10, STOP = 11.5, PAY = 16, AWAY = 25;
+  if (t < STOP) {
+    const u = Math.min(1, t / DRIVE), at = u < 0.55 ? lerp(P0, P1, ease(u / 0.55)) : lerp(P1, P2, ease((u - 0.55) / 0.45)), jolt = u < 1 ? Math.abs(Math.sin(t * 9)) * 1.6 : 0;
+    const k = t < DRIVE ? 1 : 1 - (t - DRIVE) / (STOP - DRIVE);
+    put(at, (x, y) => pic('tobias-cart-arrive', x + 70 * WS_K, y - jolt, AH, Math.min(1, t / 1.2) * k));
+    if (t > DRIVE) { put(P2, (x, y) => pic('tobias-cart-parked', x, y, PH, (t - DRIVE) / (STOP - DRIVE))); put(mice, (x, y) => pic('carter-mice-2', x, y, 70, (t - DRIVE) / (STOP - DRIVE))); }
+    return;
+  }
+  put(P2, (x, y) => pic('tobias-cart-parked', x, y, PH));
+  const tob = [C0[0] - 0.02, C0[1] + 0.14];
+  items.push({ d: depthOf(tob[0], tob[1]), draw: () => { const [x, y] = toWorld(...tob); pic('folk-tobias', x, y, 112 * 1.1, (t - STOP) / 0.8, t > PAY); } });
+  if (t < PAY) put(mice, (x, y) => pic(t < STOP + 2 ? 'carter-mice-2' : 'carter-mice-3', x, y, 70));
+  else if (t < AWAY) { const u = (t - PAY) / (AWAY - PAY), at = u < 0.4 ? lerp(mice, P1, u / 0.4) : lerp(P1, P0, (u - 0.4) / 0.6); put(at, (x, y) => pic(u < 0.08 ? 'carter-mice-3' : 'carter-mice-4', x, y - Math.abs(Math.sin(t * 11)) * 2, 70, Math.min(1, (1 - u) * 5))); }
+  else {
+    fs.cart.seen = true; CART_SCENE.start = null; G.save(); syncFolkKeyReset();
+    if (!sheetKind) { tookWindow(); openStory('tobias', 'cart'); } else toast('Tobias has come. His page is in the Journal.');
+  }
+}
 // Design the next patches (2027-01-02, sandbox preview only; docs/NEXT-PATCHES.md, content.js "the creek comes home"): the creek as the
 // valley's backbone. Every stretch: dead branches out of the bed, reeds and rushes thick on both banks, stones the water sings over,
 // bottlebrush on the banks and a wet meadow of billy buttons, blue lilies and buttercups. Only the stretch behind the house (0,-1) has the
 // landmark: a big stone-edged pool at the bend with a bottlebrush thicket leaning over it (rosellas in the flowers). only / not: which
 // stretches a piece is on. The real garden keeps the old look until Bryce says yes.
 const CREEK_POOL = '0,-1';
-if (window.SANDBOX) HEAL_LOOK.creek = [
+if (C.nextOn) HEAL_LOOK.creek = [
   { s:'junk', go:1, pic:'kit-stumps-rocks-04', c:[0.18, 0.1], h:62 }, { s:'junk', go:1, pic:'kit-stumps-rocks-05', c:[0.50, -0.2], h:50, flat:1 },
   { s:'junk', go:1, pic:'kit-stumps-rocks-10', c:[0.80, 0.2], h:66, flip:1 },
   { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.32, 0], h:57 }, { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.42, -0.3], h:49, flip:1 }, { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.70, 0.2], h:53 },
@@ -4557,6 +4740,35 @@ if (window.SANDBOX) HEAL_LOOK.creek = [
   ...[[0.04, -2.3], [0.26, 2.2], [0.56, -2.4], [0.80, 2.0]].map(([u, sd], i) => ({ ev:'wet3', pic:'wildflower-patch-3', c:[u, sd], h:64, flip:i % 2 })),
   ...[[0.14, 2.3], [0.36, -2.5], [0.62, 2.2], [0.90, -2.4], [0.48, -2.9], [0.02, 2.6]].map(([u, sd], i) => ({ ev:'wet3', pic:['kit-patch-calm-buttercup', 'kit-patch-calm-violet', 'kit-patch-calm-clover'][i % 3], c:[u, sd], h:70, flat:1, soft:0.75 })),
 ];
+// Design the next patches, part two (2027-01-02, sandbox preview only): the old track becomes a paper-daisy bank (the big sweep on 1,1,
+// below the camp, where the player meets it first; a smaller one on the other track patches), and the bare plain right of the camp
+// (NURSERY_GROVE) grows a golden wattle grove (wattle trees with gold wattle bushes under them once they are tall). The other bare plains keep gums.
+const DAISY_BANK = '1,1', NURSERY_GROVE = '2,0';
+if (C.nextOn) {
+  const daisy = (i, big) => [['kit-wood-09', 52], ['wildflower-patch-2', 72], ['farm-primrose', 38], ['kit-wood-09', 58], ['make-wildflowers', 60]][i % (big ? 5 : 3)];
+  const BIG = [[0.0, 0.08], [0.5, 0.15], [-0.5, 0.22], [0.2, 0.30], [-0.3, 0.38], [0.6, 0.45], [-0.1, 0.52], [0.4, 0.60], [-0.6, 0.66], [0.1, 0.73], [0.5, 0.81], [-0.4, 0.88], [0.2, 0.95], [-0.9, 0.44]];
+  const SMALL = [[0.1, 0.16], [-0.4, 0.34], [0.4, 0.52], [-0.2, 0.70], [0.3, 0.86], [-0.5, 0.94]];
+  HEAL_LOOK.verge = [
+    ...[0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.90].map(y => ({ s:'ruts', go:1, pic:'kit-marks-01', v:[0, y], h:118, flat:1 })),
+    ...[0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.90].map(y => ({ s:'ruts', pic:'kit-marks-03', v:[0, y], h:108, flat:1, fade:1 })),
+    ...[0.10, 0.27, 0.44, 0.61, 0.78, 0.94].map((y, i) => ({ s:'stones', pic:'kit-marks-05', v:[(i % 2 ? 0.3 : -0.3), y], h:56, flat:1, fade:1 })),
+    ...BIG.flatMap(([sd, y], i) => [{ s:'balls', draw:'dots', v:[sd, y], flat:1, n:i, gone:'verge' + (1 + (i % 4)), only:[DAISY_BANK] },
+      (([pic, h]) => ({ ev:'verge' + (1 + (i % 4)), pic, v:[sd, y], h, flip:i % 2, only:[DAISY_BANK] }))(daisy(i, 1))]),
+    ...SMALL.flatMap(([sd, y], i) => [{ s:'balls', draw:'dots', v:[sd, y], flat:1, n:i, gone:'verge' + (1 + (i % 4)), not:[DAISY_BANK] },
+      (([pic, h]) => ({ ev:'verge' + (1 + (i % 4)), pic, v:[sd, y], h, flip:i % 2, not:[DAISY_BANK] }))(daisy(i, 0))]),
+    ...[[-0.2, 0.40], [0.3, 0.78], [-0.5, 0.12]].map(([sd, y], i) => ({ ev:'verge4', pic:'kit-patch-calm-buttercup', v:[sd, y], h:84, flat:1, soft:0.7, only:[DAISY_BANK] })),
+    { s:'sapling', draw:'tree', tree:'gum', v:[-2.6, 0.28], grow:['knee', 'tall'] },
+    { s:'birdbox', draw:'birdbox', v:[-2.2, 0.62] }, { ev:'robins', pic:'vis-robin', v:[-2.2, 0.62], h:12, day:[6, 18], onbox:1 },
+    ...[0.76, 0.86, 0.96].map((y, i) => ({ s:'hedge', draw:'wattlebush', v:[-2.4 + i * 0.3, y], n:i })),
+    { s:'seat', pic:'make-sitstone', v:[1.5, 0.50], h:30 },
+    { ev:'bees', draw:'bees', v:[0.6, 0.45], day:[8, 18] }, { ev:'butterflies', draw:'butterflies', v:[-0.3, 0.70], day:[9, 17] },
+  ];
+  // the golden wattle grove: swap the plain's trees for wattles on NURSERY_GROVE, add two more and gold bushes under them when tall
+  const L = HEAL_LOOK.nursery;
+  for (const q of L) if (q.draw === 'tree' && q.tree === 'gum') { L.push(Object.assign({}, q, { tree:'wattle', only:[NURSERY_GROVE] })); q.not = [NURSERY_GROVE]; }
+  L.push({ s:'plant2', draw:'tree', tree:'wattle', at:[0.70, 0.56], grow:['knee2', 'tall2'], only:[NURSERY_GROVE] }, { s:'plant2', draw:'tree', tree:'wattle', at:[0.92, 0.50], grow:['knee2', 'tall2'], only:[NURSERY_GROVE] },
+    ...[[0.72, 0.42], [0.78, 0.72], [0.58, 0.64], [0.88, 0.82], [0.66, 0.90], [0.86, 0.30], [0.62, 0.38], [0.94, 0.62], [0.52, 0.80]].map((at, i) => ({ ev: i < 4 ? 'knee' + (i % 2 ? 2 : 1) : 'tall' + (i % 2 ? 2 : 1), pic: i < 4 ? 'camp-wattle-young' : 'camp-wattle', at, h:(i < 4 ? 58 : 84) + (i * 7) % 18, flip:i % 2, only:[NURSERY_GROVE] })));
+}
 // which job a piece belongs to, as a step index, and which "later" an ev name is (filled in once)
 // The layout (tile roadmap step 2): where Bryce has moved, resized, flipped or hidden things with the layout tool (layout-tool.js,
 // sandbox only, ?sandbox#layout), and the paintings he has added. The game's layout is layout.js; the sandbox keeps his newest one
@@ -4628,12 +4840,13 @@ function healPieces(k) {   // every piece of this tile with how much of it shows
   const tl = G.s.tiles[k], L = HEAL_LOOK[tl.kind]; if (!L) return [];
   const claimed = G.healClaimed(k) && tl.state === 'green', green = tl.green, out = [], cnt = {}, idx = [];
   const off = q => (q.only && !q.only.includes(k)) || (q.not && q.not.includes(k));   // pieces that belong to other stretches of the creek (only / not)
-  for (const q of L) { if (q.ev || q.always || q.home || q.mabel || off(q)) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
+  for (const q of L) { if (q.ev || q.always || q.home || q.mabel || q.tobias || off(q)) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
   L.forEach((q, n) => {
     let a;
     if (off(q)) a = 0;
     else if (q.always) a = 1;
     else if (q.mabel) a = mabelA(q);
+    else if (q.tobias) a = tobiasA(q);
     else if (q.ev) { const t = healEvAt(k, q.ev); a = t ? Math.min(1, (G.now() - t) / 4000) : 0; }
     else { const p = healProg(k, q.s), all = cnt[q.s + (q.go ? '-' : '+')] || 1, j = idx[n] - 1;
       a = q.go ? 1 - sstep((j + 0.4) / all, (j + 0.9) / all, p) : q.home ? sstep(0, 0.3, p) : sstep((j + 0.1) / all, (j + 0.6) / all, p); }
@@ -4644,7 +4857,7 @@ function healPieces(k) {   // every piece of this tile with how much of it shows
     if (a > 0 && q.fade) a *= 1 - 0.85 * sstep(6, 16, green);
     if (a > 0 && q.day) { const h = dayPhase().h; if (h < q.day[0] || h >= q.day[1]) a = 0; }
     if (a > 0 && q.hide) a = window.LAYMODE ? Math.min(a, 0.35) : 0;   // hidden in the layout tool
-    if (claimed && !q.flat && !q.go && !q.mabel) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
+    if (claimed && !q.flat && !q.go && !q.mabel && !q.tobias) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
     const [gx, gy] = q.home ? q.at : healLocal(k, q), G2 = q.home ? [gx, gy] : glob(k, gx, gy);
     out.push(Object.assign({ a, G: G2, local: [gx, gy], k }, q, off(q) ? { skip: 1 } : {}));
   });
@@ -4876,6 +5089,7 @@ function healItems(items, now) {   // the pieces on every healing tile, depth-so
       if (q.sc || q.lf) { ctx.translate(x, y); ctx.scale((q.lf ? -1 : 1) * (q.sc || 1), q.sc || 1); ctx.translate(-x, -y); }   // resized or flipped in the layout tool
       if (q.draw) { if (!healPainted(x, y, q)) HEAL_DRAW[q.draw](x, y, q.a, q, now); }
       else if (q.mabel === 'oven') drawMabelOven(x, y, q);
+      else if (q.tobias === 'log') drawTobiasLog(x, y, q);
       else { const im = q.ring ? ringStone(q) : healPic(q.pic); if (im) { const w = im.width * q.h / im.height; if (!q.flat && !q.perch && !q.onbox && !q.noshadow) shadow(x, y, w * 0.32, w * 0.09); if (q.flat && /patch|marks/.test(q.pic)) ctx.globalAlpha *= q.soft || 0.8;
         if (q.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } else ctx.drawImage(im, x - w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } }
       ctx.restore(); } });
@@ -5008,10 +5222,14 @@ const FARM_LOOK = {
     edge:[[0.64, 0.74, 'primrose'], [0.77, 0.76, 'primrose'], [0.89, 0.78, 'primrose']] },
 };
 function iblob(x, y, rx, ry, col) { if (rx >= 2.5 && ry >= 2) blob(x, y, rx + 0.7, ry + 0.7, 'rgba(42,21,16,0.38)'); blob(x, y, rx, ry, col); }   // a blob with a thin ink edge, so the stand-ins read as drawn
-function farmLook(fid) { return FARM_LOOK[C.farms.list[fid].look]; }
+const FARM_SHIFT = 0.07, FARM_TOBIAS = { tobias: [0.12, -0.30] }, FARM_MOVED = {};   // v126: in the forest look the farm sits a little further out on the lot, clear of the fenced yard's front corner; and Tobias's willow bed moves off to the side of his corner, so its tall willows don't hide the workshop or the log (TOBIAS_ON)
+function farmShift(fid) { const t = TOBIAS_ON && FARM_TOBIAS[fid], f = window.FOREST ? FARM_SHIFT : 0; return t || f ? [(t ? t[0] : 0) + f, (t ? t[1] : 0) + f] : null; }
+function farmLook(fid) { const L = FARM_LOOK[C.farms.list[fid].look], d = farmShift(fid); if (!d || !L) return L;
+  if (!FARM_MOVED[fid]) { FARM_MOVED[fid] = {}; for (const [k, v] of Object.entries(L)) FARM_MOVED[fid][k] = Array.isArray(v) ? v.map(q => Array.isArray(q) ? [q[0] + d[0], q[1] + d[1], ...q.slice(2)] : q) : v; }
+  return FARM_MOVED[fid]; }
 function farmStage(fid) { return G.farmEv(fid, 'full') ? 3 : G.farmEv(fid, 'grown') ? 2 : G.farmEv(fid, 'sprout') ? 1 : 0; }
 function farmEdgeStage(fid) { return G.farmEv(fid, 'edge2') ? 2 : G.farmEv(fid, 'edge1') ? 1 : 0; }
-function inFarm(k, gx, gy) { const fid = G.farmOn(k); return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0], gy - FARM_ZONE[1]) < FARM_ZONE[2]; }
+function inFarm(k, gx, gy) { const fid = G.farmOn(k), d = fid && farmShift(fid) || [0, 0]; return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0] - d[0], gy - FARM_ZONE[1] - d[1]) < FARM_ZONE[2]; }
 const dusk = () => { const h = dayPhase().h; return h >= 17.5 || h < 5.5; };
 function shrub(x, y, s, leaf, dots, dotCol, seed) {   // a small native bush: clustered leaf blobs, with flowers when it has filled out
   shadow(x, y, 14 * s, 4 * s);
@@ -5144,7 +5362,7 @@ function farmItems(items, now) {   // every farm's beds, plants, props and edge,
         if (ready && j % 3 === 0) { const ph = ((now / 1000 + j * 1.7) % 5) / 5; if (ph < 0.14) twinkle(x + 8, y - 38, Math.sin(ph / 0.14 * Math.PI), 2.2); } }); });   // ripe for picking: an occasional glint, never a glow
     const ne = L.edge.length; L.edge.forEach(([gx, gy, kind], j) => { const a = sstep((j + 0.1) / ne, (j + 0.6) / ne, edge); if (a <= 0) return;
       put(gx, gy, kind === 'clover' || kind === 'puddle', (x, y) => { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(FARM_S, FARM_S); if (!farmPainted(kind, est, 1, j, now)) FARM_EDGE[kind](0, 0, est, j, now); ctx.restore(); }); });
-    const h = dayPhase().h, [cx, cy] = [FARM_ZONE[0], FARM_ZONE[1] - 0.02];   // the creatures the farm brings in
+    const h = dayPhase().h, fd = farmShift(fid) || [0, 0], [cx, cy] = [FARM_ZONE[0] + fd[0], FARM_ZONE[1] - 0.02 + fd[1]];   // the creatures the farm brings in
     if (st >= 2 && ['lavender', 'herbs'].includes(C.farms.list[fid].look) && h >= 8 && h < 18) put(cx, cy, false, (x, y) => HEAL_DRAW.bees(x, y, 1, {}, now));
     if (est >= 1 && C.farms.list[fid].look === 'flax' && h >= 9 && h < 17) put(0.90, 0.68, false, (x, y) => HEAL_DRAW.butterflies(x, y, 1, {}, now));
     if (est >= 1 && C.farms.list[fid].look === 'veg') put(0.88, 0.88, false, (x, y) => { const im = healPic('vis-frog'); if (im) { const hh = 14, w = hh * im.width / im.height; ctx.drawImage(im, x - w / 2, y - hh - Math.max(0, Math.sin(now / 600)) * 3, w, hh); } });
@@ -5221,6 +5439,8 @@ function jobSpot(job, g) {
   if (d.at === 'home') return null;
   const tk = G.s.tasks[job.id], fs = G.folkState(d.folk), tile = d.home ? tk && tk.tile : fs && fs.tile; if (!tile) return null;
   if (d.folk === 'juniper' && job.id.startsWith('trade:')) return glob('1,0', 0.30, 0.40);
+  if (G.folkDef(d.folk).cart && job.id.startsWith('trade:')) { const tk = G.s.tasks[job.id], help = g && tk && tk.helper === g.who, n = d.ovenStep != null ? 'log' : 'shop';   // Tobias's log and workshop: one gnome each side
+    return n === 'log' ? (help ? tobiasSpot('log', -0.13, 0.10) : tobiasSpot('log', 0.14, 0.12)) : (help ? tobiasSpot('shop', -0.10, 0.12) : tobiasSpot('shop', 0.12, 0.10)); }
   if (G.folkDef(d.folk).wagon && job.id.startsWith('trade:')) { const tk = G.s.tasks[job.id], help = g && tk && tk.helper === g.who; return help ? mabelSpot('oven', -0.04, 0.12) : mabelSpot('oven', 0.09, 0.08); }   // building Mabel's oven: the one helping works from the other side
   if (!d.home && G.folkDef(d.folk).building.site === 'stream' && job.id.startsWith('trade:')) { const [bx, by] = buildSpot(d.folk); return [bx - 0.12, by + 0.06]; }
   return glob(tile, ...(d.home ? [LOT.home[0] + 0.16, LOT.home[1] + 0.2] : [LOT.build[0] - 0.12, LOT.build[1] + 0.06]));
@@ -5289,7 +5509,7 @@ function frame(now) {
   makeItems(items, now); bed2Items(items, now);
   herbItems(items);
   compostItems(items); workCornerItems(items);   // v104 (round twelve note 11): the saved pile is never drawn (it looked like the rubbish that was just cleared)
-  animalItems(items, now);
+  animalItems(items, now); quietItems(items, now);
   festItems(items, now);
   layExtraItems(items);
   if (window.FOREST) { forestItems(items); forestPlantItems(items); homeYardItems(items); }
@@ -5435,6 +5655,7 @@ function tapAt(cx, cy, wx, wy) {
   // little finds and offerings first (small, on top)
   for (const o of [...G.s.secrets.out]) if (hit(o.screen, wx, wy)) { const d = G.findSecret(o.id); if (d) { float('✦ a little find', o.screen.x, o.screen.y); return openSecret(d.id, true); } }
   for (const o of [...G.s.offers].reverse()) if (o.keep && hit(o.screen, wx, wy)) { G.gather(o.id); return openKeepsake(o.keep, true); }   // an animal's thank-you
+  if (C.quiet && C.quiet.on && quietTap(wx, wy)) return;
   if (BABY_SEED.screen && hit(BABY_SEED.screen, wx, wy)) { const [x, y] = [BABY_SEED.screen.x, BABY_SEED.screen.y]; float('♥', x, y - 20); return toast(C.animals.babyTap); }
   for (const o of [...G.s.offers].reverse()) if (hit(o.screen, wx, wy)) { G.gather(o.id); float(`+1 ${C.resources[o.kind].name}`, o.screen.x, o.screen.y); driftHome(o); return; }
   if (bed2Shown() >= 1) { const [bx, by] = toWorld(...bed2Pt(0.5, 0.5)); if (Math.hypot((wx - bx) / 125, (wy - by + 6) / 62) < 1 && !stakeHit(cx, cy)) return openSeedbed('bed2'); }   // v99: the second bed
@@ -5442,8 +5663,9 @@ function tapAt(cx, cy, wx, wy) {
   for (const fd of G.s.village.finds) if (hit(fd.screen, wx, wy)) { const st = G.questStep(fd.folk), f = G.folkDef(fd.folk); G.found(fd.id); float('✓ found', fd.screen.x, fd.screen.y); toast(`You found ${st.find.name}.`); return openFolk(f.id); }
   for (const p of [...folkOnLand].reverse()) if (hit(p.screen, wx, wy)) return G.folkState(p.f.id) ? openFolk(p.f.id) : openTraveller();
   if (G.s.village.traveller && hit(CAMP.screen, wx, wy)) return openTraveller();
-  for (const [fid, fs] of Object.entries(G.s.village.folk)) { const f = G.folkDef(fid); if (f.screenHome && hit(f.screenHome, wx, wy)) return openFolk(fid); }
+  if (!(window.FOREST && gnomes.some(g => hit(g.screen, wx, wy)))) for (const [fid, fs] of Object.entries(G.s.village.folk)) { const f = G.folkDef(fid); if (f.screenHome && hit(f.screenHome, wx, wy)) return openFolk(fid); }   // v126: the forest look's bigger homes never hide a gnome walking past the front
   if (mabelSeen()) for (const n of ['wagon', 'oven']) { const q = mabelPiece(n); if (!q || q.hide || (n === 'oven' && mabelA(q) <= 0)) continue; const [x, y] = toWorld(...mabelSpot(n)); if (hit({ x, y, w: n === 'wagon' ? 200 : 90, h: q.h }, wx, wy)) return openFolk('mabel'); }   // her wagon and oven open her page
+  if (tobiasSeen()) for (const n of ['log', 'shop', 'cart']) { const q = tobiasPiece(n); if (!q || q.hide || tobiasA(q) <= 0) continue; const [x, y] = toWorld(...tobiasSpot(n)); if (hit({ x, y, w: n === 'log' ? 260 : 190, h: q.h }, wx, wy)) return openFolk('tobias'); }   // his log, workshop and cart open his page
   if (PLATY.on && hit(PLATY.on.screen, wx, wy)) { const isNew = G.noteVisitor('platypus'); float(isNew ? '✎ new entry' : '✎', PLATY.on.screen.x, PLATY.on.screen.y); return openGreeting('platypus', isNew); }
   if (visitor && hit(visitor.screen, wx, wy)) {
     if (visitor.trouble) return openHelp();
@@ -5904,6 +6126,7 @@ sheet.addEventListener('click', e => {
   if (a === 'beat') return openBeat(id, true);
   if (a === 'beatdone') { closeSheet(); if (id === 'mouseSock') gnomeSays('him', 'Have you seen my other sock?'); return; }
   if (a === 'keepsake') return openKeepsake(id);
+  if (a === 'carrotlegs') return openCarrotLegs(false);
   if (a === 'tbeat') { closeSheet(); const b = G.testBeat(); if (!b) toast('Every animal beat has happened.'); return; }
   if (a === 'pagedone') { closeSheet(); if (id === '3.4' || id === '3.0') { const t = id === '3.0' ? 'house1' : 'leanto'; if (G.taskView(G.taskDef(t)).state === 'ready') return openTasks(t); } return; }
   if (a === 'lesson') return openLesson(isNaN(+id) ? id : +id, true);
@@ -5922,6 +6145,8 @@ sheet.addEventListener('click', e => {
   if (a === 'tfinish') { G.finishAll(); toast('Every job finished.'); }
   if (a === 'tpack') { G.fillPack(); toast("Store filled up."); }
   if (a === 'askyes') return askYes();
+  if (a === 'tquiet') { G.s.flags.quietAt = G.now() - 4 * 86400000; const q = G.qs(); q.walkDay = null; q.newAt = 0; q.carrotSure = true; momentsToday().walk = false; G.save(); closeSheet(); return toast(G.walkPlaces().length ? 'The quiet weeks have begun. Look for a walk on a quiet day, the frogmouth in the oak after dark, and a surprise in the next carrots.' : 'The quiet weeks have begun, but no healed place is ready for a walk yet (the old camp needs its first green).'); }
+  if (a === 'twalk') { if (!G.s.flags.quietAt) G.s.flags.quietAt = G.now() - 4 * 86400000; const q = G.qs(); q.walkDay = null; q.newAt = 0; momentsToday().walk = false; WALK_FORCE = true; endMoment('test'); closeSheet(); return toast(G.walkPlaces().length ? 'They will set off as soon as they are both free.' : 'No healed place is ready for a walk yet.'); }
   if (a === 'tvisit') { closeSheet(); const n = G.nextAnimal(); if (n) spawnVisitor(G.visitorDef(n.id), n); else toast('No animal is due just now.'); return; }
   if (a === 'tsecret') { closeSheet(); const o = G.spawnSecret(); if (o) { const [x, y] = toWorld(...glob(o.tile, o.gx, o.gy)); cam.x = x; cam.y = y; } else toast('Every little find has been found.'); return; }
   if (a === 'secret') return openSecret(id);
@@ -5947,6 +6172,7 @@ function openTest() {
   <h3>Speed things up</h3><p><button class="act" data-a="tfinish">Finish every job now</button></p><p><button class="act" data-a="tpack">Fill the store (20 of everything)</button></p>
   <h3>Finish line</h3><p><button class="act${G.lineOn() ? '' : ' quiet'}" data-a="tline">${G.lineOn() ? 'Turn the finish line off here' : 'Turn the finish line on here'}</button></p><p class="meta">The real garden only wakes the finished patches (${C.finishLine.tiles.length} so far) and no traveller comes. This sandbox shows the whole valley unless you turn the line on.</p>
   <h3>Call someone</h3><p><button class="act" data-a="tvisit">Next animal moment</button> <button class="act" data-a="ttrav">A traveller arrives</button> <button class="act" data-a="tsecret">Hide a little find</button> <button class="act" data-a="tplaty">The platypus (dawn only, normally)</button></p>
+  <h3>The quiet weeks (preview)</h3><p class="meta">Walks together, the frogmouth in the oak at night, a carrot with legs, Clover on the bench. Normally only once everything inside the finish line is done.</p><p><button class="act" data-a="tquiet">Start the quiet weeks now</button> <button class="act" data-a="twalk">A walk together now</button></p>
   <h3>Seasons</h3><p>${['spring', 'summer', 'autumn', 'winter'].map(k => `<button class="act${season() === k ? '' : ' quiet'}" data-a="tseason" data-id="${k}">${C.seasons[k].name}</button>`).join(' ')} <button class="act quiet" data-a="tseason" data-id="">The phone's own</button></p>
   <h3>The animals' stories</h3><p><button class="act" data-a="tbeat">Skip to the next animal beat</button></p><p class="meta">${C.animals.beats.filter(b => G.beatDone(b.id)).length} of ${C.animals.beats.length} beats so far. It ignores the season and the hour, and makes the job or home it waits on finished.</p>
   <h3>The festival</h3><p><button class="act" data-a="tfest" data-n="0">Start the festival plans now</button> <button class="act" data-a="tfest" data-n="1">Festival night now</button></p>
@@ -6202,6 +6428,7 @@ function journalPages() {   // every section: its name, tab picture, one line fo
     let fd = `<h2>Little treasures<small>${nf} of ${C.secrets.length} finds${kept.length ? ` · ${kept.length} gift${kept.length > 1 ? 's' : ''}` : ''}</small></h2><p class="meta">${nf ? 'Pressed between the pages. Tap one to look again.' : 'Tiny things hide in the healed grass. Watch for a glint.'}</p><div class="finds">`;
     for (const d of C.secrets) { const f = G.s.secrets.found[d.id]; fd += f ? `<button class="find" data-a="secret" data-id="${d.id}"><img src="sprites/kit/secrets-${d.pic}.webp" alt=""></button>` : `<span class="find unseen">?</span>`; }
     fd += `</div>`;
+    if (C.quiet && C.quiet.on && G.qs().carrot) fd += `<h3>On the windowsill</h3><div class="slist"><button data-a="carrotlegs">${cap(C.quiet.carrot.name)}</button></div>`;
     if (kept.length) fd += `<h3>Gifts</h3><div class="slist">${kept.map(id => `<button data-a="keepsake" data-id="${id}">${C.animals.gifts[id].name}</button>`).join('')}</div>`;
     return fd; } });
   P[0].html = () => `<div class="bktitle"><div class="faces"><img src="sprites/face-him.webp" alt=""><img src="sprites/face-her.webp" alt=""></div><h2>Our Book<small>kept by Wendel and Hazel</small></h2></div><p class="bkch">Contents</p>`
@@ -6360,6 +6587,11 @@ function openKeepsake(id, fresh) {   // an animal's thank-you, picked up from th
   openSheet('keepsake', `<div class="jpage card"><p class="meta" style="margin:0">${fresh ? 'Left on the doorstep' : 'A gift, kept in the journal'}</p><div class="por big pad">${art('gift-' + id) ? `<img src="sprites/gift-${id}.webp" alt="">` : ASSETS['icon-' + k] || art('icon-' + k) ? `<img src="sprites/icon-${k}.webp" alt="">` : `<span>${C.resources[k].icon}</span>`}</div><h2>${g.name}</h2><p class="lore">${g.line}</p>
     <p class="meta">From ${animalName(id)}${fresh ? ` · ${Object.entries(g.give).map(([r, n]) => `+${n} ${C.resources[r].name}`).join(', ')}` : ''}</p></div>
     <p style="text-align:center">${fresh ? `<button class="act" data-a="close">Keep it</button>` : `<button class="act quiet" data-a="journal">Back to the journal</button>`}</p>`);
+}
+function openCarrotLegs(fresh) {   // the quiet weeks (sandbox preview): the carrot with legs, kept on the windowsill
+  const Q = C.quiet.carrot;
+  openSheet('keepsake', `<div class="jpage card"><p class="meta" style="margin:0">${fresh ? 'Out of the seed bed' : 'On the windowsill'}</p><div class="por big pad">${art('carrot-legs') ? `<img src="sprites/carrot-legs.webp" alt="">` : '<span>🥕</span>'}</div><h2>${cap(Q.name)}</h2><p class="lore">${Q.line}</p></div>
+    <p style="text-align:center">${fresh ? `<button class="act" data-a="close">Put it on the windowsill</button>` : `<button class="act quiet" data-a="journal">Back to the journal</button>`}</p>`);
 }
 function ourStoryHtml() {   // every page read so far, to read again, and the Wood spirit's lessons
   const seen = G.s.pages.seen, pages = C.story.pages.filter(p => p.id in seen), taught = [...C.story.lessons.filter(L => L.n in G.s.spirit.taught), ...Object.entries(C.heal.kinds).filter(([kind, K]) => K.lesson && G.healTaught(kind)).map(([kind, K]) => ({ n: 'heal:' + kind, title: K.lesson.title }))];
@@ -6522,6 +6754,7 @@ function storyPic(key, f) {   // a painted story picture (art slot story-<key>),
 function openStory(fid, kind) {
   const f = G.folkDef(fid);
   if (kind === 'wagon') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>A wagon on the old track</h2><p class="lore">${f.arrive}</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);   // 2027-01: Mabel's arrival, after the scene
+  else if (kind === 'cart') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>A cart on the old track</h2><p class="lore">${f.arrive}</p><p class="meta">Next job: ${f.building.steps[0].name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);   // 2027-01: Tobias's arrival, after the scene
   else if (kind === 'moved') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>${f.name} moved in</h2><p class="lore">${f.movedIn}</p><p class="meta">Next job: ${f.building.name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);
   else if (kind === 'arrived') openSheet('story', `<div class="jpage">${folkPor(f, true)}<h2>A traveller on the path</h2><p class="lore">${f.intro}</p>${G.wishOf(f.id) ? `<p class="lore">${G.wishText(f.id)}</p>` : ''}</div><p style="text-align:center"><button class="act" data-a="traveller">Go and see</button> <button class="act quiet" data-a="close">Later</button></p>`);
   else { const r = f.quest.reward; openSheet('story', `<div class="jpage">${storyPic(fid, f)}<h2>${f.quest.story.title}</h2><p class="lore" style="text-align:left">${f.quest.story.text}</p><p class="meta">The end of ${f.short}'s story. ${r ? 'A gift for you: ' + costHtml(r) : ''}</p></div><p style="text-align:center"><button class="act" data-a="close">Close the book</button></p>`); }
@@ -6621,11 +6854,11 @@ $('bPack').onclick = openPack; $('guideSkip').onclick = () => guideTo(4);
 $('guide').addEventListener('click', e => { if (e.target.closest('button[data-a="spiritok"]')) { $('guide').classList.remove('on'); $('guideSkip').style.display = ''; return; }   // v97 (round ten note 19): the Wood spirit's Thank you lives in this strip, not the sheet, so it was never heard
   const b = e.target.closest('button[data-a="guide"]'); if (!b) return; G.s.flags.guide = b.dataset.id === 'skip' ? 4 : 1; $('guideSkip').style.display = ''; guideTo(G.s.flags.guide); });   // v87: the hello's own buttons
 $('bTasks').onclick = () => { hidePointer('bTasks'); if (guideStep() === 4) guideTo(9); openTasks(); }; $('bMagic').onclick = openMagic; $('bJournal').onclick = () => { DPAGE = 0; openJournal(0); };   // v102: the book opens on its Contents page
-G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data === 'cloud')) startShower(8, 90); renderInv(kind === 'inv' && typeof data === 'string' ? data : null); renderHud(); if (kind === 'task' && data && data.done) { if (data.give) { const g = gnomes.find(g => g.who === data.who); if (g && g.screen && !g.inside) float(Object.entries(data.give).map(([k, n]) => `+${n} ${C.resources[k].name}`).join(' '), g.screen.x, g.screen.y - g.screen.h * 0.6); else toast(`${C.names[data.who]} brought in ${Object.entries(data.give).map(([k, n]) => `${n} ${C.resources[k].name}`).join(' and ')}.`); } else toast('Finished: ' + lcName(G.taskDef(data.id).name) + '.'); } if (kind === 'event') toast(data.text); if (kind === 'movein') toast(data.note);
+G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data === 'cloud')) startShower(8, 90); renderInv(kind === 'inv' && typeof data === 'string' ? data : null); renderHud(); if (kind === 'task' && data && data.done) { if (data.give) { const g = gnomes.find(g => g.who === data.who); if (g && g.screen && !g.inside) float(Object.entries(data.give).map(([k, n]) => `+${n} ${C.resources[k].name}`).join(' '), g.screen.x, g.screen.y - g.screen.h * 0.6); else toast(`${C.names[data.who]} brought in ${Object.entries(data.give).map(([k, n]) => `${n} ${C.resources[k].name}`).join(' and ')}.`); } else toast('Finished: ' + lcName(G.taskDef(data.id).name) + '.'); } if (kind === 'event') toast(data.text); if (kind === 'carrotlegs') setTimeout(() => openCarrotLegs(true), 1500); if (kind === 'movein') toast(data.note);
   if (kind === 'traveller' && data) { if (!sheetKind && windowFree() && G.s.flags.welcomed) { tookWindow(); openStory(data, 'arrived'); } else toast('A traveller has camped by the path.'); }   // v87: only if this visit has had no window yet
   if (kind === 'story') { if (!sheetKind && windowFree()) { tookWindow(); openStory(data.folk, data.kind); } else toast(`${cap(G.folkDef(data.folk).short)} has news. It is in the Journal.`); }
   if (kind === 'quest') btnAlert('bJournal', true);
-  if (kind === 'wagon') liveUntil = Math.max(liveUntil, performance.now() + 2000);   // 2027-01: Mabel's wagon: the scene starts on the next frame (wagonSceneItems)
+  if (kind === 'wagon' || kind === 'cart') liveUntil = Math.max(liveUntil, performance.now() + 2000);   // 2027-01: Mabel's wagon: the scene starts on the next frame (wagonSceneItems)
   if (kind === 'festival') { if (data === 'ready') toast(G.festText(C.festival.ready).replace('{when}', dayKeyOf(G.s.festival.at) === dayKeyOf(G.now()) ? 'tonight' : 'tomorrow evening')); else festCheck(); }
   if (kind === 'wish') { const f = G.folkDef(data), d = G.wishOpen(data); if (d) toast(`${f.short[0].toUpperCase() + f.short.slice(1)} has a wish: ${lcName(d.name)}.`); }
   if (kind === 'favour') { const f = G.folkDef(data); toast(`${f.short[0].toUpperCase() + f.short.slice(1)} could use a small favour.`); }

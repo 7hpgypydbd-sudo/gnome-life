@@ -284,6 +284,40 @@ const G = {
     const [d, [tile, gx, gy]] = can[(Math.random() * can.length) | 0], o = { id: d.id, tile, gx, gy };
     sc.out.push(o); this.dirty = true; return o;
   },
+  // ---- the quiet weeks (2027-01-02 sandbox preview, content.js CONTENT.quiet, docs/QUIET-WEEKS.md) ----
+  quietOn() { return !!(C.quiet && C.quiet.on); },
+  qs() { return this.s.quiet || (this.s.quiet = { walks: {}, walkDay: null, lastWalk: null, frog: 0, frogNight: null, carrot: 0 }); },
+  quietDays(t = now()) { const q = this.s.flags.quietAt; return q ? (t - q) / DAY() : -1; },   // days since everything inside the finish line was done (-1: not yet)
+  walkPlaces() {   // the healed places the two of them can stroll to
+    if (!this.quietOn()) return [];
+    return C.quiet.places.filter(p => this.s.tiles[p.tile] && this.stageIndex(p.tile) >= C.landStages.findIndex(x => x.key === p.stage) && this.lineOk(p.if)
+      && (!p.mabel || this.settled().includes('mabel')) && (!p.healed || this.healAt(p.tile) >= this.healSteps(p.tile).length) && (!p.kind || (this.s.tiles[p.tile].kind === p.kind && !Object.values(this.s.village.folk).some(f => f && f.tile === p.tile))));   // healed: the patch's whole chain is done (the pond is full)
+  },
+  walkPick(t = now()) {   // today's walk, or null: once a day, a new place first (in the list's order), else an old favourite (not yesterday's)
+    const q = this.qs(); if (q.walkDay === dayKey(t) || this.quietDays(t) < 0) return null;   // once the work inside the line is done: time for walks
+    const P = this.walkPlaces(); if (!P.length) return null;
+    const fresh = P.find(p => !q.walks[p.id]); if (fresh && (!q.newAt || t - q.newAt >= (C.quiet.newGap - 0.25) * DAY())) return fresh;   // a new place every couple of days, so there is one to look forward to
+    const seen = P.filter(p => q.walks[p.id]), old = seen.length > 1 ? seen.filter(p => p.id !== q.lastWalk) : seen; return old.length ? old[(Math.random() * old.length) | 0] : fresh;
+  },
+  walked(id, t = now()) { const q = this.qs(), first = !q.walks[id]; q.walks[id] = (q.walks[id] || 0) + 1; if (first) q.newAt = t; q.walkDay = dayKey(t); q.lastWalk = id; this.dirty = true;
+    const p = C.quiet.places.find(x => x.id === id); if (first && p) this.note(`Wendel and Hazel walked over to ${p.name} together, just to sit for a while.`); return first; },
+  walkedToday(t = now()) { const q = this.qs(); return q.walkDay === dayKey(t) ? C.quiet.places.find(x => x.id === q.lastWalk) : null; },
+  frogmouthTonight(t = now()) {   // is the frogmouth in the oak tonight? (the first quiet evening after a few days, then some evenings)
+    if (!this.quietOn()) return false;
+    const F = C.quiet.frogmouth, h = new Date(t).getHours(), q = this.qs();
+    if (!(h >= F.hours[0] || h < F.hours[1])) return false;
+    if (this.landStage('0,0').key !== C.landStages[C.landStages.length - 1].key || this.quietDays(t) < F.afterDays) return false;
+    if (!q.frog) return true;
+    const night = dayKey(t - (h < 12 ? DAY() : 0)); if (q.frogNight === night) return true;   // the night you found it, it stays
+    const n = Math.floor((t - (h < 12 ? DAY() : 0)) / DAY()), r = Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;   // the same answer all night
+    return r < F.chance;
+  },
+  findFrogmouth(t = now()) { const q = this.qs(), first = !q.frog, h = new Date(t).getHours(); q.frog = q.frog || t; if (first) q.frogNight = dayKey(t - (h < 12 ? DAY() : 0)); this.dirty = true;
+    if (first) { this.noteVisitor('frogmouth'); this.note(C.quiet.frogmouth.found); } return first; },
+  carrotLegs(t = now()) {   // at a carrot harvest: the carrot with legs? (once, in the quiet weeks)
+    if (!this.quietOn() || this.qs().carrot || (!this.qs().carrotSure && (this.quietDays(t) < C.quiet.carrot.afterDays || Math.random() > C.quiet.carrot.chance))) return false;   // carrotSure: the test panel
+    this.qs().carrot = t; this.note(C.quiet.carrot.line); return true;
+  },
   findSecret(id) {
     const sc = this.s.secrets, i = sc.out.findIndex(o => o.id === id); if (i < 0) return null;
     sc.out.splice(i, 1); sc.found[id] = now(); const d = C.secrets.find(x => x.id === id);
@@ -368,6 +402,7 @@ const G = {
     if (this.done('compost')) got.seed = (got.seed || 0) + 1;   // the compost heap makes the soil rich: one extra seed every harvest
     this.give(got); this.addGreen(c.green, this.bedSel === 'bed2' ? 'garden' : 'yard'); p.grown++;   // v99: the new bed's crops green the garden patch (note 34)
      this.s.flags['picked:' + p.crop] = true; const spare = this.pantryTrim(who);
+    if (p.crop === 'carrot' && this.carrotLegs()) this.emit('carrotlegs');   // the quiet weeks: a carrot with legs (sandbox preview)
     const id = p.crop; p.crop = null; p.stage = null; p.readyAt = 0; p.nibbled = false; this.s.flags.firstpick = true;   // the first crop opens up the home jobs
     if (id === 'wheat') this.note(`${C.names[who]} cut the wheat and carried the sheaves over to Mabel's oven. Two warm loaves came back, and the ground remembers a little more of how to grow.`); else   // 2027-01: Mabel's wheat
     this.note(id === 'pumpkin' && !this.s.flags.pumpkin ? 'A pumpkin nearly as big as Wendel. He says it is for the festival, and will not hear otherwise. Hazel has saved every seed.'
@@ -602,7 +637,7 @@ const G = {
   patchOpen(patch) {   // can this patch have little makes yet? the yard after the first harvest; the garden once open; the old track once out of the mist
     if (patch === 'yard') return this.done('workcorner') || (!!this.s.flags.firstpick && !!this.s.flags.wishIntro);   // round thirteen note 4: the wish list starts when Wendel's work corner is finished (somewhere to make things); a garden that already had its list keeps it
     if (patch === 'garden') return this.gardenOpen();
-    const k = C.makes[patch].tile; return !!this.s.tiles[k] && !Object.values(this.s.village.folk).some(f => f.tile === k);
+    const k = C.makes[patch].tile; return !!this.s.tiles[k] && !Object.values(this.s.village.folk).some(f => f.tile === k && !f.wagon);   // Mabel's wagon shares the old camp, so its wish list stays
   },
   makeOpen(d) {   // has this make come up yet? its patch is open and green enough, it's the right season, and anything it needs is there
     const s = this.s, k = this.makeTile(d); if (!this.patchOpen(d.make)) return false;
@@ -614,15 +649,20 @@ const G = {
   makesCount(patch) { const all = C.tasks.filter(d => d.make === patch && !d.season && !d.retired); return { done: all.filter(d => this.done(d.id)).length, total: all.length }; },
   reveal(k) {   // bare neighbours appear around a greened tile (max 2 at a time so the map grows gently); only from chapter four on
     if (!this.pageHappened('3.5')) return;   // before that it's just the yard and the garden (storyTick)
-    const F = this.s.flags, gap = this.gameDay() > 30 ? (this.pace().patchGap || 0) * DAY() : 0, max = gap ? 1 : 2;   // v81: from month two, one new patch every few days (the rest wait in F.mist and come later, mistTick)
+    const F = this.s.flags, line = this.lineOn(), gap = this.gameDay() > 30 ? (this.pace().patchGap || 0) * DAY() : 0, max = (gap || line) ? 1 : 2;   // v81: from month two, one new patch every few days (the rest wait in F.mist and come later, mistTick)
+    // "Fit Mabel and the new patches together" (2027-01): inside the finish line, one new patch per patch that greens, so the valley wakes
+    // one piece at a time instead of three at once; the others wait their turn in F.wake, and the next patch to green brings one out (mistTick too, after a few days)
     if (gap && now() < (F.mistAt || 0) + gap) { F.mist = F.mist || []; if (!F.mist.includes(k)) F.mist.push(k); return; }
     const [x, y] = k.split(',').map(Number); let n = 0;
-    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-      const kk = `${x + dx},${y + dy}`; if (this.s.tiles[kk] || n >= max || Math.abs(x + dx) > 2 || Math.abs(y + dy) > 2) continue;
+    const L = C.finishLine.tiles, rank = ([dx, dy]) => { const i = line ? L.indexOf(`${x + dx},${y + dy}`) : 0; return i < 0 ? 99 : i; };   // inside the line, in the line's order (the creek before the wattle grove)
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]].sort((a, b) => rank(a) - rank(b))) {
+      const kk = `${x + dx},${y + dy}`; if (this.s.tiles[kk] || Math.abs(x + dx) > 2 || Math.abs(y + dy) > 2) continue;
       if (this.beyondLine(kk)) continue;   // the finish line: this patch is not finished yet, so it keeps dreaming
       if (y + dy < -1 && !this.done('bridge')) continue;   // the far side of the stream waits for the bridge
+      if (n >= max) { if (line) { F.wake = F.wake || []; if (!F.wake.includes(kk)) F.wake.push(kk); } continue; }
       this.s.tiles[kk] = { state: 'revealed', green: 0, kind: this.tileKind(kk) }; n++;
     }
+    if (!n && line) n = this.wakeNext();   // nothing new round this one: a patch that was waiting its turn wakes instead
     if (n) { F.mistAt = now(); this.note('More of the valley has woken up round the mended patch.'); }
     else if (gap && F.mist) F.mist = F.mist.filter(x => x !== k);   // nothing left to show round this one
   },
@@ -638,7 +678,8 @@ const G = {
   beyondLine(k) { return this.lineOn() && !C.finishLine.tiles.includes(k); },
   lineDone() {   // month-one review 2: everything inside the finish line is really done (the "to be continued" card waits for this)
     if (!this.pageHappened('3.5')) return false;
-    for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && this.healAt(k) < this.healSteps(k).length) return false; }
+    for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && !this.healClaimed(k) && this.healAt(k) < this.healSteps(k).length) return false; }   // a neighbour's corner (Tobias's) stops its jobs when he comes
+    for (const f of C.finishLine.folk) if (!this.done('trade:' + f)) return false;   // each neighbour inside the line is settled and their trade building is up (Mabel: her oven)
     for (const [patch, M] of Object.entries(C.makes)) {   // each patch has reached its last wish-list stage, and nothing on the list is left to make
       if (!C.finishLine.tiles.includes(M.tile)) continue;
       const top = Math.max(...Object.keys(M.lines).map(st => C.landStages.findIndex(x => x.key === st)));
@@ -1042,7 +1083,8 @@ const G = {
     const held = this.lineOn() && !C.finishLine.folk.includes(v.queue[0]);   // the finish line: nobody comes up the track until their patch is finished
     if (!held && !v.traveller && v.queue.length && t >= v.nextAt && this.gameDay(t) >= (this.pace().arrive[Object.keys(v.folk).length] || 0) && (this.needMet(V.firstAfter) || /village|test/.test(location.hash))) {
       const nf = this.folkDef(v.queue[0]);
-      if (nf && nf.wagon) this.wagonArrives(v.queue.shift(), t);   // 2027-01: Mabel brings her own home
+      if (nf && nf.wagon) { if (this.wagonReady(nf, t)) this.wagonArrives(v.queue.shift(), t); }   // 2027-01: Mabel brings her own home
+      else if (nf && nf.cart) { if (this.cartReady(nf, t)) this.cartArrives(v.queue.shift(), t); }   // 2027-01: the carter mice bring Tobias on his timber cart
       else {
       v.traveller = { id: v.queue.shift(), at: t }; v.traveller.want = this.wishLot();   // they name the patch they'd like to live on
       const f = this.folkDef(v.traveller.id); this.note(`A traveller has camped by the path: ${f.name}, ${f.trade}.`); if (v.traveller.want) this.note(this.wishText(f.id)); this.emit('traveller', v.traveller.id);
@@ -1130,6 +1172,31 @@ const G = {
     v.queue.push(tr.id); v.traveller = null; v.nextAt = now() + C.village.waveGapDays * DAY();
     this.note(`${this.folkDef(tr.id).name} packed up and went on along the road, waving.`); this.emit('traveller', null); return true;
   },
+  wagonReady(f, t) {   // "Fit Mabel and the new patches together": the lantern of page 3.5 arrives the next morning ("by morning it had come all the way up"),
+    // and only once the stone circle she parks in has been mended (the old camp at first green), so the wagon never stands in the loggers' ash
+    const tl = this.s.tiles[f.wagon], read = this.s.pages.seen['3.5'];
+    if (!tl || tl.state !== 'green') return false;
+    if (read && dayKey(read) === dayKey(t)) return false;
+    if (this.s.pages.cards.some(c => c.k === 'page') || t - (this.s.flags.pageAt || 0) < 2 * 60 * MIN) return false;   // one voice at a time: not on top of a story page (the toadstool's mice)
+    return new Date(t).getHours() >= 6;
+  },
+  cartReady(f, t) {   // 2027-01 (Tobias, idea A): the carter mice bring him once his corner (the felled gum, 2,1) is at first green and Mabel's oven
+    // is lit. The day before, a lantern shows far down the old track again (the same cue as Mabel's); the cart comes the next morning, never
+    // on top of a story page
+    const s = this.s, tl = s.tiles[f.cart], F = s.flags;
+    if (!tl || tl.state !== 'green' || !this.done('trade:mabel')) return false;
+    if (!F.cartLantern) { F.cartLantern = t; this.note('A lantern is bobbing far down the old track again, the way Mabel\'s did. Mabel looks up from her oven and smiles.'); return false; }
+    if (dayKey(F.cartLantern) === dayKey(t)) return false;
+    if (s.pages.cards.some(c => c.k === 'page') || t - (F.pageAt || 0) < 2 * 60 * MIN) return false;
+    return new Date(t).getHours() >= 6;
+  },
+  cartArrives(fid, t) {   // Tobias lives by the felled gum from the moment he comes (no tent, no home job): index.html plays the cart coming up the
+    // track as a scene the next time the garden is looked at (fs.cart.seen), then opens his page. His home is built in the steps of building.steps.
+    const v = this.s.village, f = this.folkDef(fid);
+    v.folk[fid] = { tile: f.cart, since: t, giftDay: '', q: -1, waitUntil: 0, cart: { at: t, seen: false } };
+    v.nextAt = t + C.village.gapDays * DAY();
+    this.note(`${f.name}, ${f.trade}, came up the old track on a timber cart and stopped by the old felled gum.`); this.emit('cart', fid);
+  },
   wagonArrives(fid, t) {   // 2027-01 (Bryce's design): a neighbour who brings their own home (Mabel's wagon). No tent and no home job: the carter mice
     // pull the wagon into the loggers' old stone circle and she lives there from that moment. index.html plays the arrival as a scene
     // the next time the garden is looked at (fs.wagon.seen), then opens her page.
@@ -1145,7 +1212,8 @@ const G = {
       if (v.traveller && v.traveller.id === fid) v.traveller = null;
       v.nextAt = now() + C.village.gapDays * DAY();
       this.note(`${f.name} has moved in.`); this.emit('story', { folk: fid, kind: 'moved' });
-    } else if (id.startsWith('trade:')) { this.note(d.doneLine && !d.ovenStep && d.ovenStep !== 0 ? d.doneLine : `${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
+    } else if (id.startsWith('trade:') && f.cart && d.ovenStep === f.building.steps.length - 1) { this.note(`${f.name} has moved into the old log.`); this.emit('story', { folk: fid, kind: 'moved' }); }   // Tobias: the green door is hung
+    else if (id.startsWith('trade:')) { this.note(d.doneLine && !d.ovenStep && d.ovenStep !== 0 ? d.doneLine : `${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
     else if (d.quest) this.questNext(fid);
   },
   questStep(fid) { const fs = this.folkState(fid); return fs && fs.q >= 0 ? this.folkDef(fid).quest.steps[fs.q] || null : null; },
@@ -1251,8 +1319,13 @@ const G = {
     if (w === 'toadWalked') return !!s.flags.toadWalk && t - s.flags.toadWalk >= 45000;   // index.html TOAD_WALK
     return false;
   },
+  wakeNext() {   // the next patch waiting its turn inside the finish line (reveal); 1 if one woke
+    const F = this.s.flags; while (F.wake && F.wake.length) { const kk = F.wake.shift(); if (this.s.tiles[kk] || this.beyondLine(kk)) continue; this.s.tiles[kk] = { state: 'revealed', green: 0, kind: this.tileKind(kk) }; return 1; } return 0;
+  },
   mistTick(t) {   // v81: a patch that was held back in the mist comes out once the gap is up (one at a time)
-    const F = this.s.flags; if (!F.mist || !F.mist.length || t < (F.mistAt || 0) + (this.pace().patchGap || 0) * DAY()) return;
+    const F = this.s.flags;
+    if (F.wake && F.wake.length && t >= (F.mistAt || 0) + (this.pace().patchGap || 3) * DAY() && this.wakeNext()) { F.mistAt = t; this.note('More of the valley has woken up round the mended patch.'); }   // a patch waiting its turn wakes anyway after a few days
+    if (!F.mist || !F.mist.length || t < (F.mistAt || 0) + (this.pace().patchGap || 0) * DAY()) return;
     this.reveal(F.mist.shift());   // nothing left round that one: the next one gets its turn on a later tick
   },
   storyTick(t) {
@@ -1269,6 +1342,7 @@ const G = {
     if (!s.tiles['1,0'] && (this.campWakes(t) || (this.gardenOpen() && !s.flags.gardenRush) || this.pageHappened('3.5'))) {   // round fourteen pace plan A: only once the garden is finished (no longer when the yard reaches meadow), so the patches come one after another
         // round fourteen note 9b (Bryce picked 2026-11-18): the camp also wakes once the garden is finished, a couple of minutes after the frog-at-the-pond moment, whichever comes first
       s.tiles['1,0'] = { state: 'revealed', green: 0, kind: this.tileKind('1,0') }; this.note(this.pageHappened('3.5') ? 'The loggers\' old camp has woken up. A lantern is bobbing up the old track towards it.' : 'The loggers\' old camp past the yard has woken up. Wendel says a fire ring means somebody once sat by it.'); this.emit('reveal', '1,0'); }
+    if (!s.flags.quietAt && this.quietOn() && this.lineDone()) s.flags.quietAt = t;   // the quiet weeks start when everything inside the finish line is done (sandbox preview)
     if (this.lineOn() && !s.flags.lineCard && this.lineDone()) { s.flags.lineCard = t; P.cards.push({ k: 'line', at: t }); this.emit('card'); }   // the finish line: one "to be continued" card, once everything inside the line is really done (month-one review 2)
     if (this.pageHappened('3.5') && !s.flags.revealSwept) { s.flags.revealSwept = true; for (const k of Object.keys(s.tiles)) if (k !== '0,0' && s.tiles[k].state === 'green') this.reveal(k); }   // patches mended before chapter three ended show their neighbours now
     for (const [patch, M] of Object.entries(C.makes)) {   // Hazel's list: a patch reached a new stage, so new little makes are ready

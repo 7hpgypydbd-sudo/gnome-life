@@ -126,7 +126,7 @@ window.CONTENT = {
       blurb:'A flat stone dish on a stump. Put out seed or berries and see who comes. Some will come back.' },
     // the rabbit always comes for the first sprouts (game.js rabbitDue); only then is the fence offered
     { id:'fence', act:'build',   name:'Fence the seed bed', short:'fencing the bed', spine:true, who:'him', spot:'fence',       cost:{ twig:4 },           mins:10, green:0, magic:1,
-      needs:['bed', 'flag:rabbit'], blurb:'That rabbit helped itself to the sprouts. {who} fetches sticks from the stick pile and weaves a low fence all round the bed, a piece at a time, with a little gate, and something put out for it instead. It is only hungry.' },
+      needs:['bed', 'flag:rabbit'], blurb:'That rabbit helped itself to the sprouts. {who} fetches sticks from the stick pile and weaves a low fence all round the bed, a piece at a time, with a little gate. The rabbit is only hungry, after all.' },
 
     // --- chapter two: putting down roots (from page 2.1, the first harvest). The roof first, then the oak (round eleven note 13: the bench
     // is a home comfort now, not a step on the way, so it has no paper flag);
@@ -141,7 +141,7 @@ window.CONTENT = {
       blurb:'The loggers\' old log lies across the bottom of the yard, right in the way. Round by round it is sawn up and stacked on the woodpile. It will keep the fire going for weeks.',
       doneNote:'The old log is sawn up and stacked on the woodpile. The bottom of the yard is clear at last.' },
     { id:'sapling', name:'Plant the sapling out', short:'planting the sapling', spine:true, who:'her', act:'water', spot:'sapling',     cost:{ water:2, moss:2 },  mins:10, green:2, magic:3,
-      needs:['clear', 'roof'], blurb:'The little oak they carried from their old home is ready for real ground. Trees bring life back faster than anything. It will outlive us all.' },
+      needs:['clear', 'roof'], blurb:'The little oak has waited in its pot all the way up the hill. It is ready for real ground now, and trees bring life back faster than anything.' },
     // v99 (round ten note 18): Wendel's work corner comes early, beside the house: a frame of poles and bark where things get made before they are carried to their spot. The story's lean-to job (leanto) finishes it into his proper workshop.
     { id:'workcorner', name:'Knock up a work corner', short:'building the work corner', who:'either', act:'build', spot:'workcorner', cost:{ twig:3 }, mins:10, green:0, needs:['tile:0,1'],   // round fourteen note 3: it comes for a reason, the junk next door (the garden's first job waits for it)
       blurb:'"Look at all that junk next door," says Wendel. "Half of it is good! We need somewhere to sort it and make things from it." Four poles and a few sheets of bark beside the house: somewhere to saw, whittle and hammer.', doneNote:'Wendel\'s work corner. Things get made here, then carried to where they go.' },
@@ -157,7 +157,7 @@ window.CONTENT = {
       needs:['spring'], blurb:'An old loggers\' stump stands in the middle of the yard, dry as a bone. Whoever is free digs round its roots, rocks it loose, chops it into firewood and stacks it by the house, then fills in the hole. Their first proper firewood.',
       doneNote:'The old stump is gone, chopped and stacked by the house. Tonight there is proper firewood.' },
     { id:'rainbarrel', name:'Scrub the rain barrel', short:'scrubbing the barrel',   who:'either', spot:'barrel',        cost:{ twig:2, stone:1 },  mins:8,  green:0, needs:['house3'],   // round ten note 2 (Bryce: only once there is a PROPER roof): the bark-shingle roof, not the moss over the canvas
-      blurb:'Now there is a real roof, the rain runs off it in one place. The wagon\'s old water barrel, full of dead leaves and green with slime, gets scrubbed out and stood under a bark spout to catch it: soft rainwater a few steps from the door, for the herbs and the flower pots, instead of the long walk to the spring. Whoever is free will do it.' },
+      blurb:'Now there is a real roof, the rain runs off it in one place. The wagon\'s old water barrel gets scrubbed out and stood under a bark spout: soft rainwater a few steps from the door, instead of the long walk to the spring.' },
     { id:'herbs',   name:'Plant a herb corner', short:'planting herbs',        who:'her', act:'gather', spot:'herbs',       cost:{ seed:2, water:2, moss:1 }, mins:15, green:1, needs:['bed', 'flag:firstpick', 'heal:0,1:0'],   // round eleven note 5 (Bryce): the box is the old crate saved from the loggers' rubbish heap
       blurb:'The old crate from the loggers\' rubbish heap, scrubbed out and filled with good earth. Thyme, mint and the one parsley that will not die. Good for tea and for bees.' },
     { id:'compost', name:'Start a compost heap', short:'starting the compost',       who:'him', act:'dig', spot:'wheelbarrow', cost:{ twig:2, moss:3, water:1, carrot:1 }, mins:15, green:0, needs:['flag:firstpick'],
@@ -177,7 +177,7 @@ window.CONTENT = {
     { id:'house3', name:'Raise the roof and chimney', short:'raising the roof', spine:true, who:'him', act:'build', spot:'shelter', cost:{ twig:8, moss:6, stone:4 }, mins:480, green:0, needs:['house2'], alsoDone:'nameboard',
       blurb:'Bark shingles instead of patched canvas, and a stone chimney for a real hearth. After this, it is a house.' },
     { id:'leanto',  name:'Raise Wendel\'s workshop lean-to', short:'raising the workshop', spine:true, who:'him', act:'build', spot:'workcorner', cost:{ twig:8, moss:6, stone:4 }, mins:360, green:0, needs:['house1', 'page:3.4'],
-      blurb:'His work corner, made into a proper workshop: a bark roof, a bench, a hook for every tool and a little window for the stars. His mess lives in here now. Hazel is delighted.' },
+      blurb:'His work corner, made into a proper workshop: a bark roof, a bench, a hook for every tool and a little window for the stars. His bits and pieces live in here now, and the spare room stays spare.' },
     { id:'path',    name:'Lay a stepping-stone path', short:'laying the path',  who:'him', act:'dig', spot:'wheelbarrow', cost:{ stone:6 },          mins:240, green:0, needs:['doorstep', 'page:3.0'],
       blurb:'From the doorstep to the fire, so the grass can grow where the feet used to go.' },
     { id:'wildmeadow', name:'Sow the meadow strip', short:'sowing the meadow',    who:'her', act:'water', spot:'wheelbarrow', cost:{ seed:5, water:3 },  mins:360, green:3, needs:['bedwater', 'page:3.0', 'fence'],
@@ -197,7 +197,7 @@ window.CONTENT = {
       blurb:'Berries for jam, and berries for the birds. Mostly the birds.' },
     { id:'beehive', name:'Hang a hollow-log bee house', short:'hanging the bee house', who:'him', spot:'fence',     cost:{ twig:4, moss:2, acorn:2 }, mins:240, green:0, needs:['herbs', 'flag:garden'],
       blurb:'For the little native bees who live alone and sting almost never.' },
-    { id:'toadstools', name:'Coax a ring of toadstools', short:'coaxing toadstools', who:'her', act:'water', spot:'sapling',   cost:{ moss:4, water:2, light:2 }, mins:300, green:1, needs:['flag:garden'],
+    { id:'toadstools', name:'Start a ring of toadstools', short:'starting the toadstool ring', who:'her', act:'water', spot:'sapling',   cost:{ moss:4, water:2, light:2 }, mins:300, green:1, needs:['flag:garden'],
       blurb:'A little light, a lot of damp. The ring will be the best seat in the garden.' },
 
     // --- retired by the progression review (2026-10-27): no story around them (the seed tin is Hazel's mother's, page 1.4;
@@ -308,7 +308,7 @@ window.CONTENT = {
     { id:'letterbox', make:'track', stage:'meadow', at:[0.68, 0.92], name:'A letterbox on a post', short:'putting up the letterbox', who:'either', act:'build', cost:{ plank:2, feather:2 }, alt:{ twig:4, feather:2 }, mins:12, green:0,
       blurb:'For notes between neighbours. Hazel checks it twice a day.' },
     { id:'noticeboard', make:'track', stage:'meadow', at:[0.30, 0.86], name:'A village notice board', short:'putting up the notice board', who:'either', act:'build', cost:{ plank:3, feather:1, berry:1 }, alt:{ twig:5, feather:1, berry:1 }, mins:15, green:0,
-      blurb:'Lost: one pencil (Tobias). Found: one pencil (behind Tobias\'s ear).' },
+      blurb:'Lost: one pencil (Wendel). Found: one pencil (behind Wendel\'s ear).' },
     { id:'trough', make:'track', stage:'meadow', at:[0.92, 0.84], name:'A drinking trough for travellers', short:'filling the trough', who:'either', act:'dig', cost:{ stone:4, water:4 }, mins:15, green:0,
       blurb:'For visitors with four legs, or six.' },
 
@@ -385,9 +385,9 @@ window.CONTENT = {
             blurb:'A break from the heap. A fence round nothing, keeping nobody out. Post by post it comes up, and the good posts are stacked to fence a new bed one day.' },
           { id:'barrow', name:'Make a wheelbarrow', short:'making a wheelbarrow', cost:{ twig:2, stone:1 }, mins:15, act:'build', alsoDone:'barrow',
             blurb:'Two handles, a box of split boards and one wobbly wheel. It squeaks, but it will carry more junk in one go than the two of them could in ten.',
-            doneNote:'The wheelbarrow is made. One wheel squeaks; Wendel says it is singing. Now the rest of that heap can go.' },
+            doneNote:'The wheelbarrow is made. Its wheel squeaks; Wendel says it is singing. Now the rest of that heap can go.' },
           { id:'rubbish2', name:'Cart off the rest of the rubbish', short:'carting off rubbish', cost:{}, give:{ twig:1, stone:1 }, mins:15, act:'pickup', pair:true, barrow:true,
-            needs:['page:2.1'], waitLine:'"The rest of that heap can wait a day," says Hazel. "The seed bed comes first."',   // round fourteen pace plan A: part two of the garden comes with page 2.1
+            needs:['page:2.1'], waitLine:'"The rest of that heap can wait a little," says Hazel. "The seed bed comes first."',   // round fourteen pace plan A: part two of the garden comes with page 2.1
             blurb:'With the barrow, and the two of them, the rest of the heap goes in loads. One fills, one wheels it up to Wendel\'s work corner. Nothing is thrown away.',
             doneNote:'The loggers\' rubbish is all off the heap; only the bare mound is left. Hazel has her eye on the old crate for herbs.' },
           { id:'spoil', name:'Dig out the buried rubbish', short:'digging out the buried rubbish', cost:{}, mins:20, act:'dig', pair:true, barrow:true,
@@ -619,7 +619,7 @@ window.CONTENT = {
     coax: { name:'Coax a sprout',  cost:{ light:3 }, daily:true, short:'Hurries every watered bed, and wakes seed that is waiting.', blurb:'Hurries whatever is growing in every watered bed. Wakes seedlings waiting in their pots.' },
     rain: { name:'Call soft rain', cost:{ light:3 }, daily:true, short:'Waters the beds. Fills a hollow.', blurb:'Waters the seed beds and fills a waiting hollow. Helps mulch and creek work go twice as fast.' },
     wind: { name:'Ask the wind',   cost:{ light:2 }, daily:true, short:'Spreads new wildflowers.', blurb:'Carries seed: new wildflowers and tossed seed balls spread twice as fast.' },
-    legs: { name:'Give the toadstool legs', cost:{ light:2 }, blurb:'The big red toadstool has come up hard against the garden fence, right where Hazel wants her rows, and it is far too big to shift. Wendel and Hazel wish they could move it. Answer their wish: a little magic and it sprouts root legs and walks off to the garden\'s quiet far corner.', special:true },   // only shown while the toadstool still blocks the open garden
+    legs: { name:'Give the toadstool legs', cost:{ light:2 }, blurb:'The big red toadstool is right where Hazel wants her rows, and far too big to shift. Answer their wish: a little light, and it grows root legs and walks off to a quieter corner.', special:true },   // only shown while the toadstool still blocks the open garden
   },
 
   // Visitors for the journal. hours: [from,to) 24h; stage: min land stage key; task: only after that task is done.
@@ -712,7 +712,7 @@ window.CONTENT = {
                                      // and a neighbour's gift waits for room. Breakfast is bread and honey once there is honey (game.js mealTick).   // the pantry shelf holds about a dozen of each; at breakfast and supper the gnomes eat one thing from it (fix 3)
   rabbit: { after: 2,
     dish: 'A rabbit hopped up to the feeding dish and ate every last bit. Then it looked about for more.',
-    raid: 'The rabbit hopped into the seed bed and nibbled the tops off a few sprouts before Wendel could gently shoo it off. "Oh, you poor hungry thing," said Wendel. "All right. A fence, then, so we can share."',
+    raid: 'The rabbit hopped into the seed bed and nibbled the tops off a few sprouts before Wendel could gently shoo it off. It looked so thin that he hadn\'t the heart to be cross.',
     away: 'A rabbit came while you were away and nibbled a few of the sprouts. Wendel is already drawing a fence, a kind one, with a gate.',
     visits: [ 'The rabbit is back, nose pressed to the fence, looking at the sprouts.', 'The rabbit is asleep in the sun by the woodpile. Gerald the beetle does not approve.', 'The rabbit pinched a berry from the dish and sat there eating it, bold as anything.' ] },
   // the feeding dish (job "Set out a feeding dish"): put out seed or berries; whoever eats there on enough different days becomes a regular
@@ -764,9 +764,16 @@ window.CONTENT = {
   // of a raw one. The story still reaches page 3.5 (moving in); then, once everything inside the line is really done (game.js lineDone), one "to be continued" card. Add each patch as it is finished;
   // set on:false (or remove this) before release. The sandbox shows the whole valley unless its test panel turns the line on.
   finishLine: { on: true, tiles: ['0,0', '0,1', '1,0'], folk: [],
+    // 2027-01 "Fit Mabel and the new patches together": the next ring of the valley, ready but held back. next.on:false keeps the real
+    // garden as it is; the sandbox (and the pretend player's NEXT=1) always has it. Turning it on (Bryce's OK) adds these to the line.
+    next: { on: false, tiles: ['1,-1', '0,-1', '1,1', '2,0'], folk: ['mabel'] },
+    // 2027-01 "Tobias the carpenter's arrival" (Bryce picked idea A, "The mice come back"): the carter mice bring Tobias on a timber cart to the
+    // old felled gum below the camp (2,1). Held back like the next ring: tobias.on:false keeps the real garden as it is; the sandbox always has it
+    // (and the pretend player's TOBIAS=1). It needs the next ring on too, since Mabel comes first. Turning it on adds 2,1 and Tobias to the line.
+    tobias: { on: false, tiles: ['2,1'], folk: ['tobias'] },
     title: 'To be continued',
     text: [ 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the lantern coming up the old track will arrive in a later version.',
-            'Everything on this side of the line is done, and done well. The seed bed still wants sowing, the creatures still call by, and Wendel and Hazel have a home to enjoy together. Each time a new patch is finished, more of the valley will wake.' ],
+            'Everything on this side of the line is done, and done well. The seed beds still want sowing, the creatures still call by, and Wendel and Hazel have a home to enjoy together. Each time a new patch is painted, more of the valley wakes.' ],
     journal: 'The rest of the valley is still being painted, one patch at a time. Each one wakes in a later version.',   // month-one review 2: the early quiet sign, on the Journal's Our land page once the garden is awake
     pencil: 'Still in pencil: this part of the valley is still being painted. It wakes in a later version.',   // ...and when you tap a patch beyond the line
     button: 'Back to the garden' },
@@ -795,8 +802,8 @@ window.CONTENT = {
     // brings wheat seed for the beds (crops.wheat). Placement: index.html MABEL_AT (each piece movable in the layout tool).
     { id:'mabel', name:'Mabel Crumb', short:'Mabel', trade:'the baker', base:'her', look:{ hat:45, coat:205, s:1.04 }, home:'wagon', wagon:'1,0', door:'#4f74a8', icon:'🍞',
       intro:'A little wagon came rattling up the old track today, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat, flour to her elbows. "I go where an oven is needed," she said, "and you two, my dears, have no oven at all."',
-      arrive:'The lantern on the old track was hanging from a little wagon, and by morning it had come all the way up, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat. She drove straight into the old stone circle, paid the mice a warm loaf each, and set her steps down. "I go where an oven is needed," said Mabel, "and you two, my dears, have no oven at all."',
-      movedIn:'Mabel set her steps down, opened the blue shutters and hung a tea towel on the wheel. "There," she said. "Home. It goes where I go." Then she looked round the stone circle, and at the two of you, and rolled up her sleeves. "Now. About that oven."',
+      arrive:'The lantern on the old track was hanging from a little wagon, and today it came the rest of the way up, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat. She drove straight into the old stone circle, paid the mice a warm loaf each, and set her steps down. "I go where an oven is needed," said Mabel, "and you two, my dears, have no oven at all."',
+      movedIn:'Mabel opened the blue shutters and hung a tea towel on the wheel. "There," she said. "Home. It goes where I go." Then she looked round the stone circle, and at Wendel and Hazel, and rolled up her sleeves. "Now. About that oven."',
       sayings:['Nothing a warm loaf cannot mend. Well, nearly nothing.', 'You two are too thin. Here.', 'Bread is just patience you can eat.', 'The trick with dough is the same as with gnomes: warmth, and leave it alone a while.', 'A wagon is a fine house. It never argues about where it lives.', 'Those two mice will be back, you know. They always know who needs fetching.'],
       building:{ name:'Finish Mabel\'s oven', short:'finishing the oven', who:'him', act:'build', pair:true, cost:{ stone:2, twig:2 }, mins:45,
         blurb:'The last of the clay smoothed over, a little chimney on top and a door for the mouth. Mabel lights the first fire in it herself. After this, there is bread.', gift:{ bread:1 }, giftText:'A warm loaf on Mabel\'s wagon step, wrapped in a cloth.',
@@ -1203,7 +1210,7 @@ window.CONTENT = {
         `By evening there was a woodpile too, the old stump chopped into rounds and stacked bark side up, the way his grandfather used to. Hazel quietly laid the fire, because she knew how much he had been looking forward to it. A beetle came out of the woodpile to see what the fuss was about. Wendel bowed to him and named him Gerald.`,
         `"I had a speech," said Wendel, patting his pockets. "I think it's with my pipe." Hazel took the pipe out of her apron, where it had been since the bottom of the hill. He looked at the fire, and the first stars, and at her. "We're here," he said. That was the whole speech, and Hazel said it was the best one she had ever heard.` ] },
       { id:'1.5', ch:1, when:'flag:rabbit', pic:'rabbit', title:'Rows, wiggles and a thief', button:`Fair's fair`, text:[
-        `On planting day Hazel opened the seed tin her mother had given her. It was a whole collection, every seed in its own twist of paper in her tiny handwriting: carrots, beans, a pinch of lettuce, thyme and mint, reeds for wet ground, a big twist of wildflowers, and one enormous pumpkin seed. Wendel put that one in his top pocket. "For something special," he said.`,
+        `When the seed bed was dug, Hazel opened the seed tin her mother had given her. It was a whole collection, every seed in its own twist of paper in her tiny handwriting: carrots, beans, a pinch of lettuce, thyme and mint, reeds for wet ground, a big twist of wildflowers, and one enormous pumpkin seed. Wendel put that one in his top pocket. "For something special," he said.`,
         `"Rows," said Hazel, drawing a straight line in the soil. "Wiggles," said Wendel, drawing a curly one. So they planted in rows with one wiggle at the end, and both of them were happy, which is how most marriages work.`,
         [ `Then somebody got into the seed bed: somebody with long ears, a white tail and no manners at all.`, { if:'flag:rabbitDish', text:`The feeding dish was licked clean, and three sprouts were nibbled down to nothing.`,
           else:`Three of the little sprouts were nibbled down to nothing.` } ],
@@ -1236,7 +1243,7 @@ window.CONTENT = {
         `"Gerald lives in it."`,
         `There was just one problem. Overnight, hard up against the garden fence, right where Hazel wanted her rows, the biggest, reddest, most settled toadstool either of them had ever seen had come up. Hazel gave it a careful tug. Wendel gave it a polite push. It did not so much as wobble.`,
         `"Sorry, old fellow," said Wendel, patting its cap. "We don't mean to be rude. It's only that you're right where the roses want to go. I wish we could move you somewhere quieter."`,
-        `"So do I," said Hazel. "But wishing never moved a toadstool."`,
+        `"So do I," said Hazel softly. "Somewhere with a bit of shade, where he could have some peace."`,
         `Neither of them saw what drifted out of the trees just then, soft and green as new leaves, and settled beside the toadstool as if it had been waiting for this very moment. But you did.` ] },
       { id:'3.2', ch:2, now:true, after:['3.1'], when:'toadWalked', title:'The toadstool takes a walk', button:'Just a little magic', text:[
         `It isn't every day you see a toadstool get up.`,
@@ -1263,7 +1270,7 @@ window.CONTENT = {
         [ `A little while on the hill now, and I am counting what we have.`, { if:'roof', text:`We have a roof (moss, no leaks).` }, { if:'stump', text:`We have a fire every night (Wendel chopped the old stump into firewood, he is very proud of it).` }, { if:'spring', text:`We have a spring we found ourselves (Wendel found it, he would like that written down).` }, { if:'bed', text:`We have a seed bed, and we have eaten from it.` }, { if:'fence', text:`We have a fence, and a rabbit who thinks the fence is a suggestion.` } ],
         `And the land is waking. There's a haze of green at the edges now. Wendel says he can smell it coming, like rain.`,
         `I think somebody is helping us. Things turn up just where we need them: twigs by the door, stones by the bed, dew in the morning. Wendel says it's the hill itself, waking up. I don't know who you are, or what you are. But thank you.`,
-        { margin:true, text:`Best week of my life. Lost my pipe four times. Found it in her apron four times.` } ] },
+        { margin:true, text:`Best days of my life. Lost my pipe four times. Found it in her apron four times.` } ] },
       { id:'3.0', ch:3, when:'next', title:'A house for winter', button:`Let's build a house`, quest:true, text:[
         { if:'season:spring|summer', text:`It was a grey morning, the first since they came. Not cold, just damp enough that the canvas sagged and dripped. Wendel's cold toes found Hazel's under the blanket, and she let them stay.`,
           else:`It was the first cold morning. Not very cold: just enough that Hazel's breath made a little cloud in the air. Wendel's cold toes found hers under the blanket, and she let them stay.` },
@@ -1283,7 +1290,7 @@ window.CONTENT = {
         `"What's it for?"`,
         `"You never know," said Hazel.` ] },
       { id:'3.5', ch:3, after:['3.4', '3.1'], when:'done:house3', title:'Over the threshold', button:'The end of chapter three', text:[
-        `The last shingle went on at sunset. The chimney drew on the very first try. The round windows glowed gold.`,
+        `The last shingle went on at sunset. The chimney drew on the very first try. The round windows shone gold.`,
         `Wendel wanted to do it properly. He scooped Hazel up at the doorstep, took one grand step, caught his toe on the sill, and they both went through the door in a heap. They lay on the new floor and laughed until they cried.`,
         `"Welcome home, my love," said Wendel, from somewhere underneath her skirts.`,
         `"Welcome home, you great lump," said Hazel.`,
@@ -1306,10 +1313,10 @@ window.CONTENT = {
         text:`"Hello, old heart. You've watched two crops come up the slow way now, haven't you? Light can't make anything grow. Nothing can. But it can whisper to a seed that is already trying, and tell it to hurry."`,   // round fourteen note 2: after two harvests
         after:`"Here's a little of my light. Once the new seeds have had their drink, touch the seed bed."` },
       { n:2, at:'hollow', spell:'rain', title:'Call soft rain',
-        text:`"A hollow, just the shape for a pond. The clouds pass over this hill without stopping; they think nothing lives here any more. Ask them nicely to look down, and they'll fill it. They'll water the seed beds too, whenever you ask. A drink, mind, never a storm."`,
+        text:`"A hollow, just the shape for a pond. The last rain soaked straight into the thirsty ground, and the clouds have moved on. Ask them nicely to come back, and they'll fill it. They'll water the seed beds too, whenever you ask. A drink, mind, never a storm."`,
         after:`"A little more of my light. Touch the hollow."` },
       { n:7, at:'garden', spell:'wind', title:'Ask the wind',
-        text:`"Wildflower seed is a traveller. It only wants a lift. The wind goes everywhere and loves to be asked a favour: ask it, and it will carry the seed to corners the gnomes can't reach. Later it will do the same for the old rubbish heaps."`,
+        text:`"Wildflower seed is a traveller. It only wants a lift. The wind goes everywhere and loves to be asked a favour: ask it, and it will carry the seed to corners the gnomes can't reach."`,
         after:`"There. Touch the garden while they plant."` },
       { n:3, at:'toadstool', spell:'legs', title:'Give the toadstool legs', text:`"Big, isn't he? And very settled. You could push him all day and he wouldn't mind you one bit. But ask him kindly, give him a little light, and he'll find his own legs. He might even like the corner better."` },
     ],
@@ -1348,7 +1355,7 @@ window.CONTENT = {
       green:{ who:'her', t:`The old camp's greening. A signpost pointing up to our door, so travellers know where we are. And a welcome stone.` },
       meadow:{ who:'him', t:`Grass round the old fire ring! A bench for tired travellers, a letterbox and a notice board for the neighbours, and a trough for anyone thirsty.` } } },
     garden: { name:'The garden', tile:'0,1', lines:{
-      green:{ who:'him', t:`A garden of our own. Stepping stones first, so we don't tread on anything, then somewhere to sit and think.` },
+      green:{ who:'him', t:`A garden of our own. Stepping stones first, so we don't tread on anything, and a second bed, so two crops can grow at once.` },
       meadow:{ who:'her', t:`The garden's filling out. It wants flowers along the path, and an arch to walk under on the way in.` },
       wood:{ who:'him', t:`Ferns in the shady corner, a log to sit on under the trees, and a seat for two by the pond.` } } },
   },
@@ -1395,12 +1402,12 @@ window.CONTENT = {
 
   // a line may be { t, if } (build 3, note 23): said only once that has happened ('jobId', '!jobId', 'stage:green', 'met:robin', 'grown'; join two with &)
   lines: {
-    him: [{ t:"Bare as a baker's elbow. We'll fix that.", if:'!stage:green' }, { t:"Did you see? A sprout. Right in the middle.", if:'grown' }, { t:"There's a beetle living in the woodpile now. I've called him Gerald.", if:'stump' }, { t:"Kettle's on.", if:'stump' }, { t:"Tomorrow we dig the bed properly.", if:'!bed' }, "I remember when all this was ferns.",
-          "Our own front door. Well, our own front hole.", "She said yes. I still can't quite believe it.", "I've measured twice and I'm still wrong. Don't tell her.", "Did you know worms are basically farmers?",
+    him: [{ t:"Bare as a baker's elbow. We'll fix that.", if:'!stage:green' }, { t:"Did you see? A sprout. Right in the middle.", if:'grown' }, { t:"There's a beetle living in the woodpile now. I've called him Gerald.", if:'stump' }, { t:"Kettle's on.", if:'stump' }, { t:"First a seed bed. Then we'll see what comes up.", if:'!bed' }, "I bet all this was ferns once.",
+          { t:"Our own front door. Well, our own front hole.", if:'!house3' }, "She said yes. I still can't quite believe it.", "I've measured twice and I'm still wrong. Don't tell her.", "Did you know worms are basically farmers?",
           "Every stump was once a tree that had a view.", { t:"I'm going to build her a garden bench. I haven't told her.", if:'!bench' }, "One acorn, one oak. That's the maths.", "Look at that moss. Doing it all without being asked.",
           "Marriage tip: never say 'just a quick job'.", { t:"The soil's coming back. Smell that? That's life.", if:'stage:green' }, "We're not saving the world. We're saving this corner of it.", { t:"I think the fence is leaning on me.", if:'fence' },
           { t:"That robin is judging my digging.", if:'met:robin' }, { t:"I'd shift that toadstool myself, but he's twice my size and very settled.", if:'flag:garden&!flag:toadWalk' }, { t:"Let's leave the long grass long. Somebody lives in it.", if:'stage:meadow' }, "Tea first. Heroics after."],
-    her: [{ t:"I left a crumb on the step for whoever's helping us. Don't laugh.", if:'doorstep' }, { t:"The sapling wants water, not wishes.", if:'sapling' }, "Isn't it quiet without the trees?", { t:"I've put the moss aside for the roof.", if:'!roof' }, "A little each day, that's the trick.", "Listen… was that a robin?",
+    her: [{ t:"I left a crumb on the step for whoever's helping us. Don't laugh.", if:'doorstep' }, { t:"The little oak's had its drink. Now it just wants time.", if:'sapling' }, "Isn't it quiet without the trees?", { t:"I've put the moss aside for the roof.", if:'!roof' }, "A little each day, that's the trick.", "Listen… was that a robin?",
           { t:"He built the doorstep crooked. I love it.", if:'doorstep' }, "Wattle and daisies by spring, that's my promise.", "Everything here is borrowed from the soil. We should say thank you.", { t:"I counted four new green shoots this morning.", if:'grown' },
           "Plant something that will outlast you.", "I've named the sapling. I'm not saying the name.", { t:"We have a home, a kettle and each other. What more is there?", if:'stump' }, "The bees will come once there's something for them. Build it and they will.",
           { t:"Mind the clover, it's feeding the soil.", if:'stage:green' }, { t:"That toadstool is too close to the garden. Somebody ought to ask him kindly to move.", if:'flag:garden&!flag:toadWalk' }, { t:"Do you hear that? The frogs are practising.", if:'stage:meadow' }, "A gnome could get used to this.", "Nothing is waste. Not even the dead leaves.", "We don't own this patch. We just look after it.",
@@ -1474,7 +1481,7 @@ window.CONTENT = {
       { id:'fog',       weight:2, text:'A thick winter fog. They found each other by following the smell of toast.', hours:[6,10], seasons:['winter'], give:{ water:2 } },
       { id:'puddles',   weight:2, text:'Rain all night. Hazel put out every pot they own. Wendel stepped in three of them.', seasons:['winter'], give:{ water:3 } },
       { id:'chicks',    weight:2, text:'Somewhere in the hedge, very small birds have started asking for breakfast all day long.', hours:[6,17], seasons:['spring'], stage:'green' },
-      { id:'blossom',   weight:2, text:'Blossom from somewhere upstream floated past on the stream like confetti.', seasons:['spring'], stage:'meadow', give:{ seed:1 } },
+      { id:'blossom',   weight:2, text:'Blossom from somewhere down the valley blew past on the breeze like confetti.', seasons:['spring'], stage:'meadow', give:{ seed:1 } },
       { id:'longeve',   weight:2, text:'A long, warm evening. They ate supper outside and stayed until the stars came.', hours:[18,21], seasons:['summer'] },
       { id:'windfall',  weight:2, text:'A windy night shook the last berries down. Breakfast, sorted.', seasons:['autumn'], give:{ berry:2 } },
       { id:'wash',      weight:2, text:'Washing day. Two tunics, one apron, a very small pair of socks. Dry by noon.', hours:[8,12], task:'clothesline' },
@@ -1609,14 +1616,14 @@ window.CONTENT = {
     { id:'holed',    pic:'nature-06',    size:20, place:'water', name:'a stone with a hole', note:'Look through the hole with one eye closed and the valley looks a little more magic. It works.' },
     { id:'egg',      pic:'nature-07',    size:16, place:'oak', name:'a speckled eggshell', note:'Half a pale blue shell. Somebody small hatched nearby and is already peeping for breakfast.' },
     { id:'snail',    pic:'nature-08',    size:15, place:'bed', name:'an empty snail shell', note:'The snail moved out. Wendel thinks it would make a fine ear trumpet. Hazel thinks not.' },
-    { id:'cockatoo', pic:'nature-09',    size:34, place:'grass', name:'a black cockatoo feather', note:'Long and black with a band of yellow. The cockatoos flew over yesterday, wailing like old gates.' },
+    { id:'cockatoo', pic:'nature-09',    size:34, place:'grass', name:'a black cockatoo feather', note:'Long and black with a band of yellow. The cockatoos must have flown over, wailing like old gates.' },
     { id:'chrysalis',pic:'nature-10',    size:28, place:'oak', name:'a green chrysalis', note:'Hanging very still from a twig, flecked with gold. Hazel has been checking on it every morning.' },
     { id:'bluefeather', pic:'nature-11', size:14, place:'grass', name:'a little blue feather', note:'Blue as the sky after rain. A fairy-wren must have dropped it showing off.' },
     { id:'bower',    pic:'nature-12',    size:16, place:'grass', name:'a bowerbird\'s treasures', note:'Blue feather, blue berry, blue shard, laid out just so. Best not to tell the bowerbird.' },
     { id:'thimble',  pic:'treasures-01', size:13, place:'line', name:'a brass thimble', note:'Far too big for a gnome finger. Hazel uses it as a cup for the sugar.' },
     { id:'mitten',   pic:'treasures-02', size:18, place:'line', name:'a red mitten', note:'A big folk\'s mitten, lost in some long-ago winter. It makes a very warm sleeping bag.' },
     { id:'carved',   pic:'treasures-03', size:20, place:'track', name:'a carved wooden heart', note:'Somebody carved this a long time ago and gave it to somebody. Wendel hung it over the door.' },
-    { id:'pipe',     pic:'treasures-04', size:24, place:'fire', name:'Wendel\'s pipe', note:'There it is! He\'s been looking for it for days. He swears he left it on the table.' },
+    { id:'pipe',     pic:'treasures-04', size:24, place:'fire', name:'Wendel\'s pipe', note:'There it is! He\'s been looking for it all over. He swears he left it on the table.' },
     { id:'grassring',pic:'treasures-05', size:16, place:'door', name:'a ring of plaited grass', note:'Plaited by hand, just the size of Hazel\'s finger. Wendel went very pink and said nothing.' },
     { id:'letter',   pic:'treasures-06', size:18, place:'door', name:'a note sealed with red wax', note:'Hazel\'s name on the front, in Wendel\'s loopy writing. Best tuck it on her pillow and say nothing.' },
     { id:'top',      pic:'treasures-07', size:13, place:'track', name:'a wooden spinning top', note:'It still spins. Wendel timed it: forty-one heartbeats. He wants a rematch.' },
@@ -1633,8 +1640,12 @@ window.CONTENT = {
 // bottlebrush along the banks, a red thread right across the valley. The stretch behind the house gets the one landmark: a pool at the
 // bend edged with the stones rolled out of the bed, a bottlebrush thicket leaning over it, and crimson rosellas in the flowers.
 // Same steps in the same places (old gardens keep their progress); one new job at the end (the wet meadow). The real garden keeps the
-// old chain until Bryce says yes (then drop the SANDBOX test and add the creek to finishLine.tiles).
-if (typeof window !== 'undefined' && window.SANDBOX) (function () {
+// old chain until Bryce says yes (finishLine.next.on, which also adds the creek to the line).
+if (typeof window !== 'undefined') { const C = window.CONTENT, N = C.finishLine.next;
+  C.nextOn = !!(window.SANDBOX || window.NEXT_PATCHES || N.on);   // the next ring is switched on here (index.html reads C.nextOn too)
+  if (C.nextOn) C.finishLine.text[0] = 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the next traveller is still a long way down the old track.';   // Mabel has come, so the lantern line is hers
+  if (C.nextOn) { for (const k of N.tiles) if (!C.finishLine.tiles.includes(k)) C.finishLine.tiles.push(k); for (const f of N.folk) if (!C.finishLine.folk.includes(f)) C.finishLine.folk.push(f); } }
+if (typeof window !== 'undefined' && window.CONTENT.nextOn) (function () {
   const K = window.CONTENT.heal.kinds.creek, S = id => K.steps.find(s => s.id === id);
   K.name = 'The dry creek'; K.nameAfter = 'The creek';
   K.card = { who:'her', text:'There was water here once. You can see where it ran. The spring at home wants to come this way, I\'m sure of it. We just need to clear its path.' };
@@ -1658,3 +1669,113 @@ if (typeof window !== 'undefined' && window.SANDBOX) (function () {
     later:[ { after:120, green:1, ev:'wet1', note:'The first flowers are up on the creek banks.' }, { after:360, green:1, ev:'wet2' },
             { after:720, green:2, ev:'wet3', note:'Both banks of the creek are a wet meadow now: yellow, blue and gold right down to the water.' } ] });
 })();
+
+// Design the next patches, part two (2027-01-02, sandbox preview only; docs/NEXT-PATCHES.md). Each patch fills its bit of the valley
+// plan with one living, colourful thing. The old track (verge) patches below the camp: no paving (Bryce: "the track is just a line"),
+// the packed ruts are raked loose and sown with paper daisies, so the old line becomes a bank of flowers; a sitting stone among them.
+// The bare plain right of the camp (nursery) becomes a golden wattle grove (index.html NURSERY_GROVE decides which patch).
+if (typeof window !== 'undefined' && window.CONTENT.nextOn) (function () {
+  const V = window.CONTENT.heal.kinds.verge, S = id => V.steps.find(s => s.id === id);
+  V.name = 'The old track'; V.nameAfter = 'The daisy bank';
+  V.card = { who:'him', text:'The loggers\' track. Ruts you could lose a gnome in, and packed hard as a floor. Nothing needs to drive down here any more. Let\'s give it to the flowers.' };
+  Object.assign(S('ruts'), { blurb:'Stones in the bottom, earth on top, trodden down. The old track stops being a trap for small feet.' });
+  Object.assign(S('stones'), { name:'Rake the packed track loose', short:'raking the track', cost:{ twig:1 }, give:{ stone:2 }, act:'dig',
+    blurb:'Years of cart wheels packed the track as hard as a floor, and no seed can get into that. A fork, a rake and a lot of leaning, and the ground can breathe. The stones that come up go on the pile.' });
+  Object.assign(S('balls'), { name:'Toss paper-daisy seed balls along the old track', short:'tossing seed balls', cost:{ seed:2, water:1 },
+    blurb:'Paper daisies from Hazel\'s tin: white, gold and pink, the kind that still look fresh when they dry. Seed balls tossed all the way down the old line, so the track turns into a river of flowers.',
+    later:[ { after:120, green:1, ev:'verge1' }, { after:240, green:1, ev:'verge2' }, { after:360, green:1, ev:'verge3' }, { after:480, green:1, ev:'verge4', note:'Paper daisies all the way down the old track. You can\'t see where the ruts were any more.' } ] });
+  V.steps.push({ id:'seat', name:'Set a sitting stone among the daisies', short:'setting a sitting stone', cost:{ stone:2 }, mins:20, act:'dig', green:2,
+    blurb:'A flat, warm stone rolled in beside the daisies, just big enough for two. For sitting, and for watching who comes to the flowers.',
+    later:[ { after:120, green:1, ev:'bees', note:'Native bees have found the paper daisies on the old track.' }, { after:360, green:1, ev:'butterflies', note:'Butterflies over the daisy bank. Wendel says they are counting the flowers.' } ] });
+  const N = window.CONTENT.heal.kinds.nursery, M = id => N.steps.find(s => s.id === id);
+  Object.assign(M('plant2'), { name:'Plant two more seedlings', blurb:'Two more seedlings out of the nursery, each to its hole, each watered and named.' });
+})();
+
+// Tobias the carpenter's arrival (2027-01-02, Bryce picked idea A "The mice come back"; sandbox preview only, /mnt/project-files/tobias-arrival/).
+// The two carter mice who brought Mabel come back up the old track pulling a timber cart, with Tobias riding on the boards. He stops by the
+// big gum the loggers felled and left lying below the camp (tile 2,1) and makes his home of it: Wendel and Hazel help him roll it round to
+// the sun, saw the round doorway on a two-handed saw and hang the green door (three two-gnome steps, building.steps like Mabel's oven), then
+// raise his workshop beside the parked cart, which is his timber pile. After that there are planks. He lives there from the moment he
+// comes (cart: no tent, no home job). Paintings: art day 26 (docs/ART-DAY-26.md), code-made stand-ins until then.
+if (typeof window !== 'undefined') { const C = window.CONTENT, T = C.finishLine.tobias;
+  C.tobiasOn = !!(C.nextOn && (window.SANDBOX || window.TOBIAS || T.on));
+  if (C.tobiasOn) { for (const k of T.tiles) if (!C.finishLine.tiles.includes(k)) C.finishLine.tiles.push(k); for (const f of T.folk) if (!C.finishLine.folk.includes(f)) C.finishLine.folk.push(f); }
+  if (C.tobiasOn) {
+    C.village.lots = C.village.lots.filter(k => k !== '2,1');   // the felled gum's corner is his, nobody else is offered it
+    const f = C.folk.find(x => x.id === 'tobias');
+    Object.assign(f, {
+      cart:'2,1',
+      intro:'The two carter mice came back up the old track today, pulling a low cart stacked with good boards, and on top of the boards sat a broad gnome in a blue hat with a toolbox at his side, singing at the top of his voice. He hopped down by the old felled gum below the camp and patted it like a horse. "Shame to waste good wood," he said.',
+      arrive:'The lantern on the old track belonged to a cart. The two carter mice brought it all the way up this morning, a low cart stacked with good sawn boards, and on top of the boards sat a broad gnome in a blue hat with a toolbox at his side, singing at the top of his voice. He hopped down beside the big gum the loggers felled and left lying below the camp, and patted it like a horse. "Shame to waste good wood," said Tobias. He looked up at the stump house. "Who did those windows? Not bad. Not good, but not bad." Mabel came down with a warm loaf for each of the mice, as if she had been expecting them all along.',
+      movedIn:'The green door is hung and the chimney is in. Tobias carried in one bag, one toolbox and his song, and by evening he had fitted a shelf, a second shelf, and a shelf for his spare shelves.',
+    });
+    f.sayings = [...f.sayings, 'Those mice charge a loaf a mile. Worth every crumb.', 'That log was lying there waiting for someone. Turned out to be me.'];
+    Object.assign(f.building, { name:'Raise Tobias\'s workshop', short:'raising the workshop', who:'him', act:'build', pair:true, cost:{ twig:6, stone:3, moss:2 }, mins:120,
+      blurb:'Four posts, a plank roof from the boards on the cart, a sawhorse and a wall for the tools, right beside the log. All three of them at it, and Tobias singing the whole time. After this, there are planks.',
+      doneLine:'The workshop is up. Tobias hangs the last saw on its nail and rubs his hands. "Now," he says, "there are planks."',
+      steps:[
+        { name:'Roll the old log round to the sun', short:'rolling the log round', who:'her', act:'build', pair:true, cost:{ twig:2 }, mins:40,
+          blurb:'The loggers left it lying with its cut end in the shade. Tobias wedges two long levers under it, and all three of them lean together: one, two, heave. It rolls a quarter turn and settles with its round end to the morning.' },
+        { name:'Saw the round doorway', short:'sawing the doorway', who:'him', act:'build', pair:true, cost:{ twig:2, moss:1 }, mins:50,
+          blurb:'Tobias draws a circle on the old cut end with the stub of his pencil. Then the long two-handed saw: Wendel on one end, Hazel on the other, back and forth, and Tobias singing the time for them whether they like it or not.' },
+        { name:'Hang the green door', short:'hanging the door', who:'her', act:'build', pair:true, cost:{ moss:3, stone:2 }, mins:45,
+          blurb:'A round green door off the cart, hung on leather hinges, a little chimney pushed up through the bark, and moss tucked round the edges against the draughts. Tobias says it is the best door in the valley.' },
+      ] });
+  }
+}
+// Liven up the quiet last weeks (2027-01-02, sandbox preview only; docs/QUIET-WEEKS.md). After the busy weeks a keen player has
+// about two weeks of only crops and animal visits. Nothing here is a chore, a streak or a timer: it is the valley they mended,
+// lived in. (1) A walk together: on a quiet afternoon (neither has a job) the two of them stroll, side by side, to a place they
+// have healed, sit a while and talk about it, then wander home. A new place comes first, each one once, then old favourites.
+// (2) The tawny frogmouth (painted, never used) hides in the grown oak some evenings once the valley goes quiet: tap the
+// "branch" and it blinks. (3) The carrot with legs (painted, never used): one carrot harvest in the quiet weeks pulls up a
+// carrot with two legs, and Wendel keeps it on the windowsill. (4) While they are out on their walk, Clover naps on their bench.
+// Real garden: untouched until Bryce says yes (then `on: true`).
+window.CONTENT.quiet = {
+  on: !!(window.SANDBOX || window.QUIET_ON),
+  walkHours: [8, 18],         // a quiet day (after breakfast, before supper; lunch together comes first)
+  walkSit: 150,               // seconds they sit there (their jobs run on the clock, so nothing waits)
+  newGap: 2,                  // days between new places (old favourites in between)
+  // each place: tile and where the two sit on it (tile's own grid, 0..1; or c/lookC along a creek stretch, as the creek pieces), the land
+  // stage it needs (healed: its whole chain done; kind: the patch is still that kind, not a neighbour's lot), and what they say there
+  // (first = the first time, again = any later walk). `if` uses the same gates as the gnomes' lines.
+  places: [
+    { id:'camp', tile:'1,0', seat:[0.70, 0.70], look:[0.78, 0.62], stage:'green', name:'the old fire ring', if:'!trade:mabel',
+      first:[['him', 'The loggers sat here. Look at it now.'], ['her', 'It forgot them. It\'s ours now.']],
+      again:[ [['her', 'Remember the soot on these stones?'], ['him', 'Rain took it. Then the moss.']],
+              [['him', 'A good spot for a sit.'], ['her', 'Every spot is, with you.']] ] },
+    { id:'mabel', tile:'1,0', mabel:true, stage:'green', name:'Mabel\'s wagon', if:'trade:mabel', eat:true,
+      first:[['her', 'Mabel said come by any afternoon.'], ['him', 'And here we are. Is that cinnamon?']],
+      again:[ [['him', 'Just one more bun.'], ['her', 'That\'s what you said last time.']],
+              [['her', 'Warm bread, a warm oven, good company.'], ['him', 'The valley\'s getting crowded. I like it.']] ] },
+    { id:'pond', tile:'0,1', seat:[0.28, 0.54], look:[0.5, 0.6], stage:'meadow', name:'the pond', healed:true,
+      first:[['her', 'Remember when this was a hole full of rubbish?'], ['him', 'Now it\'s full of frogs. Much better.']],
+      again:[ [['him', 'A dragonfly landed on my hat.'], ['her', 'It has good taste.']],
+              [['her', 'The hill spirit gave us this.'], ['him', 'I say thank you every time I pass.']] ] },
+    { id:'creek', tile:'1,-1', seat:[0.40, 0.66], look:[0.5, 0.45], stage:'green', name:'the creek',
+      first:[['her', 'Hear it? The water\'s talking.'], ['him', 'It\'s saying thank you.']],
+      again:[ [['him', 'A frog just winked at me.'], ['her', 'They do that. It means you\'re one of them.']],
+              [['her', 'Shall we take our boots off?'], ['him', 'I thought you\'d never ask.']] ] },
+    { id:'pool', tile:'0,-1', c:[0.40, 2.9], lookC:[0.58, 2.1], stage:'green', healed:true, name:'the pool at the bend',
+      first:[['him', 'We can see the bench from here.'], ['her', 'And the bench can see us. Wave.']],
+      again:[ [['her', 'The rosellas are in the bottlebrush again.'], ['him', 'Showing off for you.']],
+              [['him', 'Skip a stone?'], ['her', 'Only if you lose nicely.']] ] },
+    { id:'track', tile:'1,1', seat:[0.55, 0.40], look:[0.5, 0.6], stage:'meadow', name:'the old track',
+      first:[['her', 'It was all ruts once.'], ['him', 'Now it\'s all flowers. We did that.'], ['her', 'We did.']],
+      again:[ [['him', 'Someone\'s coming up the track one day.'], ['her', 'Let them. There\'s room.']],
+              [['her', 'Daisies, all the way down.'], ['him', 'I counted. I lost count.']] ] },
+    { id:'grove', tile:'2,0', seat:[0.45, 0.60], look:[0.55, 0.45], stage:'meadow', kind:'nursery', name:'the young grove',
+      first:[['him', 'Taller than me already.'], ['her', 'Give them a year and they\'ll be taller than the house.']],
+      again:[ [['her', 'Listen. The leaves are whispering.'], ['him', 'About us, I hope.']],
+              [['him', 'Our trees.'], ['her', 'Their wood. We just planted it.']] ] },
+  ],
+  // the evening talk after a walk (about something that really happened today: rule 2). {place} is the place's name.
+  evening: [ [['her', 'I liked our walk to {place}.'], ['him', 'Tomorrow somewhere else?'], ['her', 'Or the same. I don\'t mind.']],
+             [['him', 'We didn\'t do a thing today.'], ['her', 'We went to {place}. That\'s a thing.']] ],
+  napOnBench: 'Clover had the bench to herself while they were out. She was not expecting them back so soon.',
+  frogmouth: { afterDays: 3, chance: 0.4, hours:[19, 5],
+    found: 'That branch in the oak blinked. It is a tawny frogmouth, pretending very hard to be a broken branch. Wendel and Hazel are pretending not to have noticed.',
+    again: 'Still pretending to be a branch.' },
+  carrot: { afterDays: 5, chance: 0.15, name: 'a carrot with legs',
+    line: 'Hazel pulled up a carrot with two legs. Wendel says it was trying to walk off. It lives on the windowsill now, and nobody is allowed to eat it.' },
+};
