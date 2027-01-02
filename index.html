@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v127</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v128</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 127;
+const BUILD = 128;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=127"></script>
-<script src="playlog.js?v=127"></script>
-<script src="concerns.js?v=127"></script>
-<script src="game.js?v=127"></script>
-<script src="walk.js?v=127"></script>
-<script src="layout.js?v=127"></script>
+<script src="content.js?v=128"></script>
+<script src="playlog.js?v=128"></script>
+<script src="concerns.js?v=128"></script>
+<script src="game.js?v=128"></script>
+<script src="walk.js?v=128"></script>
+<script src="layout.js?v=128"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -778,10 +778,11 @@ const MAKE_SIZE = { firering:{w:100}, potstools:{w:70}, spinner:{h:90}, scraper:
 for (const [id, o] of Object.entries(MAKE_SIZE)) if (ART_SLOTS['make-' + id]) ART_SLOTS['make-' + id] = o;
 const ART = {};   // name -> loaded Image, only for slots whose file exists
 function art(k) { return ART[k] || null; }
-// v127 (2027-01-02): the new-look neighbours (art day 26, painted in ChatGPT, cut by tools/cut_cast.py). The SANDBOX shows
+// v127 (2027-01-02): the new-look neighbours (art day 26, painted in ChatGPT, cut by tools/cut_cast.py). Both gardens (v128) show
 // sprites/cast-folk-*.webp and cast-face-*.webp in place of folk-* / face-*, at the sizes below (twins half Ivy's height, Barnaby
-// the biggest); the real garden keeps the old look until Bryce says yes. Wendel and Hazel keep their look for now (no poses yet).
-const NEW_CAST = window.SANDBOX ? { 'folk-mabel': 1.02, 'folk-tobias': 1.06, 'folk-fernsby': 1.02, 'folk-fernsby-2': 0.98, 'folk-fernsby-3': 0.52, 'folk-fernsby-4': 0.5,
+// the biggest); Wendel and Hazel keep their look for now (no poses yet).
+const NEW_CAST_ON = true;   // v128: Bryce said yes for the real garden too; the old paintings stay in sprites/ as folk-*/face-*, so false switches everyone back
+const NEW_CAST = NEW_CAST_ON ? { 'folk-mabel': 1.02, 'folk-tobias': 1.06, 'folk-fernsby': 1.02, 'folk-fernsby-2': 0.98, 'folk-fernsby-3': 0.52, 'folk-fernsby-4': 0.5,
   'folk-pebbleworth': 0.96, 'folk-pebbleworth-2': 0.9, 'folk-clem': 0.96, 'folk-barnaby': 1.14, 'folk-nettle': 0.9, 'folk-juniper': 0.94,
   'face-mabel': 1, 'face-tobias': 1, 'face-fernsby': 1, 'face-pebbleworth': 1, 'face-clem': 1, 'face-barnaby': 1, 'face-nettle': 1, 'face-juniper': 1 } : {};
 const CAST_K = 0.78;   // the new pictures have big bodies and short floppy hats, so they are drawn a bit smaller to stand eye to eye with Wendel and Hazel
