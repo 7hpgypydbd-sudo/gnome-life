@@ -1723,3 +1723,59 @@ if (typeof window !== 'undefined') { const C = window.CONTENT, T = C.finishLine.
       ] });
   }
 }
+// Liven up the quiet last weeks (2027-01-02, sandbox preview only; docs/QUIET-WEEKS.md). After the busy weeks a keen player has
+// about two weeks of only crops and animal visits. Nothing here is a chore, a streak or a timer: it is the valley they mended,
+// lived in. (1) A walk together: on a quiet afternoon (neither has a job) the two of them stroll, side by side, to a place they
+// have healed, sit a while and talk about it, then wander home. A new place comes first, each one once, then old favourites.
+// (2) The tawny frogmouth (painted, never used) hides in the grown oak some evenings once the valley goes quiet: tap the
+// "branch" and it blinks. (3) The carrot with legs (painted, never used): one carrot harvest in the quiet weeks pulls up a
+// carrot with two legs, and Wendel keeps it on the windowsill. (4) While they are out on their walk, Clover naps on their bench.
+// Real garden: untouched until Bryce says yes (then `on: true`).
+window.CONTENT.quiet = {
+  on: !!(window.SANDBOX || window.QUIET_ON),
+  walkHours: [8, 18],         // a quiet day (after breakfast, before supper; lunch together comes first)
+  walkSit: 150,               // seconds they sit there (their jobs run on the clock, so nothing waits)
+  newGap: 2,                  // days between new places (old favourites in between)
+  // each place: tile and where the two sit on it (tile's own grid, 0..1; or c/lookC along a creek stretch, as the creek pieces), the land
+  // stage it needs (healed: its whole chain done; kind: the patch is still that kind, not a neighbour's lot), and what they say there
+  // (first = the first time, again = any later walk). `if` uses the same gates as the gnomes' lines.
+  places: [
+    { id:'camp', tile:'1,0', seat:[0.70, 0.70], look:[0.78, 0.62], stage:'green', name:'the old fire ring', if:'!trade:mabel',
+      first:[['him', 'The loggers sat here. Look at it now.'], ['her', 'It forgot them. It\'s ours now.']],
+      again:[ [['her', 'Remember the soot on these stones?'], ['him', 'Rain took it. Then the moss.']],
+              [['him', 'A good spot for a sit.'], ['her', 'Every spot is, with you.']] ] },
+    { id:'mabel', tile:'1,0', mabel:true, stage:'green', name:'Mabel\'s wagon', if:'trade:mabel', eat:true,
+      first:[['her', 'Mabel said come by any afternoon.'], ['him', 'And here we are. Is that cinnamon?']],
+      again:[ [['him', 'Just one more bun.'], ['her', 'That\'s what you said last time.']],
+              [['her', 'Warm bread, a warm oven, good company.'], ['him', 'The valley\'s getting crowded. I like it.']] ] },
+    { id:'pond', tile:'0,1', seat:[0.28, 0.54], look:[0.5, 0.6], stage:'meadow', name:'the pond', healed:true,
+      first:[['her', 'Remember when this was a hole full of rubbish?'], ['him', 'Now it\'s full of frogs. Much better.']],
+      again:[ [['him', 'A dragonfly landed on my hat.'], ['her', 'It has good taste.']],
+              [['her', 'The hill spirit gave us this.'], ['him', 'I say thank you every time I pass.']] ] },
+    { id:'creek', tile:'1,-1', seat:[0.40, 0.66], look:[0.5, 0.45], stage:'green', name:'the creek',
+      first:[['her', 'Hear it? The water\'s talking.'], ['him', 'It\'s saying thank you.']],
+      again:[ [['him', 'A frog just winked at me.'], ['her', 'They do that. It means you\'re one of them.']],
+              [['her', 'Shall we take our boots off?'], ['him', 'I thought you\'d never ask.']] ] },
+    { id:'pool', tile:'0,-1', c:[0.40, 2.9], lookC:[0.58, 2.1], stage:'green', healed:true, name:'the pool at the bend',
+      first:[['him', 'We can see the bench from here.'], ['her', 'And the bench can see us. Wave.']],
+      again:[ [['her', 'The rosellas are in the bottlebrush again.'], ['him', 'Showing off for you.']],
+              [['him', 'Skip a stone?'], ['her', 'Only if you lose nicely.']] ] },
+    { id:'track', tile:'1,1', seat:[0.55, 0.40], look:[0.5, 0.6], stage:'meadow', name:'the old track',
+      first:[['her', 'It was all ruts once.'], ['him', 'Now it\'s all flowers. We did that.'], ['her', 'We did.']],
+      again:[ [['him', 'Someone\'s coming up the track one day.'], ['her', 'Let them. There\'s room.']],
+              [['her', 'Daisies, all the way down.'], ['him', 'I counted. I lost count.']] ] },
+    { id:'grove', tile:'2,0', seat:[0.45, 0.60], look:[0.55, 0.45], stage:'meadow', kind:'nursery', name:'the young grove',
+      first:[['him', 'Taller than me already.'], ['her', 'Give them a year and they\'ll be taller than the house.']],
+      again:[ [['her', 'Listen. The leaves are whispering.'], ['him', 'About us, I hope.']],
+              [['him', 'Our trees.'], ['her', 'Their wood. We just planted it.']] ] },
+  ],
+  // the evening talk after a walk (about something that really happened today: rule 2). {place} is the place's name.
+  evening: [ [['her', 'I liked our walk to {place}.'], ['him', 'Tomorrow somewhere else?'], ['her', 'Or the same. I don\'t mind.']],
+             [['him', 'We didn\'t do a thing today.'], ['her', 'We went to {place}. That\'s a thing.']] ],
+  napOnBench: 'Clover had the bench to herself while they were out. She was not expecting them back so soon.',
+  frogmouth: { afterDays: 3, chance: 0.4, hours:[19, 5],
+    found: 'That branch in the oak blinked. It is a tawny frogmouth, pretending very hard to be a broken branch. Wendel and Hazel are pretending not to have noticed.',
+    again: 'Still pretending to be a branch.' },
+  carrot: { afterDays: 5, chance: 0.15, name: 'a carrot with legs',
+    line: 'Hazel pulled up a carrot with two legs. Wendel says it was trying to walk off. It lives on the windowsill now, and nobody is allowed to eat it.' },
+};

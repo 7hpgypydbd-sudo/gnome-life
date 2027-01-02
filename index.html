@@ -354,7 +354,7 @@ if (window.SANDBOX) {
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v126</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
+<div id="hud"><div class="tag"><h1><span id="gname">Gnome Life</span> <small id="ver" style="font-size:11px;font-weight:normal;opacity:.6">v127</small></h1><p id="sub"></p></div><p id="oops" style="display:none;color:#ffd0c0;font-size:12px"></p><p id="busy" class="busy"></p></div>
 <div id="bubble"></div>
 <div id="toast"></div>
 <div id="allDone"><b>All done for now</b><span></span></div>
@@ -375,7 +375,7 @@ if (window.SANDBOX) {
 <script>
 // Phones (above all a Home Screen shortcut) can keep an old copy of this page. Ask the server which build is live,
 // bypassing every cache, and if it is newer, load the page again under a new address so nothing old is reused.
-const BUILD = 126;
+const BUILD = 127;
 if (window.SANDBOX) document.getElementById('gname').textContent = 'Gnome Sandbox';
 fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = parseInt(v, 10); if (v > BUILD && !location.search.includes('v=' + v)) location.replace(location.pathname + '?' + (window.SANDBOX ? 'sandbox&' : '') + 'v=' + v + location.hash);
@@ -383,12 +383,12 @@ fetch('build.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.tex
 // show any error on screen in small print, so a screenshot tells us what went wrong
 window.addEventListener('error', e => { const o = document.getElementById('oops'); if (o) { o.style.display = ''; o.textContent = 'Oops: ' + (e.message || e) + ' (' + (e.lineno || '?') + ')'; } });
 </script>
-<script src="content.js?v=126"></script>
-<script src="playlog.js?v=126"></script>
-<script src="concerns.js?v=126"></script>
-<script src="game.js?v=126"></script>
-<script src="walk.js?v=126"></script>
-<script src="layout.js?v=126"></script>
+<script src="content.js?v=127"></script>
+<script src="playlog.js?v=127"></script>
+<script src="concerns.js?v=127"></script>
+<script src="game.js?v=127"></script>
+<script src="walk.js?v=127"></script>
+<script src="layout.js?v=127"></script>
 <script>
 (() => {
 const C = window.CONTENT, G = window.GL;
@@ -755,6 +755,7 @@ for (const k of ['stump-1', 'stump-2', 'stump-c2', 'stump-c4', 'stump-4', 'make-
 // art day 15 (tools/cut_day15.py): crops, healing pieces, the animals' story pieces, the neighbours' farms, the bigger oaks. Each is drawn
 // by height where its stand-in was (cropPic, HEAL_PAINT, FARM_PAINT); missing files leave the stand-ins.
 for (const k of ['carrot', 'lettuce', 'bean']) for (let i = 1; i <= 4; i++) ART_SLOTS[`crop-${k}-${i}`] = {};
+ART_SLOTS['frogmouth-branch'] = {};   // the quiet weeks (sandbox preview): the frogmouth hiding in the grown oak
 for (const k of ['carrot-legs', 'beanpoles', 'beanpoles-grown', 'pumpkin-leaf-1', 'pumpkin-leaf-2', 'pumpkin-leaf-3', 'pumpkin-1', 'pumpkin-2', 'pumpkin-3',
   'icon-carrot', 'icon-lettuce', 'icon-bean', 'icon-pumpkin',
   'heal-gum-1', 'heal-gum-2', 'heal-gum-3', 'heal-wattle-1', 'heal-wattle-2', 'heal-wattle-3', 'heal-guard', 'heal-deadtree', 'heal-deadtree-home', 'vis-wombat', 'vis-wombat-sleep', 'vis-heron',
@@ -1056,7 +1057,7 @@ Gnome.prototype.drawSitting = function (now) {   // on the bench with a painted 
 // A new job, a chore or bedtime ends it at once (the gnome finishes the mouthful and goes). No pop-ups: only their own bubbles.
 const MOMENTS_ON = true;   // Bryce said yes (2027-01-01): real garden and sandbox
 const MOMENT_SEATS = { breakfast: { him: [0.265, 0.495], her: [0.325, 0.47] } };   // by the fire, turned to each other
-const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150 };
+const MOMENT_DUR = { breakfast: 60, lunch: 32, evening: 150, walk: (C.quiet && C.quiet.walkSit) || 150 };
 let MOMENT = null;   // { kind, t, on (seconds since both arrived, or -1), jobs (job ids running when it began), bring, get }
 function momentWindow(h) { return h >= C.night.wake && h < 10 ? 'breakfast' : h >= 11 && h < 14 ? 'lunch' : h >= 19 && h < C.night.bed ? 'evening' : null; }
 function momentsToday() { const d = new Date(G.now()).toDateString(); if (!G.s.moments || G.s.moments.day !== d) G.s.moments = { day: d }; return G.s.moments; }
@@ -1065,7 +1066,8 @@ function momentTick() {   // every half second: start one when its time comes, e
   if (MOMENT) return momentCheck();
   if (!MOMENTS_ON || !G.s || gnomes.length < 2 || roomOn || sheetKind || window.LAYOUT_ON || DISH_FILL || PICKING) return;
   if (performance.now() - BACK_AT < 4000) return;   // let the player look round first
-  const h = dayPhase().h, kind = momentWindow(h); if (!kind || routineFor(h) === 'fest' || momentsToday()[kind]) return;
+  const h = dayPhase().h; let kind = momentWindow(h); if (routineFor(h) === 'fest') return;
+  if (!kind || momentsToday()[kind]) { kind = walkDue(h); if (!kind) return; }   // the quiet weeks: a walk together, when no other moment is due
   if (!gnomes.every(momentFree)) return;
   const [him, her] = ['him', 'her'].map(w => gnomes.find(g => g.who === w));
   const jobs = new Set(G.running().map(r => r.id));
@@ -1076,11 +1078,28 @@ function momentTick() {   // every half second: start one when its time comes, e
     if (!pool.length) return;
     M.bring = pool[(Math.random() * pool.length) | 0]; M.get = M.bring === him ? her : him;
   }
-  MOMENT = M; momentsToday()[kind] = true; G.dirty = true; PL.add(`moment: ${kind}`);
+  if (kind === 'walk') { M.place = G.walkPick(); if (!M.place) return; M.first = G.walked(M.place.id); WALK_FORCE = false; }
+  MOMENT = M; momentsToday()[kind] = true; G.dirty = true; PL.add(`moment: ${kind}${M.place ? ' to ' + M.place.id : ''}`);
   for (const g of gnomes) { g.moment = kind; g.job = null; g.routine = null; g.pace = null; g.carryWalk = false; g.chore = null; g.walking = false; g.route = null; g.tx = g.gx; g.ty = g.gy; g.wait = 0; g.momentPick(); }
 }
+// The quiet weeks (2027-01-02 sandbox preview; content.js CONTENT.quiet, docs/QUIET-WEEKS.md): once everything inside the finish
+// line is done, on a quiet day (neither has a job, only little chores) the two of them stroll side by side to a place they healed,
+// sit there a while and talk about it, then wander home. A new place every couple of days, old favourites in between.
+let WALK_FORCE = false;   // the test panel: a walk now, whatever the hour
+function walkDue(h) {
+  const Q = C.quiet; if (!Q || !Q.on || (!WALK_FORCE && (h < Q.walkHours[0] || h >= Q.walkHours[1])) || momentsToday().walk || routineFor(h) === 'sleep') return null;
+  if (G.running().some(r => !r.def.chore && (r.def.who === 'him' || r.def.who === 'her' || r.helper))) return null;
+  return G.walkPick() ? 'walk' : null;
+}
+function walkSeat(g) {   // side by side at the place, looking out at it
+  const P = MOMENT.place, side = g.who === 'him' ? -1 : 1;
+  if (P.mabel) return mabelSpot('wagon', 0.05 + side * 0.035, 0.17 + side * 0.01);
+  const [lx, ly] = P.c ? healLocal(P.tile, { c: P.c }) : P.seat, [gx, gy] = glob(P.tile, lx, ly); return [gx + side * 0.035, gy + side * 0.008];
+}
+function walkLook() { const P = MOMENT.place; if (P.mabel) return mabelSpot('wagon'); const [lx, ly] = P.lookC ? healLocal(P.tile, { c: P.lookC }) : P.look; return glob(P.tile, lx, ly); }
 function momentSeat(g) {
   const k = MOMENT.kind;
+  if (k === 'walk') return walkSeat(g);
   if (k === 'breakfast') return MOMENT_SEATS.breakfast[g.who];
   if (k === 'evening') return benchReady() ? BENCH_SEAT[g.who] : RHYTHM[g.who].sit.slice(0, 2);
   // lunch: they meet at the open spot nearest the one working, a little apart, clear of the herb box and the beds (the working one steps over to it)
@@ -1089,20 +1108,22 @@ function momentSeat(g) {
 }
 Gnome.prototype.momentPick = function () {   // walk to their place for the moment (or stand and wait for the basket)
   const M = MOMENT, [sx, sy] = momentSeat(this), mate = gnomes.find(g => g !== this);
-  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  const act = M.kind === 'evening' || (M.kind === 'walk' && !M.place.eat) ? 'sit' : 'eat';
+  if (M.kind === 'walk') this.speed = 0.06;   // side by side, the same pace
   this.plan = act; this.carryWalk = M.kind === 'lunch' && this === M.bring && this.who === 'her';   // her walk with the basket; his carry strip is an armful of sticks, so he walks plainly (a painted lunch basket for him: later art)
   if (Math.hypot(sx - this.gx, sy - this.gy) < 0.01) { this.act = act; this.wait = 1; }
   else this.goto(sx, sy, true);
-  this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : MOMENT_SEATS.breakfast[mate.who]);
+  this.faceTowards(sx, sy, M.kind === 'evening' ? FIRE_AT : M.kind === 'lunch' ? [mate.gx, mate.gy] : M.kind === 'walk' ? walkLook() : MOMENT_SEATS.breakfast[mate.who]);
 };
 Gnome.prototype.momentStill = function () {   // standing (or sitting) still during a moment
   const M = MOMENT, mate = gnomes.find(g => g !== this);
   if (M.on < 0) {   // still gathering: the first one there waits for the other (Bryce's plan: no sitting alone at the bench)
-    if (M.kind === 'evening' && this.act === 'sit') { this.act = null; this.dir = 'front'; }
+    if ((M.kind === 'evening' || M.kind === 'walk') && this.act) { this.act = null; this.dir = 'front'; }   // the walk: they sit down together
     if (M.kind === 'lunch' && this.act === 'eat') { this.act = null; this.dir = 'front'; }   // no eating until the basket has arrived
     return;
   }
-  const act = M.kind === 'evening' ? 'sit' : 'eat';
+  const act = M.kind === 'evening' || (M.kind === 'walk' && !M.place.eat) ? 'sit' : 'eat';
+  if (M.kind === 'walk' && this.act !== act) { this.act = act; this.aframe = 0; this.at = 0; this.faceTowards(this.gx, this.gy, walkLook()); return; }
   if (this.act !== act) { this.act = act; this.aframe = 0; this.at = 0; if (M.kind !== 'evening') this.faceTowards(this.gx, this.gy, [mate.gx, mate.gy]); }
 };
 function momentCheck() {
@@ -1113,7 +1134,7 @@ function momentCheck() {
   if (M.on < 0) {
     const here = gnomes.every(g => !g.walking);
     if (here) { M.on = 0; PL.add(`moment together: ${M.kind}`); for (const g of gnomes) g.momentStill(); }
-    else if (M.t > 45) return endMoment('could not get there');
+    else if (M.t > (M.kind === 'walk' ? 120 : 45)) return endMoment('could not get there');
     return;
   }
   M.on += 0.5;
@@ -1122,12 +1143,13 @@ function momentCheck() {
 }
 function endMoment(why) {
   if (!MOMENT) return; PL.add(`moment ends (${MOMENT.kind}): ${why}`); MOMENT = null;
-  for (const g of gnomes) if (g.moment) { g.moment = null; g.carryWalk = false; if (g.act === 'eat' || g.act === 'sit') g.act = null; g.plan = null; g.wait = 0.3 + Math.random() * 0.8; }
+  for (const g of gnomes) if (g.moment) { if (g.moment === 'walk') g.speed = 0.055 + Math.random() * 0.01; g.moment = null; g.carryWalk = false; if (g.act === 'eat' || g.act === 'sit') g.act = null; g.plan = null; g.wait = 0.3 + Math.random() * 0.8; }
 }
 function momentTalk(M) {   // one little exchange, one voice at a time (gnomeSays waits for anything else on screen)
   const T = C.together; if (!T) return;
   let pair = null;
-  if (M.kind === 'evening') pair = daysTalk();
+  if (M.kind === 'walk') { const P = M.place; pair = M.first ? P.first : P.again[(Math.random() * P.again.length) | 0]; }
+  if (M.kind === 'evening') pair = walkTalk() || daysTalk();
   if (!pair) {
     const list = T[M.kind].filter(x => Array.isArray(x) || G.lineOk(x.if)).map(x => Array.isArray(x) ? x : x.pair);
     const gated = T[M.kind].filter(x => !Array.isArray(x) && G.lineOk(x.if)).map(x => x.pair);
@@ -1136,6 +1158,10 @@ function momentTalk(M) {   // one little exchange, one voice at a time (gnomeSay
   const who = w => w === 'first' ? M.bring.who : w === 'second' ? M.get.who : w;
   let at = 0;
   for (const [w, text] of pair) { const ww = who(w); setTimeout(() => { if (MOMENT === M) gnomeSays(ww, text); }, at * 1000); at += sayFor(text) + 0.7; }
+}
+function walkTalk() {   // the evening after a walk: a word about it (rule 2: it really happened today)
+  const P = C.quiet && C.quiet.on && G.walkedToday(); if (!P || Math.random() < 0.4) return null;
+  const E = C.quiet.evening, e = E[(Math.random() * E.length) | 0]; return e.map(([w, t]) => [w, t.replace('{place}', P.name)]);
 }
 function daysTalk() {   // the evening talk is about something that really happened today (rule 2): the last job finished today
   const D = C.together.did, day = new Date(G.now()).toDateString();
@@ -2357,7 +2383,7 @@ function drawProp(p) {
   if (!p.flat && !NO_SHADOW.has(p.name)) { groundPatch(x, y, w * 0.72, w * 0.28); shadow(x, y, w * 0.48, w * 0.17); }   // note 37 (Bryce): no dark patch under the house, it made it look as if it floated
   const sw = SWAP_ART[p.name], sp = sw && art(sw[0]) ? taskProg(sw[1]) : 0;   // painted "after" picture crossfades in as its job runs
   if (p.name === 'shelter') drawHouse(img, x, y, w, h);
-  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
+  else if (p.name === 'sapling' && taskProg('sapling') >= 1) { ctx.globalAlpha = a * oakFadeNow(); const ok = oakPic(); if (ok) { cropPic(ok[0], x + ok[2], y, ok[1], false, 0.96); if (ok[0].startsWith('oak-grown') && C.quiet && C.quiet.on) frogmouthAt(x + ok[2], y, 1); } else if (!drawSlot('oak-planted', x, y)) drawPlantedOak(x, y, s); }
   else if (p.name === 'fence' && art('fence-fallen')) { const f = taskProg('fence'); drawSlot('fence-fallen', x, y, 1 - f, { w }); ctx.globalAlpha = a * f; ctx.drawImage(img, x - w / 2, y - h, w, h); }
   else {
     // note 34 (Bryce): the old and new barrel were drawn together at half strength, so it looked doubled while he scrubbed; now one picture at a time, swapping halfway
@@ -2913,7 +2939,7 @@ const FIREFLY_STRINGS = [[0.72, 0.97]];            // firefly strings between tw
 // for the evening moment) the oak softly fades to see-through, and fills back in when they get up. Nothing is moved.
 let OAK_FADE = 1, OAK_FADE_T = 0;
 function oakFadeNow() { const t = performance.now(), dt = Math.min(0.1, (t - OAK_FADE_T) / 1000); OAK_FADE_T = t;
-  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) ? 0.2 : 1;
+  const want = gnomes.some(g => g.onBench) || (MOMENT && MOMENT.kind === 'evening' && benchReady()) || (C.quiet && C.quiet.on && napOn()) ? 0.2 : 1;   // the quiet weeks: Clover napping there too
   OAK_FADE += (want - OAK_FADE) * Math.min(1, dt * 1.5); return OAK_FADE; }
 const SAPLING_AT = [0.18, 0.80], POT_HOME = [0.115, 0.245];   // where the oak will grow (yard plan, "The oak" in docs/PLAN.md), and where its pot has stood since they arrived (just in front of the house, left of the door path)
 function potWhere() { const F = G.s.flags; if (taskProg('sapling') >= 1) return 'spot'; if (!F.potLifted) return 'home'; return F.potPlaced ? 'spot' : 'carried'; }
@@ -3088,6 +3114,7 @@ function drawVisitor(v, now) {
 let nextAnimalAt = 0, dropAt = 0;
 function animalNext() {
   const nowMs = performance.now(); if (nowMs < nextAnimalAt || RABBIT.on) return; nextAnimalAt = nowMs + 4000;
+  if (MOMENT && MOMENT.kind === 'walk') return;   // the quiet weeks: nobody new drops by while the two of them are out on their walk
   const n = G.nextAnimal(); if (!n) return;
   if (n.kind === 'meet' && (nowMs - BACK_AT < 6000 || sheetKind || roomOn || document.hidden)) { nextAnimalAt = nowMs + 1500; return; }   // round eleven note 6: a first meeting waits until you are back and looking
   if (n.kind === 'drop') { const [a, b] = C.friends.dropEvery; if (!dropAt) dropAt = nowMs + (1 + Math.random() * 3) * 60000; if (nowMs < dropAt) return; dropAt = nowMs + (a + Math.random() * (b - a)) * 60000; }
@@ -3187,6 +3214,7 @@ function updateVisitor(dt) {
   else if (Walk.step(v, v.speed * (v.dash ? 2.2 : 1.5) * dt)) visitor = null;   // round eleven note 6: a scamper you can follow, not a flash
 }
 function sayHello(v) {   // the first meeting: a gnome walks over to say hello (and that is the end of that)
+  if (MOMENT && MOMENT.kind === 'walk') return;   // out on their walk: no hello this time
   const who = v.def.id === 'robin' ? 'him' : 'her', g = choreGnome(who); if (!g) return; v.hello = g; v.helloAt = v.t;
   g.startChore('hello', [[v.gx + 0.08, v.gy + 0.04, 'pickup', false, 2, [v.gx, v.gy]]]);
   gnomeSays(g.who, g.who === 'her' ? 'Oh! Hello, little one.' : 'Well, good morning to you.');
@@ -3713,6 +3741,32 @@ function visitorMoment(v) {   // a little line now and then while someone is vis
 }
 let BOTTLE_OFF = null;   // art day 17: the broken bottle neck Hazel tipped off the mouse, left lying in the grass a while
 const BABY_SEED = {};   // the smallest baby, with the dandelion seed on its ear (tap it)
+// The quiet weeks (sandbox preview): Clover naps on their bench while they are out on their walk; the tawny frogmouth hides in
+// the grown oak some evenings (drawn with the oak, see frogmouthAt). Tap either.
+const QUIET_TAP = { nap: null, frog: null, blink: 0 };
+function napOn() {   // Clover on the bench: while they are out on their walk (and well away), if she is a friend and not off visiting
+  const M = MOMENT, nap = art('rabbit-nap') || IM['rabbit-nap'];
+  if (!M || M.kind !== 'walk' || !nap || !nap.width || !benchReady() || !G.isFriend('rabbit') || RABBIT.on || (visitor && visitor.def.id === 'rabbit')) return null;
+  return gnomes.some(g => Math.hypot(g.gx - BENCH[0], g.gy - BENCH[1]) < 0.35) ? null : nap;
+}
+function quietItems(items, now) {
+  QUIET_TAP.nap = null; const nap = napOn(); if (!nap) return;
+  const [bx, by] = BENCH, k = 40 / nap.height;
+  items.push({ d: depthOf(bx, by + 0.004), draw: () => { const [x, y] = toWorld(bx, by), w = nap.width * k, hh = nap.height * k, yy = y - BENCH_TOP + 4;
+    ctx.drawImage(nap, x - w / 2, yy - hh, w, hh); QUIET_TAP.nap = { x, y: yy, w: w + 10, h: hh + 10 }; } });
+}
+function frogmouthAt(x, y, a) {   // on the grown oak's low left branch, grey on grey (x, y: the oak's foot as drawn)
+  QUIET_TAP.frog = null; const im = art('frogmouth-branch'); if (!im || !G.frogmouthTonight()) return;
+  const h = 62, w = h * im.width / im.height, bl = performance.now() - QUIET_TAP.blink, sq = bl < 260 ? 0.9 : 1;   // the blink: a tiny settle of the feathers
+  const fx = x - 118, fy = y - 118;
+  ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(im, fx - w / 2, fy - h * sq, w, h * sq); ctx.restore();   // fades with the oak while they sit on the bench
+  QUIET_TAP.frog = { x: fx, y: fy, w: w, h: h };
+}
+function quietTap(wx, wy) {   // true when the tap was for one of these
+  if (QUIET_TAP.frog && hit(QUIET_TAP.frog, wx, wy)) { QUIET_TAP.blink = performance.now(); const first = G.findFrogmouth(); toast(first ? C.quiet.frogmouth.found : C.quiet.frogmouth.again); return true; }
+  if (QUIET_TAP.nap && hit(QUIET_TAP.nap, wx, wy)) { float('♥', QUIET_TAP.nap.x, QUIET_TAP.nap.y - 30); toast(C.quiet.napOnBench); return true; }
+  return false;
+}
 function animalItems(items, now) {
   const h = dayPhase().h, day = h >= 6 && h < 19;
   BABY_SEED.screen = null;
@@ -5453,7 +5507,7 @@ function frame(now) {
   makeItems(items, now); bed2Items(items, now);
   herbItems(items);
   compostItems(items); workCornerItems(items);   // v104 (round twelve note 11): the saved pile is never drawn (it looked like the rubbish that was just cleared)
-  animalItems(items, now);
+  animalItems(items, now); quietItems(items, now);
   festItems(items, now);
   layExtraItems(items);
   if (window.FOREST) { forestItems(items); forestPlantItems(items); homeYardItems(items); }
@@ -5599,6 +5653,7 @@ function tapAt(cx, cy, wx, wy) {
   // little finds and offerings first (small, on top)
   for (const o of [...G.s.secrets.out]) if (hit(o.screen, wx, wy)) { const d = G.findSecret(o.id); if (d) { float('✦ a little find', o.screen.x, o.screen.y); return openSecret(d.id, true); } }
   for (const o of [...G.s.offers].reverse()) if (o.keep && hit(o.screen, wx, wy)) { G.gather(o.id); return openKeepsake(o.keep, true); }   // an animal's thank-you
+  if (C.quiet && C.quiet.on && quietTap(wx, wy)) return;
   if (BABY_SEED.screen && hit(BABY_SEED.screen, wx, wy)) { const [x, y] = [BABY_SEED.screen.x, BABY_SEED.screen.y]; float('♥', x, y - 20); return toast(C.animals.babyTap); }
   for (const o of [...G.s.offers].reverse()) if (hit(o.screen, wx, wy)) { G.gather(o.id); float(`+1 ${C.resources[o.kind].name}`, o.screen.x, o.screen.y); driftHome(o); return; }
   if (bed2Shown() >= 1) { const [bx, by] = toWorld(...bed2Pt(0.5, 0.5)); if (Math.hypot((wx - bx) / 125, (wy - by + 6) / 62) < 1 && !stakeHit(cx, cy)) return openSeedbed('bed2'); }   // v99: the second bed
@@ -6069,6 +6124,7 @@ sheet.addEventListener('click', e => {
   if (a === 'beat') return openBeat(id, true);
   if (a === 'beatdone') { closeSheet(); if (id === 'mouseSock') gnomeSays('him', 'Have you seen my other sock?'); return; }
   if (a === 'keepsake') return openKeepsake(id);
+  if (a === 'carrotlegs') return openCarrotLegs(false);
   if (a === 'tbeat') { closeSheet(); const b = G.testBeat(); if (!b) toast('Every animal beat has happened.'); return; }
   if (a === 'pagedone') { closeSheet(); if (id === '3.4' || id === '3.0') { const t = id === '3.0' ? 'house1' : 'leanto'; if (G.taskView(G.taskDef(t)).state === 'ready') return openTasks(t); } return; }
   if (a === 'lesson') return openLesson(isNaN(+id) ? id : +id, true);
@@ -6087,6 +6143,8 @@ sheet.addEventListener('click', e => {
   if (a === 'tfinish') { G.finishAll(); toast('Every job finished.'); }
   if (a === 'tpack') { G.fillPack(); toast("Store filled up."); }
   if (a === 'askyes') return askYes();
+  if (a === 'tquiet') { G.s.flags.quietAt = G.now() - 4 * 86400000; const q = G.qs(); q.walkDay = null; q.newAt = 0; q.carrotSure = true; momentsToday().walk = false; G.save(); closeSheet(); return toast(G.walkPlaces().length ? 'The quiet weeks have begun. Look for a walk on a quiet day, the frogmouth in the oak after dark, and a surprise in the next carrots.' : 'The quiet weeks have begun, but no healed place is ready for a walk yet (the old camp needs its first green).'); }
+  if (a === 'twalk') { if (!G.s.flags.quietAt) G.s.flags.quietAt = G.now() - 4 * 86400000; const q = G.qs(); q.walkDay = null; q.newAt = 0; momentsToday().walk = false; WALK_FORCE = true; endMoment('test'); closeSheet(); return toast(G.walkPlaces().length ? 'They will set off as soon as they are both free.' : 'No healed place is ready for a walk yet.'); }
   if (a === 'tvisit') { closeSheet(); const n = G.nextAnimal(); if (n) spawnVisitor(G.visitorDef(n.id), n); else toast('No animal is due just now.'); return; }
   if (a === 'tsecret') { closeSheet(); const o = G.spawnSecret(); if (o) { const [x, y] = toWorld(...glob(o.tile, o.gx, o.gy)); cam.x = x; cam.y = y; } else toast('Every little find has been found.'); return; }
   if (a === 'secret') return openSecret(id);
@@ -6112,6 +6170,7 @@ function openTest() {
   <h3>Speed things up</h3><p><button class="act" data-a="tfinish">Finish every job now</button></p><p><button class="act" data-a="tpack">Fill the store (20 of everything)</button></p>
   <h3>Finish line</h3><p><button class="act${G.lineOn() ? '' : ' quiet'}" data-a="tline">${G.lineOn() ? 'Turn the finish line off here' : 'Turn the finish line on here'}</button></p><p class="meta">The real garden only wakes the finished patches (${C.finishLine.tiles.length} so far) and no traveller comes. This sandbox shows the whole valley unless you turn the line on.</p>
   <h3>Call someone</h3><p><button class="act" data-a="tvisit">Next animal moment</button> <button class="act" data-a="ttrav">A traveller arrives</button> <button class="act" data-a="tsecret">Hide a little find</button> <button class="act" data-a="tplaty">The platypus (dawn only, normally)</button></p>
+  <h3>The quiet weeks (preview)</h3><p class="meta">Walks together, the frogmouth in the oak at night, a carrot with legs, Clover on the bench. Normally only once everything inside the finish line is done.</p><p><button class="act" data-a="tquiet">Start the quiet weeks now</button> <button class="act" data-a="twalk">A walk together now</button></p>
   <h3>Seasons</h3><p>${['spring', 'summer', 'autumn', 'winter'].map(k => `<button class="act${season() === k ? '' : ' quiet'}" data-a="tseason" data-id="${k}">${C.seasons[k].name}</button>`).join(' ')} <button class="act quiet" data-a="tseason" data-id="">The phone's own</button></p>
   <h3>The animals' stories</h3><p><button class="act" data-a="tbeat">Skip to the next animal beat</button></p><p class="meta">${C.animals.beats.filter(b => G.beatDone(b.id)).length} of ${C.animals.beats.length} beats so far. It ignores the season and the hour, and makes the job or home it waits on finished.</p>
   <h3>The festival</h3><p><button class="act" data-a="tfest" data-n="0">Start the festival plans now</button> <button class="act" data-a="tfest" data-n="1">Festival night now</button></p>
@@ -6367,6 +6426,7 @@ function journalPages() {   // every section: its name, tab picture, one line fo
     let fd = `<h2>Little treasures<small>${nf} of ${C.secrets.length} finds${kept.length ? ` · ${kept.length} gift${kept.length > 1 ? 's' : ''}` : ''}</small></h2><p class="meta">${nf ? 'Pressed between the pages. Tap one to look again.' : 'Tiny things hide in the healed grass. Watch for a glint.'}</p><div class="finds">`;
     for (const d of C.secrets) { const f = G.s.secrets.found[d.id]; fd += f ? `<button class="find" data-a="secret" data-id="${d.id}"><img src="sprites/kit/secrets-${d.pic}.webp" alt=""></button>` : `<span class="find unseen">?</span>`; }
     fd += `</div>`;
+    if (C.quiet && C.quiet.on && G.qs().carrot) fd += `<h3>On the windowsill</h3><div class="slist"><button data-a="carrotlegs">${cap(C.quiet.carrot.name)}</button></div>`;
     if (kept.length) fd += `<h3>Gifts</h3><div class="slist">${kept.map(id => `<button data-a="keepsake" data-id="${id}">${C.animals.gifts[id].name}</button>`).join('')}</div>`;
     return fd; } });
   P[0].html = () => `<div class="bktitle"><div class="faces"><img src="sprites/face-him.webp" alt=""><img src="sprites/face-her.webp" alt=""></div><h2>Our Book<small>kept by Wendel and Hazel</small></h2></div><p class="bkch">Contents</p>`
@@ -6525,6 +6585,11 @@ function openKeepsake(id, fresh) {   // an animal's thank-you, picked up from th
   openSheet('keepsake', `<div class="jpage card"><p class="meta" style="margin:0">${fresh ? 'Left on the doorstep' : 'A gift, kept in the journal'}</p><div class="por big pad">${art('gift-' + id) ? `<img src="sprites/gift-${id}.webp" alt="">` : ASSETS['icon-' + k] || art('icon-' + k) ? `<img src="sprites/icon-${k}.webp" alt="">` : `<span>${C.resources[k].icon}</span>`}</div><h2>${g.name}</h2><p class="lore">${g.line}</p>
     <p class="meta">From ${animalName(id)}${fresh ? ` · ${Object.entries(g.give).map(([r, n]) => `+${n} ${C.resources[r].name}`).join(', ')}` : ''}</p></div>
     <p style="text-align:center">${fresh ? `<button class="act" data-a="close">Keep it</button>` : `<button class="act quiet" data-a="journal">Back to the journal</button>`}</p>`);
+}
+function openCarrotLegs(fresh) {   // the quiet weeks (sandbox preview): the carrot with legs, kept on the windowsill
+  const Q = C.quiet.carrot;
+  openSheet('keepsake', `<div class="jpage card"><p class="meta" style="margin:0">${fresh ? 'Out of the seed bed' : 'On the windowsill'}</p><div class="por big pad">${art('carrot-legs') ? `<img src="sprites/carrot-legs.webp" alt="">` : '<span>🥕</span>'}</div><h2>${cap(Q.name)}</h2><p class="lore">${Q.line}</p></div>
+    <p style="text-align:center">${fresh ? `<button class="act" data-a="close">Put it on the windowsill</button>` : `<button class="act quiet" data-a="journal">Back to the journal</button>`}</p>`);
 }
 function ourStoryHtml() {   // every page read so far, to read again, and the Wood spirit's lessons
   const seen = G.s.pages.seen, pages = C.story.pages.filter(p => p.id in seen), taught = [...C.story.lessons.filter(L => L.n in G.s.spirit.taught), ...Object.entries(C.heal.kinds).filter(([kind, K]) => K.lesson && G.healTaught(kind)).map(([kind, K]) => ({ n: 'heal:' + kind, title: K.lesson.title }))];
@@ -6787,7 +6852,7 @@ $('bPack').onclick = openPack; $('guideSkip').onclick = () => guideTo(4);
 $('guide').addEventListener('click', e => { if (e.target.closest('button[data-a="spiritok"]')) { $('guide').classList.remove('on'); $('guideSkip').style.display = ''; return; }   // v97 (round ten note 19): the Wood spirit's Thank you lives in this strip, not the sheet, so it was never heard
   const b = e.target.closest('button[data-a="guide"]'); if (!b) return; G.s.flags.guide = b.dataset.id === 'skip' ? 4 : 1; $('guideSkip').style.display = ''; guideTo(G.s.flags.guide); });   // v87: the hello's own buttons
 $('bTasks').onclick = () => { hidePointer('bTasks'); if (guideStep() === 4) guideTo(9); openTasks(); }; $('bMagic').onclick = openMagic; $('bJournal').onclick = () => { DPAGE = 0; openJournal(0); };   // v102: the book opens on its Contents page
-G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data === 'cloud')) startShower(8, 90); renderInv(kind === 'inv' && typeof data === 'string' ? data : null); renderHud(); if (kind === 'task' && data && data.done) { if (data.give) { const g = gnomes.find(g => g.who === data.who); if (g && g.screen && !g.inside) float(Object.entries(data.give).map(([k, n]) => `+${n} ${C.resources[k].name}`).join(' '), g.screen.x, g.screen.y - g.screen.h * 0.6); else toast(`${C.names[data.who]} brought in ${Object.entries(data.give).map(([k, n]) => `${n} ${C.resources[k].name}`).join(' and ')}.`); } else toast('Finished: ' + lcName(G.taskDef(data.id).name) + '.'); } if (kind === 'event') toast(data.text); if (kind === 'movein') toast(data.note);
+G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data === 'cloud')) startShower(8, 90); renderInv(kind === 'inv' && typeof data === 'string' ? data : null); renderHud(); if (kind === 'task' && data && data.done) { if (data.give) { const g = gnomes.find(g => g.who === data.who); if (g && g.screen && !g.inside) float(Object.entries(data.give).map(([k, n]) => `+${n} ${C.resources[k].name}`).join(' '), g.screen.x, g.screen.y - g.screen.h * 0.6); else toast(`${C.names[data.who]} brought in ${Object.entries(data.give).map(([k, n]) => `${n} ${C.resources[k].name}`).join(' and ')}.`); } else toast('Finished: ' + lcName(G.taskDef(data.id).name) + '.'); } if (kind === 'event') toast(data.text); if (kind === 'carrotlegs') setTimeout(() => openCarrotLegs(true), 1500); if (kind === 'movein') toast(data.note);
   if (kind === 'traveller' && data) { if (!sheetKind && windowFree() && G.s.flags.welcomed) { tookWindow(); openStory(data, 'arrived'); } else toast('A traveller has camped by the path.'); }   // v87: only if this visit has had no window yet
   if (kind === 'story') { if (!sheetKind && windowFree()) { tookWindow(); openStory(data.folk, data.kind); } else toast(`${cap(G.folkDef(data.folk).short)} has news. It is in the Journal.`); }
   if (kind === 'quest') btnAlert('bJournal', true);

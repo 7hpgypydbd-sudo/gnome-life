@@ -284,6 +284,40 @@ const G = {
     const [d, [tile, gx, gy]] = can[(Math.random() * can.length) | 0], o = { id: d.id, tile, gx, gy };
     sc.out.push(o); this.dirty = true; return o;
   },
+  // ---- the quiet weeks (2027-01-02 sandbox preview, content.js CONTENT.quiet, docs/QUIET-WEEKS.md) ----
+  quietOn() { return !!(C.quiet && C.quiet.on); },
+  qs() { return this.s.quiet || (this.s.quiet = { walks: {}, walkDay: null, lastWalk: null, frog: 0, frogNight: null, carrot: 0 }); },
+  quietDays(t = now()) { const q = this.s.flags.quietAt; return q ? (t - q) / DAY() : -1; },   // days since everything inside the finish line was done (-1: not yet)
+  walkPlaces() {   // the healed places the two of them can stroll to
+    if (!this.quietOn()) return [];
+    return C.quiet.places.filter(p => this.s.tiles[p.tile] && this.stageIndex(p.tile) >= C.landStages.findIndex(x => x.key === p.stage) && this.lineOk(p.if)
+      && (!p.mabel || this.settled().includes('mabel')) && (!p.healed || this.healAt(p.tile) >= this.healSteps(p.tile).length) && (!p.kind || (this.s.tiles[p.tile].kind === p.kind && !Object.values(this.s.village.folk).some(f => f && f.tile === p.tile))));   // healed: the patch's whole chain is done (the pond is full)
+  },
+  walkPick(t = now()) {   // today's walk, or null: once a day, a new place first (in the list's order), else an old favourite (not yesterday's)
+    const q = this.qs(); if (q.walkDay === dayKey(t) || this.quietDays(t) < 0) return null;   // once the work inside the line is done: time for walks
+    const P = this.walkPlaces(); if (!P.length) return null;
+    const fresh = P.find(p => !q.walks[p.id]); if (fresh && (!q.newAt || t - q.newAt >= (C.quiet.newGap - 0.25) * DAY())) return fresh;   // a new place every couple of days, so there is one to look forward to
+    const seen = P.filter(p => q.walks[p.id]), old = seen.length > 1 ? seen.filter(p => p.id !== q.lastWalk) : seen; return old.length ? old[(Math.random() * old.length) | 0] : fresh;
+  },
+  walked(id, t = now()) { const q = this.qs(), first = !q.walks[id]; q.walks[id] = (q.walks[id] || 0) + 1; if (first) q.newAt = t; q.walkDay = dayKey(t); q.lastWalk = id; this.dirty = true;
+    const p = C.quiet.places.find(x => x.id === id); if (first && p) this.note(`Wendel and Hazel walked over to ${p.name} together, just to sit for a while.`); return first; },
+  walkedToday(t = now()) { const q = this.qs(); return q.walkDay === dayKey(t) ? C.quiet.places.find(x => x.id === q.lastWalk) : null; },
+  frogmouthTonight(t = now()) {   // is the frogmouth in the oak tonight? (the first quiet evening after a few days, then some evenings)
+    if (!this.quietOn()) return false;
+    const F = C.quiet.frogmouth, h = new Date(t).getHours(), q = this.qs();
+    if (!(h >= F.hours[0] || h < F.hours[1])) return false;
+    if (this.landStage('0,0').key !== C.landStages[C.landStages.length - 1].key || this.quietDays(t) < F.afterDays) return false;
+    if (!q.frog) return true;
+    const night = dayKey(t - (h < 12 ? DAY() : 0)); if (q.frogNight === night) return true;   // the night you found it, it stays
+    const n = Math.floor((t - (h < 12 ? DAY() : 0)) / DAY()), r = Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;   // the same answer all night
+    return r < F.chance;
+  },
+  findFrogmouth(t = now()) { const q = this.qs(), first = !q.frog, h = new Date(t).getHours(); q.frog = q.frog || t; if (first) q.frogNight = dayKey(t - (h < 12 ? DAY() : 0)); this.dirty = true;
+    if (first) { this.noteVisitor('frogmouth'); this.note(C.quiet.frogmouth.found); } return first; },
+  carrotLegs(t = now()) {   // at a carrot harvest: the carrot with legs? (once, in the quiet weeks)
+    if (!this.quietOn() || this.qs().carrot || (!this.qs().carrotSure && (this.quietDays(t) < C.quiet.carrot.afterDays || Math.random() > C.quiet.carrot.chance))) return false;   // carrotSure: the test panel
+    this.qs().carrot = t; this.note(C.quiet.carrot.line); return true;
+  },
   findSecret(id) {
     const sc = this.s.secrets, i = sc.out.findIndex(o => o.id === id); if (i < 0) return null;
     sc.out.splice(i, 1); sc.found[id] = now(); const d = C.secrets.find(x => x.id === id);
@@ -368,6 +402,7 @@ const G = {
     if (this.done('compost')) got.seed = (got.seed || 0) + 1;   // the compost heap makes the soil rich: one extra seed every harvest
     this.give(got); this.addGreen(c.green, this.bedSel === 'bed2' ? 'garden' : 'yard'); p.grown++;   // v99: the new bed's crops green the garden patch (note 34)
      this.s.flags['picked:' + p.crop] = true; const spare = this.pantryTrim(who);
+    if (p.crop === 'carrot' && this.carrotLegs()) this.emit('carrotlegs');   // the quiet weeks: a carrot with legs (sandbox preview)
     const id = p.crop; p.crop = null; p.stage = null; p.readyAt = 0; p.nibbled = false; this.s.flags.firstpick = true;   // the first crop opens up the home jobs
     if (id === 'wheat') this.note(`${C.names[who]} cut the wheat and carried the sheaves over to Mabel's oven. Two warm loaves came back, and the ground remembers a little more of how to grow.`); else   // 2027-01: Mabel's wheat
     this.note(id === 'pumpkin' && !this.s.flags.pumpkin ? 'A pumpkin nearly as big as Wendel. He says it is for the festival, and will not hear otherwise. Hazel has saved every seed.'
@@ -1307,6 +1342,7 @@ const G = {
     if (!s.tiles['1,0'] && (this.campWakes(t) || (this.gardenOpen() && !s.flags.gardenRush) || this.pageHappened('3.5'))) {   // round fourteen pace plan A: only once the garden is finished (no longer when the yard reaches meadow), so the patches come one after another
         // round fourteen note 9b (Bryce picked 2026-11-18): the camp also wakes once the garden is finished, a couple of minutes after the frog-at-the-pond moment, whichever comes first
       s.tiles['1,0'] = { state: 'revealed', green: 0, kind: this.tileKind('1,0') }; this.note(this.pageHappened('3.5') ? 'The loggers\' old camp has woken up. A lantern is bobbing up the old track towards it.' : 'The loggers\' old camp past the yard has woken up. Wendel says a fire ring means somebody once sat by it.'); this.emit('reveal', '1,0'); }
+    if (!s.flags.quietAt && this.quietOn() && this.lineDone()) s.flags.quietAt = t;   // the quiet weeks start when everything inside the finish line is done (sandbox preview)
     if (this.lineOn() && !s.flags.lineCard && this.lineDone()) { s.flags.lineCard = t; P.cards.push({ k: 'line', at: t }); this.emit('card'); }   // the finish line: one "to be continued" card, once everything inside the line is really done (month-one review 2)
     if (this.pageHappened('3.5') && !s.flags.revealSwept) { s.flags.revealSwept = true; for (const k of Object.keys(s.tiles)) if (k !== '0,0' && s.tiles[k].state === 'green') this.reveal(k); }   // patches mended before chapter three ended show their neighbours now
     for (const [patch, M] of Object.entries(C.makes)) {   // Hazel's list: a patch reached a new stage, so new little makes are ready
