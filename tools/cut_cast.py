@@ -66,7 +66,7 @@ def cut(path):
     lab, n = ndi.label(bgish)
     border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     outside = np.isin(lab, list(border))
-    holes, hn = ndi.label((d < 45) & ~outside)      # closed pockets of pure background (between arm and body, under a pole)
+    holes, hn = ndi.label(((d < 45) | ((mag > 60) & (r > g + 60) & (b > g + 60))) & ~outside)   # also shaded magenta pockets (a shadow between braid and dress)      # closed pockets of pure background (between arm and body, under a pole)
     if hn:
         sizes = ndi.sum(np.ones_like(d), holes, range(1, hn + 1))
         outside |= np.isin(holes, [i + 1 for i, s in enumerate(sizes) if s > 40])
