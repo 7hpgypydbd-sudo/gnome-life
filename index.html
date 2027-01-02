@@ -736,6 +736,7 @@ for (const k of ['yard-workcorner', 'heap-bare']) ART_SLOTS[k] = {};
 // (clean ones, sooted in code unless camp-stone-soot-N is painted); a wattle seedling clump and a gold wattle bush.
 for (const k of ['camp-ash', 'camp-raked', 'camp-sprouts', 'camp-wattle', 'camp-wattle-young', ...[1, 2, 3, 4, 5, 6].flatMap(n => ['camp-stone-' + n, 'camp-stone-soot-' + n])]) ART_SLOTS[k] = {};   // v110: painted on art day 24   // round eleven (art day 22): the finished little work corner; the rubbish heap's bare mound once the junk is off
 for (const k of ['mabel-wagon', 'mabel-wagon-arrive', 'mabel-gold', 'carter-mice-1', 'carter-mice-2', 'carter-mice-3', 'carter-mice-4', 'mabel-oven-1', 'mabel-oven-2', 'mabel-oven-3', 'wheat-bed-1', 'wheat-bed-2', 'wheat-bed-3', 'wheat-bed-4', 'wheat-bed-5', 'baker-sack', 'baker-sacks', 'baker-loaves', 'baker-paddle', 'baker-buns', 'baker-trough', 'baker-sheaf', 'baker-pin-honey', 'baker-sign']) ART_SLOTS[k] = {};   // v115: art day 25 (Mabel's wheat-gold redesign), in the layout tool's tray only until Bryce places them
+for (const k of ['tobias-cart-arrive', 'tobias-cart-parked', 'tobias-log-1', 'tobias-log-2', 'tobias-stump-shoot']) ART_SLOTS[k] = {};   // 2027-01: Tobias's arrival (idea A), art day 26; code-made stand-ins in sprites/ until then
 for (const k of ['garden-heap', 'garden-heap-half', 'garden-hollow', 'garden-hollow-rain', 'garden-pond-large', 'garden-pond-new', 'seedbed-rect', 'wildflower-patch-1', 'wildflower-patch-2', 'wildflower-patch-3', 'yard-leanto', 'yard-leanto-frame', 'spring-paved', 'room-stump-hollowing']) ART_SLOTS[k] = {};   // art day 21 (v99)
 const ART_RAW = /^(camp-ash|camp-raked|garden-|heap-|seedbed-rect|wildflower-patch|yard-leanto|yard-workcorner|spring-paved)/;   // drawn at their own size and spot, never trimmed or settled
 for (const k of ['spirit-float', 'spirit-point', 'spirit-settle', 'toad-legs', 'toad-house']) ART_SLOTS[k] = {};   // the Wood spirit's painted poses (art day 14)
@@ -2978,6 +2979,7 @@ function footprints() {
   if (G.s.tiles['0,1'] && G.s.tiles['0,1'].kind === 'garden' && healProg('0,1', 'rain') > 0) { const [px, py] = glob('0,1', GPOND[0], GPOND[1] - 0.01); add('pond', px, py, 440, 0.33); }   // round thirteen note 20: nobody walks in the pond, from the moment the rain fills the hollow (it used to count only once the garden opened, and as a puddle-sized spot)
   if (shelfStage().made > 0) add('nursery shelf', SHELF_AT[0], SHELF_AT[1], 60);
   for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if ((q.mabel === 'wagon' || q.mabel === 'oven') && q.a > 0.5 && !q.hide) add(q.mabel === 'wagon' ? "Mabel's wagon" : "Mabel's oven", q.G[0], q.G[1], q.mabel === 'wagon' ? 190 : 80, 0.3);   // 2027-01: nobody walks through her wagon
+  if (TOBIAS_ON && G.s.tiles['2,1']) for (const q of healPieces('2,1')) if (q.tobias && q.tobias !== 'ground' && q.a > 0.5 && !q.hide) add(q.tobias === 'log' ? "Tobias's log" : q.tobias === 'shop' ? "Tobias's workshop" : q.tobias === 'cart' ? "Tobias's cart" : 'the old stump', q.G[0], q.G[1], q.tobias === 'log' ? 160 : q.tobias === 'stump' ? 60 : 140, 0.3);   // 2027-01: nobody walks through Tobias's things
   for (const k of G.healTiles()) if (G.s.tiles[k].kind === 'camp') for (const q of healPieces(k)) if (q.ring && q.a > 0.5) { const im = ringStone(q); if (im && im.width) add('ring stone', q.G[0], q.G[1], q.h * im.width / im.height, 0.3); }   // v109: the loggers' ring stones are boulders to a gnome
   return out;
 }
@@ -3165,6 +3167,7 @@ const JARS = [[0.34, 0.18], [0.34, 0.62]];   // glow-jar posts on each path tile
 function buildSpot(fid) {   // where a neighbour's trade building stands (home-tile grid): on their own lot, or for the mill, on the stream bank nearest home
   const f = G.folkDef(fid), fs = G.folkState(fid);
   if (f.wagon) return mabelSpot('oven');   // 2027-01: Mabel's oven in the stone circle
+  if (f.cart) return tobiasSpot('shop');   // 2027-01: Tobias's workshop beside his log
   if (f.building.site === 'stream') { const tx = Math.min(0, Math.max(-1, +fs.tile.split(',')[0])), u = tx + 0.62; return [u, streamV(u) + 0.13]; }   // never on the spring pool or by the bridge
   return glob(fs.tile, ...LOT.build);
 }
@@ -3218,8 +3221,8 @@ class Folk {
     this.home = home; [this.gx, this.gy] = this.spot(i); this.tx = this.gx; this.ty = this.gy;
     this.walking = false; this.wait = 1 + Math.random() * 4; this.dir = 'front'; this.flip = Math.random() < 0.5; this.frame = 0; this.ft = 0; this.speed = 0.045;
   }
-  spot(i) { const t = this.home; if (this.f.wagon) return mabelSpot('wagon', 0.10, 0.12); if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
-  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; if (this.f.wagon && !mabelSeen()) return false; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
+  spot(i) { const t = this.home; if (this.f.wagon) return mabelSpot('wagon', 0.10, 0.12); if (this.f.cart) return tobiasSpot('log', 0.12, 0.10); if (t.camp) return glob(CAMP.tile, CAMP.gx - 0.10 + 0.07 * i, CAMP.gy + 0.10 - 0.03 * i); const [sx, sy] = LOT.spots[i % LOT.spots.length]; return glob(t.tile, sx, sy); }
+  outside() { if (G.festivalOn()) return true; const h = dayPhase().h; if (this.f.wagon && !mabelSeen()) return false; if (this.f.cart && !tobiasSeen()) return false; return this.home.camp ? h >= 6 && h < 21 : h >= 7 && h < 20; }
   update(dt) {
     const seat = festSeat(this) || helpSeat(this);   // festival evening: everyone walks to the long table (v99: or a camping traveller goes to help with a job)
     if (seat && !this.walking && Math.hypot(seat[0] - this.gx, seat[1] - this.gy) > 0.01) { this.tx = seat[0]; this.ty = seat[1]; this.walking = true; this.speed = 0.08; }
@@ -3232,6 +3235,9 @@ class Folk {
       if (this.home.camp || Math.random() < 0.35) { this.dir = Math.random() < 0.7 ? 'front' : 'side'; this.flip = Math.random() < 0.5; return; }
       if (this.f.wagon) {   // Mabel pottering about her wagon and oven: her step, the oven's mouth, the flour sacks, her sign
         const sp = [mabelSpot('wagon', 0.10, 0.12), mabelSpot('wagon', 0.16, 0.06), taskProg('trade:mabel') > 0 ? mabelSpot('oven', 0.04, 0.09) : mabelSpot('wagon', 0.02, 0.18), mabelSpot('oven', -0.08, 0.10)];
+        [this.tx, this.ty] = sp[(Math.random() * sp.length) | 0]; this.tx += (Math.random() - 0.5) * 0.03; this.ty += (Math.random() - 0.5) * 0.03; this.walking = true; return; }
+      if (this.f.cart) {   // Tobias about his log, his timber pile and (once it is up) his workshop
+        const sp = [tobiasSpot('log', 0.12, 0.10), tobiasSpot('cart', 0.10, 0.08), tobiasSpot('log', -0.06, 0.14), taskProg('trade:tobias') > 0 ? tobiasSpot('shop', 0.02, 0.12) : tobiasSpot('stump', 0.08, 0.08)];
         [this.tx, this.ty] = sp[(Math.random() * sp.length) | 0]; this.tx += (Math.random() - 0.5) * 0.03; this.ty += (Math.random() - 0.5) * 0.03; this.walking = true; return; }
       const fid = this.home.tile && G.farmOn(this.home.tile), fp = fid && taskProg(`farm:${fid}:1`) >= 1 ? farmLook(fid).plants : [];   // once their farm is planted, they potter about in it too
       const sp = [...LOT.spots, ...fp.map(q => [q[0] - 0.03, q[1] + 0.02])], [sx, sy] = this.home.tile ? glob(this.home.tile, ...sp[(Math.random() * sp.length) | 0]) : [this.gx, this.gy];
@@ -3815,7 +3821,7 @@ function wagonSceneItems(items, now) {
 function syncFolkKeyReset() { villageKey = ''; }
 // everything of the village that sits on the land, as depth-sorted items for the frame
 function villageItems(items, now) {
-  syncFolk(); wagonSceneItems(items, now);
+  syncFolk(); wagonSceneItems(items, now); cartSceneItems(items, now);
   const v = G.s.village;
   if (v.traveller) { const f = G.folkDef(v.traveller.id), [gx, gy] = glob(CAMP.tile, CAMP.gx, CAMP.gy); items.push({ d: depthOf(gx, gy) - 0.06, draw: () => { const [x, y] = toWorld(gx, gy); CAMP.screen = { x, y, w: 100, h: 70 }; drawCamp(x, y, f, now); } }); }
   for (const tk of Object.entries(G.s.tasks)) {   // homes going up (fade in as the job runs) and standing
@@ -3825,7 +3831,7 @@ function villageItems(items, now) {
   }
   if (NEWGROUND) { Object.entries(v.folk).forEach(([fid, fs], i) => { if (taskProg('home:' + fid) >= 1) nookItems(items, fs.tile, i + 3); }); springItems(items); }
   for (const fid of Object.keys(v.folk)) {
-    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path' || f.wagon) continue;   // Mabel's oven is a piece of the camp (HEAL_LOOK.camp, mabel)
+    const fs = v.folk[fid], a = taskProg('trade:' + fid), f = G.folkDef(fid); if (a <= 0 || f.building.site === 'path' || f.wagon || f.cart) continue;   // Mabel's oven is a piece of the camp (HEAL_LOOK.camp, mabel)
     const [gx, gy] = buildSpot(fid);
     items.push({ d: depthOf(gx, gy), draw: () => { const [x, y] = toWorld(gx, gy); drawBuilding(fid, x, y, a, now); } });
   }
@@ -3922,6 +3928,7 @@ function drawSecret(o, now) {   // a little find: tiny, real size, tucked in the
 function villageGlows(night, now) {   // after the night tint: lit windows, the camp fire, the oven, the glow jars
   const v = G.s.village, fl = 0.8 + 0.2 * Math.sin(now / 90) * Math.sin(now / 230);
   for (const [fid, fs] of Object.entries(v.folk)) {
+    if (G.folkDef(fid).cart) { if (taskProg('trade:tobias:2') >= 1 && tobiasSeen()) { const [x, y] = toWorld(...tobiasSpot('log')); glow(x - 62, y - 98, 60, 'rgba(255,190,110,1)', 0.45 * night); } continue; }   // Tobias's window, once the door is hung
     const hw = HOME_WIN[G.folkDef(fid).home];   // Mabel's wagon has no stand-in window (it stopped the night picture with an error)
     if (hw) { const [x, y] = toWorld(...glob(fs.tile, ...LOT.home)), [wx, wy] = hw; glow(x + wx * 1.3, y + wy * 1.3, 60, 'rgba(255,190,110,1)', 0.45 * night); }
     if (fid === 'mabel' && taskProg('trade:mabel') >= 1) { const [bx, by] = toWorld(...buildSpot(fid)); glow(bx + 6, by - 22, 44, 'rgba(255,150,60,1)', 0.55 * night * fl); }
@@ -4523,6 +4530,77 @@ function drawMabelOven(x, y, q) {   // the oven in three paintings (stone floor,
   if (a === b) one(a, 1); else { one(a, 1); one(b, sstep(0, 1, t)); }
   if (b === 2 && t >= 1 && !window.LAYMODE && Math.random() < 0.03) particles.push({ k: 'smoke', x: x - w * 0.2, y: y - w * 0.9, vx: (Math.random() - 0.5) * 3, vy: -9, r: 2.5, life: 0, max: 2.4 });   // the chimney, once there is bread
 }
+// 2027-01 (Bryce picked idea A, "The mice come back"): Tobias the carpenter's corner below the camp (tile 2,1). The big gum the loggers felled
+// and left lying is there from the moment the patch wakes (the reason he stops here), beside the stump it was cut from, which is putting up a
+// new shoot. When he comes, the parked timber cart (his timber pile) and trodden ground appear; the log turns into his home over the three
+// two-gnome steps (rolled round to the sun, doorway sawn, green door hung) and the workshop goes up beside it. Each is a piece of
+// HEAL_LOOK.creature on 2,1 only (tobias: which part), so the layout tool moves them. Sandbox only (content.js C.tobiasOn).
+const TOBIAS_ON = !!C.tobiasOn;
+const TOBIAS_AT = { log: [0.26, 0.32], stump: [0.14, 0.54], cart: [0.60, 0.16], shop: [0.56, 0.52] };   // unswapped frame (2,1 is a swapped tile: on the land gx = at[1], gy = at[0])
+if (TOBIAS_ON) {
+  HEAL_LOOK.creature.push(
+    { tobias:'ground', pic:'kit-patch-07', at:[0.40, 0.36], h:120, flat:1, when:'cart', soft:0.6, only:['2,1'] },   // trodden ground round his door, the cart and the workshop
+    { tobias:'ground', pic:'kit-patch-07', at:[0.54, 0.40], h:90, flat:1, flip:1, when:'cart', soft:0.5, only:['2,1'] },
+    { tobias:'stump', pic:'tobias-stump-shoot', at:TOBIAS_AT.stump, h:90, when:'always', only:['2,1'] },
+    { tobias:'log', at:TOBIAS_AT.log, h:176, when:'always', only:['2,1'] },   // the size the forest look gives a neighbour's home (the door is gnome height)
+    { tobias:'cart', pic:'tobias-cart-parked', at:TOBIAS_AT.cart, h:130, when:'cart', only:['2,1'] },
+    { tobias:'shop', pic:'bld-tobias', at:TOBIAS_AT.shop, h:160, when:'shop', only:['2,1'] },
+  );
+  for (const q of HEAL_LOOK.creature) if (q.tobias && q.tobias !== 'ground') q.noshadow = 1;
+}
+function tobiasSeen() { const fs = G.folkState('tobias'); return !!(fs && fs.cart && fs.cart.seen); }
+function tobiasA(q) {   // how much of one of Tobias's pieces shows
+  if (window.LAYMODE || q.when === 'always') return 1;
+  if (!tobiasSeen()) return 0;
+  if (q.when === 'shop') return taskProg('trade:tobias');
+  return 1;
+}
+function tobiasPiece(name) { return (HEAL_LOOK.creature || []).find(q => q.tobias === name) || null; }
+function tobiasSpot(name, dx = 0, dy = 0) { const q = tobiasPiece(name); if (!q) return glob('2,1', 0.4 + dx, 0.4 + dy); const [gx, gy] = healLocal('2,1', q); return glob('2,1', gx + dx, gy + dy); }
+function drawTobiasLog(x, y, q) {   // the felled log: lying cut end away (flipped) until it is rolled round, then the doorway sawn, then his home with its green door
+  const p = window.LAYMODE ? [1, 1, 1] : [taskProg('trade:tobias:0'), taskProg('trade:tobias:1'), taskProg('trade:tobias:2')], h = q.h;
+  const one = (name, al, flip) => { const im = healPic(name); if (!im || al <= 0.01) return; const w = h * im.width / im.height; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.92, w, h); ctx.restore(); };
+  if (p[2] > 0) { one('tobias-log-2', 1); one('home-tobias', sstep(0, 1, p[2])); return; }
+  if (p[1] > 0) { one('tobias-log-1', 1); one('tobias-log-2', sstep(0, 1, p[1])); return; }
+  if (p[0] > 0 && p[0] < 1) { one('tobias-log-1', 1 - sstep(0.3, 0.7, p[0]), true); one('tobias-log-1', sstep(0.3, 0.7, p[0])); return; }
+  one('tobias-log-1', 1, p[0] < 1);
+}
+// His arrival as a scene (Bryce's rules 10), like Mabel's wagon: the two carter mice pull the timber cart up the old track and round into
+// his corner beside the log; Tobias climbs down with his toolbox while the mice stand in harness, they are paid a loaf each and trot back
+// down the track. Then his page. Paintings: tobias-cart-arrive (same canvas and scale as mabel-wagon-arrive), tobias-cart-parked, carter-mice-2/3/4, folk-tobias.
+const CART_SCENE = { start: null };
+function cartSceneItems(items, now) {
+  const fs = G.folkState('tobias'); if (!TOBIAS_ON || !fs || !fs.cart || fs.cart.seen || window.LAYMODE) return;
+  const C0 = glob('2,1', ...healLocal('2,1', tobiasPiece('cart') || { at: TOBIAS_AT.cart }));
+  if (CART_SCENE.start == null) {
+    if (sheetKind || document.hidden || !G.s.flags.welcomed || mistA > 0.1 || LOOK.on || WAGON_SCENE.start != null) return;
+    CART_SCENE.start = now; const [x, y] = toWorld(...glob('2,1', 0.20, 0.46));   // between the track and his corner, so the whole drive is in view
+    CART_SCENE.ease = ALLDONE.ease = { t: 0, d: 1.6, z0: cam.z, x0: cam.x, y0: cam.y, z1: clampZ(0.72), x1: x, y1: y - 40 }; PL.add('scene: Tobias\'s cart arrives');
+  }
+  if (ALLDONE.ease && ALLDONE.ease !== CART_SCENE.ease) { const e = CART_SCENE.ease; CART_SCENE.ease = ALLDONE.ease = Object.assign({}, e, { t: 0, z0: cam.z, x0: cam.x, y0: cam.y }); }
+  liveUntil = Math.max(liveUntil, performance.now() + 1500);
+  const t = (now - CART_SCENE.start) / 1000, P0 = glob('1,1', 0.55, 0.95), P1 = glob('1,1', 0.72, 0.50), P2 = C0, mice = [C0[0] + 0.17, C0[1] + 0.04];
+  const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], ease = u => u * u * (3 - 2 * u);
+  const put = (g, fn, dd = 0.01) => items.push({ d: depthOf(g[0], g[1]) + dd, draw: () => { const [x, y] = toWorld(g[0], g[1]); fn(x, y); } });
+  const pic = (name, x, y, h, al = 1, flip = false) => { const im = healPic(name); if (!im || al <= 0) return; const w = im.width * h / im.height; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h * 0.94, w, h); ctx.restore(); };
+  const PH = 130, AH = 389 * WS_K, DRIVE = 10, STOP = 11.5, PAY = 16, AWAY = 25;
+  if (t < STOP) {
+    const u = Math.min(1, t / DRIVE), at = u < 0.55 ? lerp(P0, P1, ease(u / 0.55)) : lerp(P1, P2, ease((u - 0.55) / 0.45)), jolt = u < 1 ? Math.abs(Math.sin(t * 9)) * 1.6 : 0;
+    const k = t < DRIVE ? 1 : 1 - (t - DRIVE) / (STOP - DRIVE);
+    put(at, (x, y) => pic('tobias-cart-arrive', x + 70 * WS_K, y - jolt, AH, Math.min(1, t / 1.2) * k));
+    if (t > DRIVE) { put(P2, (x, y) => pic('tobias-cart-parked', x, y, PH, (t - DRIVE) / (STOP - DRIVE))); put(mice, (x, y) => pic('carter-mice-2', x, y, 70, (t - DRIVE) / (STOP - DRIVE))); }
+    return;
+  }
+  put(P2, (x, y) => pic('tobias-cart-parked', x, y, PH));
+  const tob = [C0[0] - 0.02, C0[1] + 0.14];
+  items.push({ d: depthOf(tob[0], tob[1]), draw: () => { const [x, y] = toWorld(...tob); pic('folk-tobias', x, y, 112 * 1.1, (t - STOP) / 0.8, t > PAY); } });
+  if (t < PAY) put(mice, (x, y) => pic(t < STOP + 2 ? 'carter-mice-2' : 'carter-mice-3', x, y, 70));
+  else if (t < AWAY) { const u = (t - PAY) / (AWAY - PAY), at = u < 0.4 ? lerp(mice, P1, u / 0.4) : lerp(P1, P0, (u - 0.4) / 0.6); put(at, (x, y) => pic(u < 0.08 ? 'carter-mice-3' : 'carter-mice-4', x, y - Math.abs(Math.sin(t * 11)) * 2, 70, Math.min(1, (1 - u) * 5))); }
+  else {
+    fs.cart.seen = true; CART_SCENE.start = null; G.save(); syncFolkKeyReset();
+    if (!sheetKind) { tookWindow(); openStory('tobias', 'cart'); } else toast('Tobias has come. His page is in the Journal.');
+  }
+}
 // Design the next patches (2027-01-02, sandbox preview only; docs/NEXT-PATCHES.md, content.js "the creek comes home"): the creek as the
 // valley's backbone. Every stretch: dead branches out of the bed, reeds and rushes thick on both banks, stones the water sings over,
 // bottlebrush on the banks and a wet meadow of billy buttons, blue lilies and buttercups. Only the stretch behind the house (0,-1) has the
@@ -4658,12 +4736,13 @@ function healPieces(k) {   // every piece of this tile with how much of it shows
   const tl = G.s.tiles[k], L = HEAL_LOOK[tl.kind]; if (!L) return [];
   const claimed = G.healClaimed(k) && tl.state === 'green', green = tl.green, out = [], cnt = {}, idx = [];
   const off = q => (q.only && !q.only.includes(k)) || (q.not && q.not.includes(k));   // pieces that belong to other stretches of the creek (only / not)
-  for (const q of L) { if (q.ev || q.always || q.home || q.mabel || off(q)) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
+  for (const q of L) { if (q.ev || q.always || q.home || q.mabel || q.tobias || off(q)) { idx.push(0); continue; } const key = q.s + (q.go ? '-' : '+'); idx.push(cnt[key] = (cnt[key] || 0) + 1); }
   L.forEach((q, n) => {
     let a;
     if (off(q)) a = 0;
     else if (q.always) a = 1;
     else if (q.mabel) a = mabelA(q);
+    else if (q.tobias) a = tobiasA(q);
     else if (q.ev) { const t = healEvAt(k, q.ev); a = t ? Math.min(1, (G.now() - t) / 4000) : 0; }
     else { const p = healProg(k, q.s), all = cnt[q.s + (q.go ? '-' : '+')] || 1, j = idx[n] - 1;
       a = q.go ? 1 - sstep((j + 0.4) / all, (j + 0.9) / all, p) : q.home ? sstep(0, 0.3, p) : sstep((j + 0.1) / all, (j + 0.6) / all, p); }
@@ -4674,7 +4753,7 @@ function healPieces(k) {   // every piece of this tile with how much of it shows
     if (a > 0 && q.fade) a *= 1 - 0.85 * sstep(6, 16, green);
     if (a > 0 && q.day) { const h = dayPhase().h; if (h < q.day[0] || h >= q.day[1]) a = 0; }
     if (a > 0 && q.hide) a = window.LAYMODE ? Math.min(a, 0.35) : 0;   // hidden in the layout tool
-    if (claimed && !q.flat && !q.go && !q.mabel) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
+    if (claimed && !q.flat && !q.go && !q.mabel && !q.tobias) a = 0;   // a neighbour's lot or the garden: what the gnomes made gives way to the home that goes there
     const [gx, gy] = q.home ? q.at : healLocal(k, q), G2 = q.home ? [gx, gy] : glob(k, gx, gy);
     out.push(Object.assign({ a, G: G2, local: [gx, gy], k }, q, off(q) ? { skip: 1 } : {}));
   });
@@ -4906,6 +4985,7 @@ function healItems(items, now) {   // the pieces on every healing tile, depth-so
       if (q.sc || q.lf) { ctx.translate(x, y); ctx.scale((q.lf ? -1 : 1) * (q.sc || 1), q.sc || 1); ctx.translate(-x, -y); }   // resized or flipped in the layout tool
       if (q.draw) { if (!healPainted(x, y, q)) HEAL_DRAW[q.draw](x, y, q.a, q, now); }
       else if (q.mabel === 'oven') drawMabelOven(x, y, q);
+      else if (q.tobias === 'log') drawTobiasLog(x, y, q);
       else { const im = q.ring ? ringStone(q) : healPic(q.pic); if (im) { const w = im.width * q.h / im.height; if (!q.flat && !q.perch && !q.onbox && !q.noshadow) shadow(x, y, w * 0.32, w * 0.09); if (q.flat && /patch|marks/.test(q.pic)) ctx.globalAlpha *= q.soft || 0.8;
         if (q.flip) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } else ctx.drawImage(im, x - w / 2, q.flat ? y - q.h / 2 : y - q.h * 0.92, w, q.h); } }
       ctx.restore(); } });
@@ -5251,6 +5331,8 @@ function jobSpot(job, g) {
   if (d.at === 'home') return null;
   const tk = G.s.tasks[job.id], fs = G.folkState(d.folk), tile = d.home ? tk && tk.tile : fs && fs.tile; if (!tile) return null;
   if (d.folk === 'juniper' && job.id.startsWith('trade:')) return glob('1,0', 0.30, 0.40);
+  if (G.folkDef(d.folk).cart && job.id.startsWith('trade:')) { const tk = G.s.tasks[job.id], help = g && tk && tk.helper === g.who, n = d.ovenStep != null ? 'log' : 'shop';   // Tobias's log and workshop: one gnome each side
+    return n === 'log' ? (help ? tobiasSpot('log', -0.13, 0.10) : tobiasSpot('log', 0.14, 0.12)) : (help ? tobiasSpot('shop', -0.10, 0.12) : tobiasSpot('shop', 0.12, 0.10)); }
   if (G.folkDef(d.folk).wagon && job.id.startsWith('trade:')) { const tk = G.s.tasks[job.id], help = g && tk && tk.helper === g.who; return help ? mabelSpot('oven', -0.04, 0.12) : mabelSpot('oven', 0.09, 0.08); }   // building Mabel's oven: the one helping works from the other side
   if (!d.home && G.folkDef(d.folk).building.site === 'stream' && job.id.startsWith('trade:')) { const [bx, by] = buildSpot(d.folk); return [bx - 0.12, by + 0.06]; }
   return glob(tile, ...(d.home ? [LOT.home[0] + 0.16, LOT.home[1] + 0.2] : [LOT.build[0] - 0.12, LOT.build[1] + 0.06]));
@@ -5474,6 +5556,7 @@ function tapAt(cx, cy, wx, wy) {
   if (G.s.village.traveller && hit(CAMP.screen, wx, wy)) return openTraveller();
   for (const [fid, fs] of Object.entries(G.s.village.folk)) { const f = G.folkDef(fid); if (f.screenHome && hit(f.screenHome, wx, wy)) return openFolk(fid); }
   if (mabelSeen()) for (const n of ['wagon', 'oven']) { const q = mabelPiece(n); if (!q || q.hide || (n === 'oven' && mabelA(q) <= 0)) continue; const [x, y] = toWorld(...mabelSpot(n)); if (hit({ x, y, w: n === 'wagon' ? 200 : 90, h: q.h }, wx, wy)) return openFolk('mabel'); }   // her wagon and oven open her page
+  if (tobiasSeen()) for (const n of ['log', 'shop', 'cart']) { const q = tobiasPiece(n); if (!q || q.hide || tobiasA(q) <= 0) continue; const [x, y] = toWorld(...tobiasSpot(n)); if (hit({ x, y, w: n === 'log' ? 260 : 190, h: q.h }, wx, wy)) return openFolk('tobias'); }   // his log, workshop and cart open his page
   if (PLATY.on && hit(PLATY.on.screen, wx, wy)) { const isNew = G.noteVisitor('platypus'); float(isNew ? '✎ new entry' : '✎', PLATY.on.screen.x, PLATY.on.screen.y); return openGreeting('platypus', isNew); }
   if (visitor && hit(visitor.screen, wx, wy)) {
     if (visitor.trouble) return openHelp();
@@ -6552,6 +6635,7 @@ function storyPic(key, f) {   // a painted story picture (art slot story-<key>),
 function openStory(fid, kind) {
   const f = G.folkDef(fid);
   if (kind === 'wagon') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>A wagon on the old track</h2><p class="lore">${f.arrive}</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);   // 2027-01: Mabel's arrival, after the scene
+  else if (kind === 'cart') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>A cart on the old track</h2><p class="lore">${f.arrive}</p><p class="meta">Next job: ${f.building.steps[0].name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);   // 2027-01: Tobias's arrival, after the scene
   else if (kind === 'moved') openSheet('story', `<div class="jpage">${storyPic(fid + '-home', f)}<h2>${f.name} moved in</h2><p class="lore">${f.movedIn}</p><p class="meta">Next job: ${f.building.name}.</p></div><p style="text-align:center"><button class="act" data-a="folk" data-id="${fid}">Say hello</button></p>`);
   else if (kind === 'arrived') openSheet('story', `<div class="jpage">${folkPor(f, true)}<h2>A traveller on the path</h2><p class="lore">${f.intro}</p>${G.wishOf(f.id) ? `<p class="lore">${G.wishText(f.id)}</p>` : ''}</div><p style="text-align:center"><button class="act" data-a="traveller">Go and see</button> <button class="act quiet" data-a="close">Later</button></p>`);
   else { const r = f.quest.reward; openSheet('story', `<div class="jpage">${storyPic(fid, f)}<h2>${f.quest.story.title}</h2><p class="lore" style="text-align:left">${f.quest.story.text}</p><p class="meta">The end of ${f.short}'s story. ${r ? 'A gift for you: ' + costHtml(r) : ''}</p></div><p style="text-align:center"><button class="act" data-a="close">Close the book</button></p>`); }
@@ -6655,7 +6739,7 @@ G.onChange((kind, data) => { if (kind === 'spell' && (data === 'rain' || data ==
   if (kind === 'traveller' && data) { if (!sheetKind && windowFree() && G.s.flags.welcomed) { tookWindow(); openStory(data, 'arrived'); } else toast('A traveller has camped by the path.'); }   // v87: only if this visit has had no window yet
   if (kind === 'story') { if (!sheetKind && windowFree()) { tookWindow(); openStory(data.folk, data.kind); } else toast(`${cap(G.folkDef(data.folk).short)} has news. It is in the Journal.`); }
   if (kind === 'quest') btnAlert('bJournal', true);
-  if (kind === 'wagon') liveUntil = Math.max(liveUntil, performance.now() + 2000);   // 2027-01: Mabel's wagon: the scene starts on the next frame (wagonSceneItems)
+  if (kind === 'wagon' || kind === 'cart') liveUntil = Math.max(liveUntil, performance.now() + 2000);   // 2027-01: Mabel's wagon: the scene starts on the next frame (wagonSceneItems)
   if (kind === 'festival') { if (data === 'ready') toast(G.festText(C.festival.ready).replace('{when}', dayKeyOf(G.s.festival.at) === dayKeyOf(G.now()) ? 'tonight' : 'tomorrow evening')); else festCheck(); }
   if (kind === 'wish') { const f = G.folkDef(data), d = G.wishOpen(data); if (d) toast(`${f.short[0].toUpperCase() + f.short.slice(1)} has a wish: ${lcName(d.name)}.`); }
   if (kind === 'favour') { const f = G.folkDef(data); toast(`${f.short[0].toUpperCase() + f.short.slice(1)} could use a small favour.`); }

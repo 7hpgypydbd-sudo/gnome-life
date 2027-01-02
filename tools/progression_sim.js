@@ -10,7 +10,8 @@ const store = {};
 const ctx = { window: {}, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v), removeItem: k => delete store[k] },
   location: { hash: '', reload() {} }, document: { addEventListener() {}, hidden: false }, setInterval() {}, console, Date: FakeDate, Math, JSON, Object, Array, Set, Number, String };
 if (!process.env.LINE) ctx.window.NO_FINISH_LINE = true;
-if (process.env.NEXT) ctx.window.NEXT_PATCHES = true;   // NEXT=1: the next ring (Mabel, the creek, the daisy bank, the wattle grove) switched on as the real garden would have it (content.js finishLine.next)   // the finish line (content.js) holds the real garden at the finished patches; LINE=1 plays with it on
+if (process.env.NEXT) ctx.window.NEXT_PATCHES = true;
+if (process.env.TOBIAS) ctx.window.TOBIAS = true;   // TOBIAS=1 (with NEXT=1): Tobias comes by timber cart to the felled gum (content.js finishLine.tobias)   // NEXT=1: the next ring (Mabel, the creek, the daisy bank, the wattle grove) switched on as the real garden would have it (content.js finishLine.next)   // the finish line (content.js) holds the real garden at the finished patches; LINE=1 plays with it on
 ctx.window.addEventListener = () => {}; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(REPO, 'content.js'), 'utf8').replace('window.CONTENT', 'var CONTENT = window.CONTENT'), ctx);
@@ -116,7 +117,7 @@ const hours = process.env.HOURS && process.env.HOURS.startsWith('every:') ? (([m
 snapshotList('Very first visit');
 for (let d = 0; d < DAYS; d++) {
   if (AWAY.some(([a, b]) => d + 1 >= a && d + 1 <= (b || a))) continue;
-  for (const h of hours) { const day = new RealDate(t0 + d * 864e5); day.setHours(Math.floor(h), Math.round(h % 1 * 60), 0, 0); clock = day.getTime(); visit(); }
+  for (const h of hours) { const day = new RealDate(t0 + d * 864e5); day.setHours(Math.floor(h), Math.round(h % 1 * 60), 0, 0); clock = day.getTime(); visit(); if (process.env.STOPWHEN && vm.runInContext(process.env.STOPWHEN, Object.assign(ctx, { G }))) { fs.writeFileSync(process.env.STOPFILE || '/tmp/sim-save.json', JSON.stringify({ save: G.s, at: clock })); console.log(log.join('\n')); console.log('stopped at ' + stamp()); process.exit(0); } }   // STOPWHEN='G.s.village.folk.tobias': save the garden to STOPFILE the moment that is true
   if (SNAP.includes(d + 1)) snapLog.push(snapshot(d + 1));
   if (d === 0 || d === 1 || d === 2 || d === 6 || d === 13) snapshotList(`End of day ${d + 1}`);
   if ([0,2,6,13,20,29,44,59,74,89].includes(d)) invLog.push(`D${d+1} pack: ` + Object.entries(G.s.inv).filter(([k,n])=>n).map(([k,n])=>k+' '+n).join(', '));

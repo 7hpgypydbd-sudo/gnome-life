@@ -643,7 +643,7 @@ const G = {
   beyondLine(k) { return this.lineOn() && !C.finishLine.tiles.includes(k); },
   lineDone() {   // month-one review 2: everything inside the finish line is really done (the "to be continued" card waits for this)
     if (!this.pageHappened('3.5')) return false;
-    for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && this.healAt(k) < this.healSteps(k).length) return false; }
+    for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && !this.healClaimed(k) && this.healAt(k) < this.healSteps(k).length) return false; }   // a neighbour's corner (Tobias's) stops its jobs when he comes
     for (const f of C.finishLine.folk) if (!this.done('trade:' + f)) return false;   // each neighbour inside the line is settled and their trade building is up (Mabel: her oven)
     for (const [patch, M] of Object.entries(C.makes)) {   // each patch has reached its last wish-list stage, and nothing on the list is left to make
       if (!C.finishLine.tiles.includes(M.tile)) continue;
@@ -1049,6 +1049,7 @@ const G = {
     if (!held && !v.traveller && v.queue.length && t >= v.nextAt && this.gameDay(t) >= (this.pace().arrive[Object.keys(v.folk).length] || 0) && (this.needMet(V.firstAfter) || /village|test/.test(location.hash))) {
       const nf = this.folkDef(v.queue[0]);
       if (nf && nf.wagon) { if (this.wagonReady(nf, t)) this.wagonArrives(v.queue.shift(), t); }   // 2027-01: Mabel brings her own home
+      else if (nf && nf.cart) { if (this.cartReady(nf, t)) this.cartArrives(v.queue.shift(), t); }   // 2027-01: the carter mice bring Tobias on his timber cart
       else {
       v.traveller = { id: v.queue.shift(), at: t }; v.traveller.want = this.wishLot();   // they name the patch they'd like to live on
       const f = this.folkDef(v.traveller.id); this.note(`A traveller has camped by the path: ${f.name}, ${f.trade}.`); if (v.traveller.want) this.note(this.wishText(f.id)); this.emit('traveller', v.traveller.id);
@@ -1144,6 +1145,23 @@ const G = {
     if (this.s.pages.cards.some(c => c.k === 'page') || t - (this.s.flags.pageAt || 0) < 2 * 60 * MIN) return false;   // one voice at a time: not on top of a story page (the toadstool's mice)
     return new Date(t).getHours() >= 6;
   },
+  cartReady(f, t) {   // 2027-01 (Tobias, idea A): the carter mice bring him once his corner (the felled gum, 2,1) is at first green and Mabel's oven
+    // is lit. The day before, a lantern shows far down the old track again (the same cue as Mabel's); the cart comes the next morning, never
+    // on top of a story page
+    const s = this.s, tl = s.tiles[f.cart], F = s.flags;
+    if (!tl || tl.state !== 'green' || !this.done('trade:mabel')) return false;
+    if (!F.cartLantern) { F.cartLantern = t; this.note('A lantern is bobbing far down the old track again, the way Mabel\'s did. Mabel looks up from her oven and smiles.'); return false; }
+    if (dayKey(F.cartLantern) === dayKey(t)) return false;
+    if (s.pages.cards.some(c => c.k === 'page') || t - (F.pageAt || 0) < 2 * 60 * MIN) return false;
+    return new Date(t).getHours() >= 6;
+  },
+  cartArrives(fid, t) {   // Tobias lives by the felled gum from the moment he comes (no tent, no home job): index.html plays the cart coming up the
+    // track as a scene the next time the garden is looked at (fs.cart.seen), then opens his page. His home is built in the steps of building.steps.
+    const v = this.s.village, f = this.folkDef(fid);
+    v.folk[fid] = { tile: f.cart, since: t, giftDay: '', q: -1, waitUntil: 0, cart: { at: t, seen: false } };
+    v.nextAt = t + C.village.gapDays * DAY();
+    this.note(`${f.name}, ${f.trade}, came up the old track on a timber cart and stopped by the old felled gum.`); this.emit('cart', fid);
+  },
   wagonArrives(fid, t) {   // 2027-01 (Bryce's design): a neighbour who brings their own home (Mabel's wagon). No tent and no home job: the carter mice
     // pull the wagon into the loggers' old stone circle and she lives there from that moment. index.html plays the arrival as a scene
     // the next time the garden is looked at (fs.wagon.seen), then opens her page.
@@ -1159,7 +1177,8 @@ const G = {
       if (v.traveller && v.traveller.id === fid) v.traveller = null;
       v.nextAt = now() + C.village.gapDays * DAY();
       this.note(`${f.name} has moved in.`); this.emit('story', { folk: fid, kind: 'moved' });
-    } else if (id.startsWith('trade:')) { this.note(d.doneLine && !d.ovenStep && d.ovenStep !== 0 ? d.doneLine : `${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
+    } else if (id.startsWith('trade:') && f.cart && d.ovenStep === f.building.steps.length - 1) { this.note(`${f.name} has moved into the old log.`); this.emit('story', { folk: fid, kind: 'moved' }); }   // Tobias: the green door is hung
+    else if (id.startsWith('trade:')) { this.note(d.doneLine && !d.ovenStep && d.ovenStep !== 0 ? d.doneLine : `${f.short[0].toUpperCase() + f.short.slice(1)}: ${lc(d.name)} is done.`); }
     else if (d.quest) this.questNext(fid);
   },
   questStep(fid) { const fs = this.folkState(fid); return fs && fs.q >= 0 ? this.folkDef(fid).quest.steps[fs.q] || null : null; },

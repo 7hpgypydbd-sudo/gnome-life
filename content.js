@@ -767,6 +767,10 @@ window.CONTENT = {
     // 2027-01 "Fit Mabel and the new patches together": the next ring of the valley, ready but held back. next.on:false keeps the real
     // garden as it is; the sandbox (and the pretend player's NEXT=1) always has it. Turning it on (Bryce's OK) adds these to the line.
     next: { on: false, tiles: ['1,-1', '0,-1', '1,1', '2,0'], folk: ['mabel'] },
+    // 2027-01 "Tobias the carpenter's arrival" (Bryce picked idea A, "The mice come back"): the carter mice bring Tobias on a timber cart to the
+    // old felled gum below the camp (2,1). Held back like the next ring: tobias.on:false keeps the real garden as it is; the sandbox always has it
+    // (and the pretend player's TOBIAS=1). It needs the next ring on too, since Mabel comes first. Turning it on adds 2,1 and Tobias to the line.
+    tobias: { on: false, tiles: ['2,1'], folk: ['tobias'] },
     title: 'To be continued',
     text: [ 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the lantern coming up the old track will arrive in a later version.',
             'Everything on this side of the line is done, and done well. The seed bed still wants sowing, the creatures still call by, and Wendel and Hazel have a home to enjoy together. Each time a new patch is finished, more of the valley will wake.' ],
@@ -1686,3 +1690,36 @@ if (typeof window !== 'undefined' && window.CONTENT.nextOn) (function () {
   const N = window.CONTENT.heal.kinds.nursery, M = id => N.steps.find(s => s.id === id);
   Object.assign(M('plant2'), { name:'Plant two more seedlings', blurb:'Two more seedlings out of the nursery, each to its hole, each watered and named.' });
 })();
+
+// Tobias the carpenter's arrival (2027-01-02, Bryce picked idea A "The mice come back"; sandbox preview only, /mnt/project-files/tobias-arrival/).
+// The two carter mice who brought Mabel come back up the old track pulling a timber cart, with Tobias riding on the boards. He stops by the
+// big gum the loggers felled and left lying below the camp (tile 2,1) and makes his home of it: Wendel and Hazel help him roll it round to
+// the sun, saw the round doorway on a two-handed saw and hang the green door (three two-gnome steps, building.steps like Mabel's oven), then
+// raise his workshop beside the parked cart, which is his timber pile. After that there are planks. He lives there from the moment he
+// comes (cart: no tent, no home job). Paintings: art day 26 (docs/ART-DAY-26.md), code-made stand-ins until then.
+if (typeof window !== 'undefined') { const C = window.CONTENT, T = C.finishLine.tobias;
+  C.tobiasOn = !!(C.nextOn && (window.SANDBOX || window.TOBIAS || T.on));
+  if (C.tobiasOn) { for (const k of T.tiles) if (!C.finishLine.tiles.includes(k)) C.finishLine.tiles.push(k); for (const f of T.folk) if (!C.finishLine.folk.includes(f)) C.finishLine.folk.push(f); }
+  if (C.tobiasOn) {
+    C.village.lots = C.village.lots.filter(k => k !== '2,1');   // the felled gum's corner is his, nobody else is offered it
+    const f = C.folk.find(x => x.id === 'tobias');
+    Object.assign(f, {
+      cart:'2,1',
+      intro:'The two carter mice came back up the old track today, pulling a low cart stacked with good boards, and on top of the boards sat a broad gnome in a blue hat with a toolbox at his side, singing at the top of his voice. He hopped down by the old felled gum below the camp and patted it like a horse. "Shame to waste good wood," he said.',
+      arrive:'The lantern on the old track belonged to a cart. The two carter mice brought it all the way up this morning, a low cart stacked with good sawn boards, and on top of the boards sat a broad gnome in a blue hat with a toolbox at his side, singing at the top of his voice. He hopped down beside the big gum the loggers felled and left lying below the camp, and patted it like a horse. "Shame to waste good wood," said Tobias. He looked up at the stump house. "Who did those windows? Not bad. Not good, but not bad." Mabel came down with a warm loaf for each of the mice, as if she had been expecting them all along.',
+      movedIn:'The green door is hung and the chimney is in. Tobias carried in one bag, one toolbox and his song, and by evening he had fitted a shelf, a second shelf, and a shelf for his spare shelves.',
+    });
+    f.sayings = [...f.sayings, 'Those mice charge a loaf a mile. Worth every crumb.', 'That log was lying there waiting for someone. Turned out to be me.'];
+    Object.assign(f.building, { name:'Raise Tobias\'s workshop', short:'raising the workshop', who:'him', act:'build', pair:true, cost:{ twig:6, stone:3, moss:2 }, mins:120,
+      blurb:'Four posts, a plank roof from the boards on the cart, a sawhorse and a wall for the tools, right beside the log. All three of them at it, and Tobias singing the whole time. After this, there are planks.',
+      doneLine:'The workshop is up. Tobias hangs the last saw on its nail and rubs his hands. "Now," he says, "there are planks."',
+      steps:[
+        { name:'Roll the old log round to the sun', short:'rolling the log round', who:'her', act:'build', pair:true, cost:{ twig:2 }, mins:40,
+          blurb:'The loggers left it lying with its cut end in the shade. Tobias wedges two long levers under it, and all three of them lean together: one, two, heave. It rolls a quarter turn and settles with its round end to the morning.' },
+        { name:'Saw the round doorway', short:'sawing the doorway', who:'him', act:'build', pair:true, cost:{ twig:2, moss:1 }, mins:50,
+          blurb:'Tobias draws a circle on the old cut end with the stub of his pencil. Then the long two-handed saw: Wendel on one end, Hazel on the other, back and forth, and Tobias singing the time for them whether they like it or not.' },
+        { name:'Hang the green door', short:'hanging the door', who:'her', act:'build', pair:true, cost:{ moss:3, stone:2 }, mins:45,
+          blurb:'A round green door off the cart, hung on leather hinges, a little chimney pushed up through the bark, and moss tucked round the edges against the draughts. Tobias says it is the best door in the valley.' },
+      ] });
+  }
+}
