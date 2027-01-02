@@ -5222,12 +5222,14 @@ const FARM_LOOK = {
     edge:[[0.64, 0.74, 'primrose'], [0.77, 0.76, 'primrose'], [0.89, 0.78, 'primrose']] },
 };
 function iblob(x, y, rx, ry, col) { if (rx >= 2.5 && ry >= 2) blob(x, y, rx + 0.7, ry + 0.7, 'rgba(42,21,16,0.38)'); blob(x, y, rx, ry, col); }   // a blob with a thin ink edge, so the stand-ins read as drawn
-const FARM_SHIFT = 0.07, FARM_FOREST = {};   // v126: in the forest look the farm sits a little further out on the lot, clear of the fenced yard's front corner
-const farmShift = L => { const m = q => q && [q[0] + FARM_SHIFT, q[1] + FARM_SHIFT, ...q.slice(2)]; const o = Object.assign({}, L); for (const k of ['beds', 'plants', 'edge', 'props']) if (L[k]) o[k] = L[k].map(m); return o; };
-function farmLook(fid) { const k = C.farms.list[fid].look, L = FARM_LOOK[k]; return window.FOREST && L ? FARM_FOREST[k] || (FARM_FOREST[k] = farmShift(L)) : L; }
+const FARM_SHIFT = 0.07, FARM_TOBIAS = { tobias: [0.12, -0.30] }, FARM_MOVED = {};   // v126: in the forest look the farm sits a little further out on the lot, clear of the fenced yard's front corner; and Tobias's willow bed moves off to the side of his corner, so its tall willows don't hide the workshop or the log (TOBIAS_ON)
+function farmShift(fid) { const t = TOBIAS_ON && FARM_TOBIAS[fid], f = window.FOREST ? FARM_SHIFT : 0; return t || f ? [(t ? t[0] : 0) + f, (t ? t[1] : 0) + f] : null; }
+function farmLook(fid) { const L = FARM_LOOK[C.farms.list[fid].look], d = farmShift(fid); if (!d || !L) return L;
+  if (!FARM_MOVED[fid]) { FARM_MOVED[fid] = {}; for (const [k, v] of Object.entries(L)) FARM_MOVED[fid][k] = Array.isArray(v) ? v.map(q => Array.isArray(q) ? [q[0] + d[0], q[1] + d[1], ...q.slice(2)] : q) : v; }
+  return FARM_MOVED[fid]; }
 function farmStage(fid) { return G.farmEv(fid, 'full') ? 3 : G.farmEv(fid, 'grown') ? 2 : G.farmEv(fid, 'sprout') ? 1 : 0; }
 function farmEdgeStage(fid) { return G.farmEv(fid, 'edge2') ? 2 : G.farmEv(fid, 'edge1') ? 1 : 0; }
-function inFarm(k, gx, gy) { const fid = G.farmOn(k), sh = window.FOREST ? FARM_SHIFT : 0; return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0] - sh, gy - FARM_ZONE[1] - sh) < FARM_ZONE[2]; }
+function inFarm(k, gx, gy) { const fid = G.farmOn(k), d = fid && farmShift(fid) || [0, 0]; return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0] - d[0], gy - FARM_ZONE[1] - d[1]) < FARM_ZONE[2]; }
 const dusk = () => { const h = dayPhase().h; return h >= 17.5 || h < 5.5; };
 function shrub(x, y, s, leaf, dots, dotCol, seed) {   // a small native bush: clustered leaf blobs, with flowers when it has filled out
   shadow(x, y, 14 * s, 4 * s);
@@ -5360,7 +5362,7 @@ function farmItems(items, now) {   // every farm's beds, plants, props and edge,
         if (ready && j % 3 === 0) { const ph = ((now / 1000 + j * 1.7) % 5) / 5; if (ph < 0.14) twinkle(x + 8, y - 38, Math.sin(ph / 0.14 * Math.PI), 2.2); } }); });   // ripe for picking: an occasional glint, never a glow
     const ne = L.edge.length; L.edge.forEach(([gx, gy, kind], j) => { const a = sstep((j + 0.1) / ne, (j + 0.6) / ne, edge); if (a <= 0) return;
       put(gx, gy, kind === 'clover' || kind === 'puddle', (x, y) => { ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(FARM_S, FARM_S); if (!farmPainted(kind, est, 1, j, now)) FARM_EDGE[kind](0, 0, est, j, now); ctx.restore(); }); });
-    const h = dayPhase().h, [cx, cy] = [FARM_ZONE[0] + (window.FOREST ? FARM_SHIFT : 0), FARM_ZONE[1] - 0.02 + (window.FOREST ? FARM_SHIFT : 0)];   // the creatures the farm brings in
+    const h = dayPhase().h, fd = farmShift(fid) || [0, 0], [cx, cy] = [FARM_ZONE[0] + fd[0], FARM_ZONE[1] - 0.02 + fd[1]];   // the creatures the farm brings in
     if (st >= 2 && ['lavender', 'herbs'].includes(C.farms.list[fid].look) && h >= 8 && h < 18) put(cx, cy, false, (x, y) => HEAL_DRAW.bees(x, y, 1, {}, now));
     if (est >= 1 && C.farms.list[fid].look === 'flax' && h >= 9 && h < 17) put(0.90, 0.68, false, (x, y) => HEAL_DRAW.butterflies(x, y, 1, {}, now));
     if (est >= 1 && C.farms.list[fid].look === 'veg') put(0.88, 0.88, false, (x, y) => { const im = healPic('vis-frog'); if (im) { const hh = 14, w = hh * im.width / im.height; ctx.drawImage(im, x - w / 2, y - hh - Math.max(0, Math.sin(now / 600)) * 3, w, hh); } });
