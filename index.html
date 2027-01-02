@@ -5118,10 +5118,15 @@ const FARM_LOOK = {
     edge:[[0.64, 0.74, 'primrose'], [0.77, 0.76, 'primrose'], [0.89, 0.78, 'primrose']] },
 };
 function iblob(x, y, rx, ry, col) { if (rx >= 2.5 && ry >= 2) blob(x, y, rx + 0.7, ry + 0.7, 'rgba(42,21,16,0.38)'); blob(x, y, rx, ry, col); }   // a blob with a thin ink edge, so the stand-ins read as drawn
-function farmLook(fid) { return FARM_LOOK[C.farms.list[fid].look]; }
+const FARM_SHIFT = { tobias: [0.12, -0.30] };   // 2027-01: Tobias's willow bed moves off to the side of his corner, so its tall willows don't hide the workshop or the log (TOBIAS_ON)
+const FARM_MOVED = {};
+function farmShift(fid) { return TOBIAS_ON && FARM_SHIFT[fid] || null; }
+function farmLook(fid) { const L = FARM_LOOK[C.farms.list[fid].look], d = farmShift(fid); if (!d) return L;
+  if (!FARM_MOVED[fid]) { FARM_MOVED[fid] = {}; for (const [k, v] of Object.entries(L)) FARM_MOVED[fid][k] = Array.isArray(v) ? v.map(q => Array.isArray(q) ? [q[0] + d[0], q[1] + d[1], ...q.slice(2)] : q) : v; }
+  return FARM_MOVED[fid]; }
 function farmStage(fid) { return G.farmEv(fid, 'full') ? 3 : G.farmEv(fid, 'grown') ? 2 : G.farmEv(fid, 'sprout') ? 1 : 0; }
 function farmEdgeStage(fid) { return G.farmEv(fid, 'edge2') ? 2 : G.farmEv(fid, 'edge1') ? 1 : 0; }
-function inFarm(k, gx, gy) { const fid = G.farmOn(k); return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0], gy - FARM_ZONE[1]) < FARM_ZONE[2]; }
+function inFarm(k, gx, gy) { const fid = G.farmOn(k), d = fid && farmShift(fid) || [0, 0]; return !!fid && taskProg(`farm:${fid}:0`) > 0 && Math.hypot(gx - FARM_ZONE[0] - d[0], gy - FARM_ZONE[1] - d[1]) < FARM_ZONE[2]; }
 const dusk = () => { const h = dayPhase().h; return h >= 17.5 || h < 5.5; };
 function shrub(x, y, s, leaf, dots, dotCol, seed) {   // a small native bush: clustered leaf blobs, with flowers when it has filled out
   shadow(x, y, 14 * s, 4 * s);
