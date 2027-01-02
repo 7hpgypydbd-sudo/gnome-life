@@ -3922,7 +3922,8 @@ function drawSecret(o, now) {   // a little find: tiny, real size, tucked in the
 function villageGlows(night, now) {   // after the night tint: lit windows, the camp fire, the oven, the glow jars
   const v = G.s.village, fl = 0.8 + 0.2 * Math.sin(now / 90) * Math.sin(now / 230);
   for (const [fid, fs] of Object.entries(v.folk)) {
-    const [x, y] = toWorld(...glob(fs.tile, ...LOT.home)), [wx, wy] = HOME_WIN[G.folkDef(fid).home]; glow(x + wx * 1.3, y + wy * 1.3, 60, 'rgba(255,190,110,1)', 0.45 * night);
+    const hw = HOME_WIN[G.folkDef(fid).home];   // Mabel's wagon has no stand-in window (it stopped the night picture with an error)
+    if (hw) { const [x, y] = toWorld(...glob(fs.tile, ...LOT.home)), [wx, wy] = hw; glow(x + wx * 1.3, y + wy * 1.3, 60, 'rgba(255,190,110,1)', 0.45 * night); }
     if (fid === 'mabel' && taskProg('trade:mabel') >= 1) { const [bx, by] = toWorld(...buildSpot(fid)); glow(bx + 6, by - 22, 44, 'rgba(255,150,60,1)', 0.55 * night * fl); }
   }
   if (v.traveller) { const [x, y] = toWorld(...glob(CAMP.tile, CAMP.gx, CAMP.gy)); glow(x, y - 20, 50, 'rgba(255,190,110,1)', 0.3 * night); glow(x + 56, y + 10, 70, 'rgba(255,150,60,1)', 0.5 * night * fl); }
@@ -4528,7 +4529,7 @@ function drawMabelOven(x, y, q) {   // the oven in three paintings (stone floor,
 // landmark: a big stone-edged pool at the bend with a bottlebrush thicket leaning over it (rosellas in the flowers). only / not: which
 // stretches a piece is on. The real garden keeps the old look until Bryce says yes.
 const CREEK_POOL = '0,-1';
-if (window.SANDBOX) HEAL_LOOK.creek = [
+if (C.nextOn) HEAL_LOOK.creek = [
   { s:'junk', go:1, pic:'kit-stumps-rocks-04', c:[0.18, 0.1], h:62 }, { s:'junk', go:1, pic:'kit-stumps-rocks-05', c:[0.50, -0.2], h:50, flat:1 },
   { s:'junk', go:1, pic:'kit-stumps-rocks-10', c:[0.80, 0.2], h:66, flip:1 },
   { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.32, 0], h:57 }, { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.42, -0.3], h:49, flip:1 }, { s:'stones', go:1, pic:'kit-stumps-rocks-03', c:[0.70, 0.2], h:53 },
@@ -4561,7 +4562,7 @@ if (window.SANDBOX) HEAL_LOOK.creek = [
 // below the camp, where the player meets it first; a smaller one on the other track patches), and the bare plain right of the camp
 // (NURSERY_GROVE) grows a golden wattle grove (wattle trees with gold wattle bushes under them once they are tall). The other bare plains keep gums.
 const DAISY_BANK = '1,1', NURSERY_GROVE = '2,0';
-if (window.SANDBOX) {
+if (C.nextOn) {
   const daisy = (i, big) => [['kit-wood-09', 52], ['wildflower-patch-2', 72], ['farm-primrose', 38], ['kit-wood-09', 58], ['make-wildflowers', 60]][i % (big ? 5 : 3)];
   const BIG = [[0.0, 0.08], [0.5, 0.15], [-0.5, 0.22], [0.2, 0.30], [-0.3, 0.38], [0.6, 0.45], [-0.1, 0.52], [0.4, 0.60], [-0.6, 0.66], [0.1, 0.73], [0.5, 0.81], [-0.4, 0.88], [0.2, 0.95], [-0.9, 0.44]];
   const SMALL = [[0.1, 0.16], [-0.4, 0.34], [0.4, 0.52], [-0.2, 0.70], [0.3, 0.86], [-0.5, 0.94]];

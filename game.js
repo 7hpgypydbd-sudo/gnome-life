@@ -602,7 +602,7 @@ const G = {
   patchOpen(patch) {   // can this patch have little makes yet? the yard after the first harvest; the garden once open; the old track once out of the mist
     if (patch === 'yard') return this.done('workcorner') || (!!this.s.flags.firstpick && !!this.s.flags.wishIntro);   // round thirteen note 4: the wish list starts when Wendel's work corner is finished (somewhere to make things); a garden that already had its list keeps it
     if (patch === 'garden') return this.gardenOpen();
-    const k = C.makes[patch].tile; return !!this.s.tiles[k] && !Object.values(this.s.village.folk).some(f => f.tile === k);
+    const k = C.makes[patch].tile; return !!this.s.tiles[k] && !Object.values(this.s.village.folk).some(f => f.tile === k && !f.wagon);   // Mabel's wagon shares the old camp, so its wish list stays
   },
   makeOpen(d) {   // has this make come up yet? its patch is open and green enough, it's the right season, and anything it needs is there
     const s = this.s, k = this.makeTile(d); if (!this.patchOpen(d.make)) return false;
@@ -614,15 +614,20 @@ const G = {
   makesCount(patch) { const all = C.tasks.filter(d => d.make === patch && !d.season && !d.retired); return { done: all.filter(d => this.done(d.id)).length, total: all.length }; },
   reveal(k) {   // bare neighbours appear around a greened tile (max 2 at a time so the map grows gently); only from chapter four on
     if (!this.pageHappened('3.5')) return;   // before that it's just the yard and the garden (storyTick)
-    const F = this.s.flags, gap = this.gameDay() > 30 ? (this.pace().patchGap || 0) * DAY() : 0, max = gap ? 1 : 2;   // v81: from month two, one new patch every few days (the rest wait in F.mist and come later, mistTick)
+    const F = this.s.flags, line = this.lineOn(), gap = this.gameDay() > 30 ? (this.pace().patchGap || 0) * DAY() : 0, max = (gap || line) ? 1 : 2;   // v81: from month two, one new patch every few days (the rest wait in F.mist and come later, mistTick)
+    // "Fit Mabel and the new patches together" (2027-01): inside the finish line, one new patch per patch that greens, so the valley wakes
+    // one piece at a time instead of three at once; the others wait their turn in F.wake, and the next patch to green brings one out (mistTick too, after a few days)
     if (gap && now() < (F.mistAt || 0) + gap) { F.mist = F.mist || []; if (!F.mist.includes(k)) F.mist.push(k); return; }
     const [x, y] = k.split(',').map(Number); let n = 0;
-    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-      const kk = `${x + dx},${y + dy}`; if (this.s.tiles[kk] || n >= max || Math.abs(x + dx) > 2 || Math.abs(y + dy) > 2) continue;
+    const L = C.finishLine.tiles, rank = ([dx, dy]) => { const i = line ? L.indexOf(`${x + dx},${y + dy}`) : 0; return i < 0 ? 99 : i; };   // inside the line, in the line's order (the creek before the wattle grove)
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]].sort((a, b) => rank(a) - rank(b))) {
+      const kk = `${x + dx},${y + dy}`; if (this.s.tiles[kk] || Math.abs(x + dx) > 2 || Math.abs(y + dy) > 2) continue;
       if (this.beyondLine(kk)) continue;   // the finish line: this patch is not finished yet, so it keeps dreaming
       if (y + dy < -1 && !this.done('bridge')) continue;   // the far side of the stream waits for the bridge
+      if (n >= max) { if (line) { F.wake = F.wake || []; if (!F.wake.includes(kk)) F.wake.push(kk); } continue; }
       this.s.tiles[kk] = { state: 'revealed', green: 0, kind: this.tileKind(kk) }; n++;
     }
+    if (!n && line) n = this.wakeNext();   // nothing new round this one: a patch that was waiting its turn wakes instead
     if (n) { F.mistAt = now(); this.note('More of the valley has woken up round the mended patch.'); }
     else if (gap && F.mist) F.mist = F.mist.filter(x => x !== k);   // nothing left to show round this one
   },
@@ -639,6 +644,7 @@ const G = {
   lineDone() {   // month-one review 2: everything inside the finish line is really done (the "to be continued" card waits for this)
     if (!this.pageHappened('3.5')) return false;
     for (const k of C.finishLine.tiles) { const tl = this.s.tiles[k]; if (!tl) return false; if (tl.kind && this.healAt(k) < this.healSteps(k).length) return false; }
+    for (const f of C.finishLine.folk) if (!this.done('trade:' + f)) return false;   // each neighbour inside the line is settled and their trade building is up (Mabel: her oven)
     for (const [patch, M] of Object.entries(C.makes)) {   // each patch has reached its last wish-list stage, and nothing on the list is left to make
       if (!C.finishLine.tiles.includes(M.tile)) continue;
       const top = Math.max(...Object.keys(M.lines).map(st => C.landStages.findIndex(x => x.key === st)));
@@ -1042,7 +1048,7 @@ const G = {
     const held = this.lineOn() && !C.finishLine.folk.includes(v.queue[0]);   // the finish line: nobody comes up the track until their patch is finished
     if (!held && !v.traveller && v.queue.length && t >= v.nextAt && this.gameDay(t) >= (this.pace().arrive[Object.keys(v.folk).length] || 0) && (this.needMet(V.firstAfter) || /village|test/.test(location.hash))) {
       const nf = this.folkDef(v.queue[0]);
-      if (nf && nf.wagon) this.wagonArrives(v.queue.shift(), t);   // 2027-01: Mabel brings her own home
+      if (nf && nf.wagon) { if (this.wagonReady(nf, t)) this.wagonArrives(v.queue.shift(), t); }   // 2027-01: Mabel brings her own home
       else {
       v.traveller = { id: v.queue.shift(), at: t }; v.traveller.want = this.wishLot();   // they name the patch they'd like to live on
       const f = this.folkDef(v.traveller.id); this.note(`A traveller has camped by the path: ${f.name}, ${f.trade}.`); if (v.traveller.want) this.note(this.wishText(f.id)); this.emit('traveller', v.traveller.id);
@@ -1129,6 +1135,14 @@ const G = {
     const v = this.s.village, tr = v.traveller; if (!tr || this.s.tasks['home:' + tr.id]) return false;
     v.queue.push(tr.id); v.traveller = null; v.nextAt = now() + C.village.waveGapDays * DAY();
     this.note(`${this.folkDef(tr.id).name} packed up and went on along the road, waving.`); this.emit('traveller', null); return true;
+  },
+  wagonReady(f, t) {   // "Fit Mabel and the new patches together": the lantern of page 3.5 arrives the next morning ("by morning it had come all the way up"),
+    // and only once the stone circle she parks in has been mended (the old camp at first green), so the wagon never stands in the loggers' ash
+    const tl = this.s.tiles[f.wagon], read = this.s.pages.seen['3.5'];
+    if (!tl || tl.state !== 'green') return false;
+    if (read && dayKey(read) === dayKey(t)) return false;
+    if (this.s.pages.cards.some(c => c.k === 'page') || t - (this.s.flags.pageAt || 0) < 2 * 60 * MIN) return false;   // one voice at a time: not on top of a story page (the toadstool's mice)
+    return new Date(t).getHours() >= 6;
   },
   wagonArrives(fid, t) {   // 2027-01 (Bryce's design): a neighbour who brings their own home (Mabel's wagon). No tent and no home job: the carter mice
     // pull the wagon into the loggers' old stone circle and she lives there from that moment. index.html plays the arrival as a scene
@@ -1251,8 +1265,13 @@ const G = {
     if (w === 'toadWalked') return !!s.flags.toadWalk && t - s.flags.toadWalk >= 45000;   // index.html TOAD_WALK
     return false;
   },
+  wakeNext() {   // the next patch waiting its turn inside the finish line (reveal); 1 if one woke
+    const F = this.s.flags; while (F.wake && F.wake.length) { const kk = F.wake.shift(); if (this.s.tiles[kk] || this.beyondLine(kk)) continue; this.s.tiles[kk] = { state: 'revealed', green: 0, kind: this.tileKind(kk) }; return 1; } return 0;
+  },
   mistTick(t) {   // v81: a patch that was held back in the mist comes out once the gap is up (one at a time)
-    const F = this.s.flags; if (!F.mist || !F.mist.length || t < (F.mistAt || 0) + (this.pace().patchGap || 0) * DAY()) return;
+    const F = this.s.flags;
+    if (F.wake && F.wake.length && t >= (F.mistAt || 0) + (this.pace().patchGap || 3) * DAY() && this.wakeNext()) { F.mistAt = t; this.note('More of the valley has woken up round the mended patch.'); }   // a patch waiting its turn wakes anyway after a few days
+    if (!F.mist || !F.mist.length || t < (F.mistAt || 0) + (this.pace().patchGap || 0) * DAY()) return;
     this.reveal(F.mist.shift());   // nothing left round that one: the next one gets its turn on a later tick
   },
   storyTick(t) {

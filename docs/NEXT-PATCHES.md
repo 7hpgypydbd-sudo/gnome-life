@@ -51,3 +51,19 @@ Stand-ins work now; these make it right. Bryce hasn't chosen these yet.
 5. **Golden wattle in full flower**, a young tree taller than two gnomes, gold all over (today's wattle tree is mostly green).
 6. **Old banksia tree** with cones and yellow flower spikes, gnarled, the landmark for 0,2 (needed before it can be built).
 Plus the rocky creek bank already on the valley thread's list (item 6).
+
+## Fitting it all together (thread "Fit Mabel and new patches together", 2027-01-02)
+Preview only: the real garden is unchanged until Bryce says yes. One switch, `finishLine.next.on` in content.js, turns on the next ring in the real garden (the creek 1,-1 and 0,-1, the daisy bank 1,1, the wattle grove 2,0, and Mabel). The sandbox always has it; with the sandbox test panel's finish line on, the sandbox plays exactly as the real garden would. The pretend player: `NEXT=1 LINE=1 node tools/progression_sim.js 4 30`.
+
+**Order (measured, keen 4 visits / short 2 visits):** home and garden (to day 6 / 11); page 3.5 and the lantern, and the old track wakes because the lantern is on it (6 / 12); the camp greens, so the creek behind it wakes and Mabel's wagon comes in (7 / 13); her oven, three steps (7 / 13-14); the daisy bank greens, so the wattle grove wakes (8 / 15); the creek behind the camp greens, so the creek comes home (8 / 16); "To be continued" (16 / 35). Today's real garden: 13 / 25. Picture: `/mnt/project-files/fit-next-ring/month-one-order.png`.
+
+**What was wrong and what changed:**
+- Too much at once: three patches and Mabel inside one day. Now, inside the finish line, each patch that greens wakes ONE new patch, in the line's order (creek before wattle grove); the rest wait their turn (`flags.wake`, game.js `wakeNext`), and a waiting patch wakes anyway after a few days.
+- Mabel arrived the same evening as page 3.5 ("by morning" in her own words) and straight on top of the toadstool mice's page. Now (`wagonReady`) she comes the next day at the earliest, once the stone circle is mended (camp at first green), never within two hours of a story page. Her arrival says "today it came the rest of the way up".
+- The camp's six wish-list makes vanished when her wagon parked there (a home on a patch closes its list). A wagon shares the camp now.
+- The "To be continued" card waits for her oven too (`lineDone` checks `finishLine.folk`), and its words no longer promise the lantern.
+- Bug fixed (sandbox, since v122): at night, Mabel's wagon stopped the picture with an error (no window glow spot for a wagon).
+
+**Still true after this:** a keen player has little new after about day 16 except crops, wheat and animal moments; a very keen player (every half hour) finishes on day 6. Bread piles up (no use for it until Clem's pantry). Only more finished places fix that. Short visits have no dead week any more.
+
+**What Tobias (idea A) would add, not built:** the carter mice come back with a timber cart (the mice that brought Mabel give it a reason); his log home below the camp on 2,1 in three two-gnome steps; planks. Planks unlock Mabel's pie shelf and flour-sack bunting (both wait for planks; her herb wreath doesn't) and later village makes. Natural place in the order: after the creek comes home, as the next "lantern". Rough size: three to five more days for a keen player. Needs lot 2,1 added to the line and the art day A list painted.

@@ -764,6 +764,9 @@ window.CONTENT = {
   // of a raw one. The story still reaches page 3.5 (moving in); then, once everything inside the line is really done (game.js lineDone), one "to be continued" card. Add each patch as it is finished;
   // set on:false (or remove this) before release. The sandbox shows the whole valley unless its test panel turns the line on.
   finishLine: { on: true, tiles: ['0,0', '0,1', '1,0'], folk: [],
+    // 2027-01 "Fit Mabel and the new patches together": the next ring of the valley, ready but held back. next.on:false keeps the real
+    // garden as it is; the sandbox (and the pretend player's NEXT=1) always has it. Turning it on (Bryce's OK) adds these to the line.
+    next: { on: false, tiles: ['1,-1', '0,-1', '1,1', '2,0'], folk: ['mabel'] },
     title: 'To be continued',
     text: [ 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the lantern coming up the old track will arrive in a later version.',
             'Everything on this side of the line is done, and done well. The seed bed still wants sowing, the creatures still call by, and Wendel and Hazel have a home to enjoy together. Each time a new patch is finished, more of the valley will wake.' ],
@@ -795,7 +798,7 @@ window.CONTENT = {
     // brings wheat seed for the beds (crops.wheat). Placement: index.html MABEL_AT (each piece movable in the layout tool).
     { id:'mabel', name:'Mabel Crumb', short:'Mabel', trade:'the baker', base:'her', look:{ hat:45, coat:205, s:1.04 }, home:'wagon', wagon:'1,0', door:'#4f74a8', icon:'🍞',
       intro:'A little wagon came rattling up the old track today, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat, flour to her elbows. "I go where an oven is needed," she said, "and you two, my dears, have no oven at all."',
-      arrive:'The lantern on the old track was hanging from a little wagon, and by morning it had come all the way up, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat. She drove straight into the old stone circle, paid the mice a warm loaf each, and set her steps down. "I go where an oven is needed," said Mabel, "and you two, my dears, have no oven at all."',
+      arrive:'The lantern on the old track was hanging from a little wagon, and today it came the rest of the way up, pulled by two mice in harness, with flour sacks roped on the roof. On the seat sat a round gnome in a wheat-gold hat. She drove straight into the old stone circle, paid the mice a warm loaf each, and set her steps down. "I go where an oven is needed," said Mabel, "and you two, my dears, have no oven at all."',
       movedIn:'Mabel set her steps down, opened the blue shutters and hung a tea towel on the wheel. "There," she said. "Home. It goes where I go." Then she looked round the stone circle, and at the two of you, and rolled up her sleeves. "Now. About that oven."',
       sayings:['Nothing a warm loaf cannot mend. Well, nearly nothing.', 'You two are too thin. Here.', 'Bread is just patience you can eat.', 'The trick with dough is the same as with gnomes: warmth, and leave it alone a while.', 'A wagon is a fine house. It never argues about where it lives.', 'Those two mice will be back, you know. They always know who needs fetching.'],
       building:{ name:'Finish Mabel\'s oven', short:'finishing the oven', who:'him', act:'build', pair:true, cost:{ stone:2, twig:2 }, mins:45,
@@ -1633,8 +1636,12 @@ window.CONTENT = {
 // bottlebrush along the banks, a red thread right across the valley. The stretch behind the house gets the one landmark: a pool at the
 // bend edged with the stones rolled out of the bed, a bottlebrush thicket leaning over it, and crimson rosellas in the flowers.
 // Same steps in the same places (old gardens keep their progress); one new job at the end (the wet meadow). The real garden keeps the
-// old chain until Bryce says yes (then drop the SANDBOX test and add the creek to finishLine.tiles).
-if (typeof window !== 'undefined' && window.SANDBOX) (function () {
+// old chain until Bryce says yes (finishLine.next.on, which also adds the creek to the line).
+if (typeof window !== 'undefined') { const C = window.CONTENT, N = C.finishLine.next;
+  C.nextOn = !!(window.SANDBOX || window.NEXT_PATCHES || N.on);   // the next ring is switched on here (index.html reads C.nextOn too)
+  if (C.nextOn) C.finishLine.text[0] = 'That is as far as the story goes for now. The rest of the valley is still being painted, one patch at a time, and the next traveller is still a long way down the old track.';   // Mabel has come, so the lantern line is hers
+  if (C.nextOn) { for (const k of N.tiles) if (!C.finishLine.tiles.includes(k)) C.finishLine.tiles.push(k); for (const f of N.folk) if (!C.finishLine.folk.includes(f)) C.finishLine.folk.push(f); } }
+if (typeof window !== 'undefined' && window.CONTENT.nextOn) (function () {
   const K = window.CONTENT.heal.kinds.creek, S = id => K.steps.find(s => s.id === id);
   K.name = 'The dry creek'; K.nameAfter = 'The creek';
   K.card = { who:'her', text:'There was water here once. You can see where it ran. The spring at home wants to come this way, I\'m sure of it. We just need to clear its path.' };
@@ -1663,7 +1670,7 @@ if (typeof window !== 'undefined' && window.SANDBOX) (function () {
 // plan with one living, colourful thing. The old track (verge) patches below the camp: no paving (Bryce: "the track is just a line"),
 // the packed ruts are raked loose and sown with paper daisies, so the old line becomes a bank of flowers; a sitting stone among them.
 // The bare plain right of the camp (nursery) becomes a golden wattle grove (index.html NURSERY_GROVE decides which patch).
-if (typeof window !== 'undefined' && window.SANDBOX) (function () {
+if (typeof window !== 'undefined' && window.CONTENT.nextOn) (function () {
   const V = window.CONTENT.heal.kinds.verge, S = id => V.steps.find(s => s.id === id);
   V.name = 'The old track'; V.nameAfter = 'The daisy bank';
   V.card = { who:'him', text:'The loggers\' track. Ruts you could lose a gnome in, and packed hard as a floor. Nothing needs to drive down here any more. Let\'s give it to the flowers.' };

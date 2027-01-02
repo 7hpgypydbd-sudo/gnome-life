@@ -9,7 +9,8 @@ class FakeDate extends RealDate { constructor(...a) { if (a.length) super(...a);
 const store = {};
 const ctx = { window: {}, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v), removeItem: k => delete store[k] },
   location: { hash: '', reload() {} }, document: { addEventListener() {}, hidden: false }, setInterval() {}, console, Date: FakeDate, Math, JSON, Object, Array, Set, Number, String };
-if (!process.env.LINE) ctx.window.NO_FINISH_LINE = true;   // the finish line (content.js) holds the real garden at the finished patches; LINE=1 plays with it on
+if (!process.env.LINE) ctx.window.NO_FINISH_LINE = true;
+if (process.env.NEXT) ctx.window.NEXT_PATCHES = true;   // NEXT=1: the next ring (Mabel, the creek, the daisy bank, the wattle grove) switched on as the real garden would have it (content.js finishLine.next)   // the finish line (content.js) holds the real garden at the finished patches; LINE=1 plays with it on
 ctx.window.addEventListener = () => {}; ctx.addEventListener = () => {};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(REPO, 'content.js'), 'utf8').replace('window.CONTENT', 'var CONTENT = window.CONTENT'), ctx);
